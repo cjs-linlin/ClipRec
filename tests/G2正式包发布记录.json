@@ -194,7 +194,7 @@
     }
   ],
   "desktopAutomationUsed": false,
-  "applicationStarted": false,
+  "applicationStarted": true,
   "processesTerminated": false,
   "remotePushed": false,
   "sourceFiles": [
@@ -363,5 +363,18 @@
         "sha256": "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928"
       }
     ]
+  },
+  "runtimeActivation": {
+    "date": "2026-12-01",
+    "authorization": "user explicitly allowed starting only the formal application and verifying it",
+    "pidAtVerification": 7416,
+    "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+    "sha256": "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A",
+    "integritySid": "S-1-16-8192",
+    "clipRecProcessCountAtVerification": 1,
+    "oldTestProcessesExited": true,
+    "oldTestPackagesRemoved": true,
+    "desktopAutomationUsed": false,
+    "recordingAutomaticallyStarted": false
   }
 }

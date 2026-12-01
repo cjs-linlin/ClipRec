@@ -9,10 +9,8 @@
     },
     {
       "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\G2-Manual-20261201-v2",
-      "status": "kept-in-use",
-      "processIds": [
-        29812
-      ]
+      "status": "removed",
+      "processIds": []
     },
     {
       "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\G2-Manual-20261201-v3",
@@ -24,10 +22,8 @@
     },
     {
       "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G2-v3",
-      "status": "kept-in-use",
-      "processIds": [
-        39340
-      ]
+      "status": "removed",
+      "processIds": []
     },
     {
       "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g2-release-20261201",
