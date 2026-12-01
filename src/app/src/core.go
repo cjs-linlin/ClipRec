@@ -283,6 +283,7 @@ type ExportJob struct {
 	Height   int       `json:"height"`
 	FPS      int       `json:"fps"`
 	Crop     *CropRect `json:"crop,omitempty"`
+	Mute     bool      `json:"mute,omitempty"`
 }
 
 func renderJob(jobPath string) error {
@@ -331,5 +332,5 @@ func renderJob(jobPath string) error {
 	if err != nil {
 		return err
 	}
-	return runExport(ff, job.Source, job.Output, job.Segments, job.Speed, job.Height, job.FPS, audio, job.Crop)
+	return runExport(ff, job.Source, job.Output, job.Segments, job.Speed, job.Height, job.FPS, audio && !job.Mute, job.Crop)
 }

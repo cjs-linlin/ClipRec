@@ -1,0 +1,2 @@
+PASS: desktop package XamlReader.Load; STA; native HWND = 0.
+PASS: desktop NativeEditor initialization; 78 controls; paths/styles resolved; timeline width=1244; native HWND = 0.

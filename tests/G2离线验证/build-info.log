@@ -1,0 +1,15 @@
+D:\AI-Workspace\Projects\录屏剪辑工具\tests\.cache\g2-release-20261201\ClipRec.exe: go1.27.4
+	path	cliprec
+	mod	cliprec	(devel)
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-ldflags="-H windowsgui"
+	build	DefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,gotestjsonbuildtext=1,httpcookiemaxnum=0,httpservecontentmaxranges=1,multipathtcp=0,randseednop=0,rsa1024min=0,tlsmlkem=0,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlmaxqueryparams=0,urlstrictcolons=0,x509rsacrt=0,x509sha256skid=0,x509sslcertoverrideplatform=0,x509usepolicies=0
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=windows
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=36c1b72a8709065725e8810a12da9af6887b6612
+	build	vcs.time=2026-12-01T06:30:19Z
+	build	vcs.modified=true

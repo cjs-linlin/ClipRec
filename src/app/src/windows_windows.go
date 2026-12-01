@@ -1145,7 +1145,7 @@ func openEditor() bool {
 		msgbox("缺少本地剪辑窗口 NativeEditor.ps1，请重新解压完整安装包。")
 		return false
 	}
-	args := []string{"-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script, "-VideoPath", video, "-OutputDir", outDir, "-ClipRecExe", exe}
+	args := []string{"-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script, "-VideoPath", video, "-OutputDir", outDir, "-ClipRecExe", exe, "-EditorConfigPath", filepath.Join(filepath.Dir(app.recordings), "editor-settings.json")}
 	readyPath := ""
 	if captureStopping {
 		if tmp, e := os.CreateTemp("", "cliprec-editor-ready-*.signal"); e == nil {

@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-01",
+  "desktopAutomationUsed": false,
+  "processesTerminated": false,
+  "results": [
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\G2-Manual-20261201-v1",
+      "status": "removed"
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\G2-Manual-20261201-v2",
+      "status": "kept-in-use",
+      "processIds": [
+        29812
+      ]
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\G2-Manual-20261201-v3",
+      "status": "removed"
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\G2-Manual-20261201-v3.zip",
+      "status": "removed"
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G2-v3",
+      "status": "kept-in-use",
+      "processIds": [
+        39340,
+        42564
+      ]
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g2-release-20261201",
+      "status": "removed"
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g2-20261201\\ClipRec.exe",
+      "status": "removed"
+    }
+  ]
+}

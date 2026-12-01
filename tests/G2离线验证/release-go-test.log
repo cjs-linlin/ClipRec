@@ -1,0 +1,28 @@
+=== RUN   TestValidateSegments
+--- PASS: TestValidateSegments (0.00s)
+=== RUN   TestOfflineRender
+--- PASS: TestOfflineRender (4.17s)
+=== RUN   TestRenderSpeed
+--- PASS: TestRenderSpeed (1.29s)
+=== RUN   TestRenderOutputSettings
+--- PASS: TestRenderOutputSettings (0.77s)
+=== RUN   TestCropExport
+--- PASS: TestCropExport (0.70s)
+=== RUN   TestAudioExport
+--- PASS: TestAudioExport (1.59s)
+=== RUN   TestDelayedAudioKeepsOffset
+--- PASS: TestDelayedAudioKeepsOffset (1.38s)
+=== RUN   TestEditorMuteExport
+=== RUN   TestEditorMuteExport/legacy-missing
+=== RUN   TestEditorMuteExport/unmuted
+=== RUN   TestEditorMuteExport/muted
+=== RUN   TestEditorMuteExport/silent-unmuted
+=== RUN   TestEditorMuteExport/silent-muted
+--- PASS: TestEditorMuteExport (4.45s)
+    --- PASS: TestEditorMuteExport/legacy-missing (0.87s)
+    --- PASS: TestEditorMuteExport/unmuted (0.79s)
+    --- PASS: TestEditorMuteExport/muted (0.73s)
+    --- PASS: TestEditorMuteExport/silent-unmuted (0.77s)
+    --- PASS: TestEditorMuteExport/silent-muted (0.76s)
+PASS
+ok  	cliprec	17.127s

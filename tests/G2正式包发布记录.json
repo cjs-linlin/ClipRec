@@ -1,0 +1,286 @@
+{
+  "date": "2026-12-01",
+  "requirements": "inc-20261201-v4",
+  "acceptance": "user explicitly confirmed G2 v3 UI, settings, fullscreen Esc, original audio, save/copy passed",
+  "releaseScope": "current feat/g2-editor-ui including separately offline-verified v4 timeline smoothing",
+  "sourceBaselineCommit": "36c1b72",
+  "executableSha256": "2FDC5EA03AD2F71E779DE1A9ACB5399A681361D3FEB99D0B018A639A72F3FA0A",
+  "installedExecutable": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+  "projectExecutable": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.exe",
+  "buildExecutable": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\build\\ClipRec.exe",
+  "backupRoot": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G2替换前-20261201-8de76664",
+  "files": [
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g2-release-20261201\\ClipRec.exe",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+      "previousSha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8",
+      "sha256": "2FDC5EA03AD2F71E779DE1A9ACB5399A681361D3FEB99D0B018A639A72F3FA0A",
+      "backup": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G2替换前-20261201-8de76664\\installed\\ClipRec.exe",
+      "changed": true
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g2-release-20261201\\ClipRec.exe",
+      "destination": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.exe",
+      "previousSha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8",
+      "sha256": "2FDC5EA03AD2F71E779DE1A9ACB5399A681361D3FEB99D0B018A639A72F3FA0A",
+      "backup": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G2替换前-20261201-8de76664\\project-runtime\\ClipRec.exe",
+      "changed": true
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g2-release-20261201\\ClipRec.exe",
+      "destination": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\build\\ClipRec.exe",
+      "previousSha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8",
+      "sha256": "2FDC5EA03AD2F71E779DE1A9ACB5399A681361D3FEB99D0B018A639A72F3FA0A",
+      "backup": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G2替换前-20261201-8de76664\\project-build\\ClipRec.exe",
+      "changed": true
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\NativeEditor.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\NativeEditor.ps1",
+      "previousSha256": "3CFE05C38D7CDBA1585D9C54C7B88C60F3A85301695D0FA47019046D6C4CC33C",
+      "sha256": "B1F8B754B1D8EDA8001D43058FED4A04F81B30DFAB36D55F2FCFE18CAEF283A4",
+      "backup": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G2替换前-20261201-8de76664\\installed\\NativeEditor.ps1",
+      "changed": true
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorLayout.xaml",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorLayout.xaml",
+      "previousSha256": "013AFCA047943459F8BE39EDBB361C926F069D82B541FF4885025CFCB88FDC4B",
+      "sha256": "49F2E48EA50122DD24963EADBDBFDB6E0FD176D75D51ED792B4871EE1CACBFE1",
+      "backup": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G2替换前-20261201-8de76664\\installed\\EditorLayout.xaml",
+      "changed": true
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorSettings.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorSettings.ps1",
+      "previousSha256": null,
+      "sha256": "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057",
+      "backup": null,
+      "changed": true
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorBehavior.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorBehavior.ps1",
+      "previousSha256": null,
+      "sha256": "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15",
+      "backup": null,
+      "changed": true
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\AudioSettings.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\AudioSettings.ps1",
+      "previousSha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058",
+      "sha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058",
+      "backup": null,
+      "changed": false
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\JsonArray.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\JsonArray.ps1",
+      "previousSha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327",
+      "sha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327",
+      "backup": null,
+      "changed": false
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipModel.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipModel.ps1",
+      "previousSha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F",
+      "sha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F",
+      "backup": null,
+      "changed": false
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\CropModel.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\CropModel.ps1",
+      "previousSha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8",
+      "sha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8",
+      "backup": null,
+      "changed": false
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.Interop.dll",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.Interop.dll",
+      "previousSha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D",
+      "sha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D",
+      "backup": null,
+      "changed": false
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.ico",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.ico",
+      "previousSha256": "4319C7F37674CF4032DB4ED4E9A8A17A409C35A278AA0546F6ED58C583C591A0",
+      "sha256": "4319C7F37674CF4032DB4ED4E9A8A17A409C35A278AA0546F6ED58C583C591A0",
+      "backup": null,
+      "changed": false
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\assets\\editor-logo.png",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\assets\\editor-logo.png",
+      "previousSha256": null,
+      "sha256": "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458",
+      "backup": null,
+      "changed": true
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\tools\\ffmpeg.exe",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\tools\\ffmpeg.exe",
+      "previousSha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC",
+      "sha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC",
+      "backup": null,
+      "changed": false
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\tools\\ffprobe.exe",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\tools\\ffprobe.exe",
+      "previousSha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52",
+      "sha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52",
+      "backup": null,
+      "changed": false
+    }
+  ],
+  "runtimeDependencies": [
+    {
+      "file": "NativeEditor.ps1",
+      "sha256": "B1F8B754B1D8EDA8001D43058FED4A04F81B30DFAB36D55F2FCFE18CAEF283A4"
+    },
+    {
+      "file": "EditorLayout.xaml",
+      "sha256": "49F2E48EA50122DD24963EADBDBFDB6E0FD176D75D51ED792B4871EE1CACBFE1"
+    },
+    {
+      "file": "EditorSettings.ps1",
+      "sha256": "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057"
+    },
+    {
+      "file": "EditorBehavior.ps1",
+      "sha256": "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15"
+    },
+    {
+      "file": "AudioSettings.ps1",
+      "sha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058"
+    },
+    {
+      "file": "JsonArray.ps1",
+      "sha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327"
+    },
+    {
+      "file": "ClipModel.ps1",
+      "sha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F"
+    },
+    {
+      "file": "CropModel.ps1",
+      "sha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8"
+    },
+    {
+      "file": "ClipRec.Interop.dll",
+      "sha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D"
+    },
+    {
+      "file": "ClipRec.ico",
+      "sha256": "4319C7F37674CF4032DB4ED4E9A8A17A409C35A278AA0546F6ED58C583C591A0"
+    },
+    {
+      "file": "assets\\editor-logo.png",
+      "sha256": "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458"
+    },
+    {
+      "file": "tools\\ffmpeg.exe",
+      "sha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC"
+    },
+    {
+      "file": "tools\\ffprobe.exe",
+      "sha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52"
+    }
+  ],
+  "desktopAutomationUsed": false,
+  "applicationStarted": false,
+  "processesTerminated": false,
+  "remotePushed": false,
+  "sourceFiles": [
+    {
+      "file": "src\\app\\src\\assets\\annotation-arrow.png",
+      "sha256": "798B9FBA3F6F183425182996249B42C81B12CB7C5ADDB73637E98B32FB5068CE"
+    },
+    {
+      "file": "src\\app\\src\\core_test.go",
+      "sha256": "97A11C6267563080CA1334B11251C2E67E8D093B4FF7A4D9CF2CB38EA41A2B34"
+    },
+    {
+      "file": "src\\app\\src\\core.go",
+      "sha256": "648EFFC71858D1BDACEAAD90D3562BFFDA2DBD52D7FAC80962B7642F90850D19"
+    },
+    {
+      "file": "src\\app\\src\\editor_export_test.go",
+      "sha256": "9C5515AA82887ECDCD5B2A17BB4E19429F97A8417FB5F5FE93756CE959B63E42"
+    },
+    {
+      "file": "src\\app\\src\\go.mod",
+      "sha256": "25E0989D7B9D1B7106F36E866411B9BD2D5DA83503ED92C0BDA30C421D1E4B59"
+    },
+    {
+      "file": "src\\app\\src\\platform_other.go",
+      "sha256": "BD899D88E5AB6B517B3CC27F6D96D70001AD89006A77CD9D32EF92A6AA4D13A7"
+    },
+    {
+      "file": "src\\app\\src\\recording_cursor_test.go",
+      "sha256": "B04C2ADA3CB1DFBD8BB3E54B6387F2DF67D782FA646E11836B32C9A06BC69E8A"
+    },
+    {
+      "file": "src\\app\\src\\recording_cursor_windows.go",
+      "sha256": "B75DB434DBCF97516F4C754AB8103D0C1E774D61962480F307F70BCE841FB6BB"
+    },
+    {
+      "file": "src\\app\\src\\recording_cursor.go",
+      "sha256": "32C8BFC6E1A0777E462F8C2BF2939C5F194FF9CCBAFE30F370B3BF429F9BEB94"
+    },
+    {
+      "file": "src\\app\\src\\recording_guard_windows_test.go",
+      "sha256": "EEE7A6F0A0F67F15A7BBEB4E29744438B097975DB27653F6D808052FE195FC69"
+    },
+    {
+      "file": "src\\app\\src\\recording_native_windows_test.go",
+      "sha256": "FC47884BA09915EBE3E09396947B348223D80349F9F924B20A39C574B80A438C"
+    },
+    {
+      "file": "src\\app\\src\\recording_overlay_windows.go",
+      "sha256": "BCF36B39F05734C8C02C650A9C856748094E6F1B0C13F1FAF8D9CEC7782E5346"
+    },
+    {
+      "file": "src\\app\\src\\recording_pixels_test.go",
+      "sha256": "8EC292FC533D3D3C3643D650C2D728893ED54270C50A8E50515DBF3804D2B27C"
+    },
+    {
+      "file": "src\\app\\src\\recording_pixels.go",
+      "sha256": "731E626931A5D60272B7A06A9A0A86098CA635CEF82215222A5C89AC4319333A"
+    },
+    {
+      "file": "src\\app\\src\\recording_toolbar_windows.go",
+      "sha256": "9BCB0613D946A320C44B04612B0FC634D09BBF8156DB6668FBE7C839E914B3A0"
+    },
+    {
+      "file": "src\\app\\src\\recording_tools_test.go",
+      "sha256": "378B8DA32DA7BD99742C416DDB7450C8C54C0A77427AA3813D94E82B340FD608"
+    },
+    {
+      "file": "src\\app\\src\\recording_tools.go",
+      "sha256": "D2843C377D38AAB71C86EACD367F2B4D8A865301B3D53E43CC324B3ED2FEA14E"
+    },
+    {
+      "file": "src\\app\\src\\window_layout_test.go",
+      "sha256": "2C0BEC3D42F59EFF0C69EBC83641BAD53617847CFC05731E1F351B24EADB8CCB"
+    },
+    {
+      "file": "src\\app\\src\\windows_windows.go",
+      "sha256": "FCCD13BFC6B5CDAD2B084E87C13F490F6E2FB72F25C14C1712AFE28C783E9651"
+    }
+  ],
+  "checks": {
+    "goMediaTests": 8,
+    "muteSubcases": 5,
+    "powerShellSuites": 9,
+    "goVetPassed": true,
+    "threeExecutableHashesMatch": true,
+    "installedFileNotLowIntegrity": true
+  }
+}

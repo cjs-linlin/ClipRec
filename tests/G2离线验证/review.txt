@@ -1,0 +1,7 @@
+本轮独立只读审查：review_g2_plan
+结论：修正两处 Math.Max 整数重载问题后通过，无剩余阻断。
+已复核渲染事件暂停、最小化、全屏及关闭解绑路径，未见重复挂接或残留订阅；复合片段波形与原映射一致，单 Path 无新增边界偏移。
+已核对 1208 项无窗口断言。真实播放流畅度仍需用户复测，不能由无窗口测试推定屏幕帧率。
+技术依据：https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/optimizing-performance-layout-and-design
+https://learn.microsoft.com/en-us/dotnet/desktop/wpf/graphics-multimedia/how-to-render-on-a-per-frame-interval-using-compositiontarget
+G2收尾独立只读复核：原7新增均属正式运行辅助、PNG资源和无桌面操作测试；Go差异仍仅mute与配置路径；正式时间轴测试相对AppRoot正确。无阻断。发布须更新两辅助脚本及logo；保留用户数据，跳过占用目录。
