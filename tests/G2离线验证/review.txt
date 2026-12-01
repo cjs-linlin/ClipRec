@@ -5,3 +5,5 @@
 技术依据：https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/optimizing-performance-layout-and-design
 https://learn.microsoft.com/en-us/dotnet/desktop/wpf/graphics-multimedia/how-to-render-on-a-per-frame-interval-using-compositiontarget
 G2收尾独立只读复核：原7新增均属正式运行辅助、PNG资源和无桌面操作测试；Go差异仍仅mute与配置路径；正式时间轴测试相对AppRoot正确。无阻断。发布须更新两辅助脚本及logo；保留用户数据，跳过占用目录。
+
+图标补漏独立复核：七尺寸ICO、EXE图标资源与最大WPF帧；已闭合COFF符号表指针未随.symtab搬移的问题，原节内容及运行地址不变，无剩余阻断。官方依据：https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-updateresourcew 与 https://learn.microsoft.com/en-us/windows/win32/debug/pe-format 。

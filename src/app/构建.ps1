@@ -11,5 +11,6 @@ try {
     & go build '-ldflags=-H windowsgui' -o ..\ClipRec.exe .
     if ($LASTEXITCODE -ne 0) { throw 'Go 编译失败。' }
 } finally { Pop-Location }
+& (Join-Path $PSScriptRoot 'Update-AppIcon.ps1') -ExePath (Join-Path $PSScriptRoot 'ClipRec.exe')
 Copy-Item -LiteralPath ClipRec.exe -Destination build\ClipRec.exe -Force
 Write-Host '构建完成：ClipRec.exe。运行前请确保已安装 FFmpeg。'

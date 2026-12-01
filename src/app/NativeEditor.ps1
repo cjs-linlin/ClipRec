@@ -47,7 +47,7 @@ $script:window = [System.Windows.Markup.XamlReader]::Load($reader)
 $iconPath=Join-Path $PSScriptRoot 'ClipRec.ico'
 if([IO.File]::Exists($iconPath)) {
   $decoder=[System.Windows.Media.Imaging.BitmapDecoder]::Create([Uri]::new($iconPath),[System.Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,[System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
-  $script:window.Icon=$decoder.Frames[$decoder.Frames.Count-1]
+  $script:window.Icon=$decoder.Frames | Sort-Object PixelWidth -Descending | Select-Object -First 1
 }
 $controlNames = @('RootGrid','TitleBar','MinimizeBtn','MaximizeBtn','CloseWindowBtn','PreviewCard','PreviewStage','TimelineRuler','PlayheadLayer','TimelineScrollbar','ClockTotal','RangeAllLabel','RangeSelectedLabel','RangeSelectedCheck','Header','PreviewPanel','PlaybackBar','TimelinePanel','Footer','BrandIcon','FileTitle','Media','NoVideo','CenterPlayBtn','StartBtn','PlayBtn','NextBtn','FullscreenBtn','Seek','Clock','Timeline','TimeLabel','SplitBtn','DeleteBtn','UndoBtn','RedoBtn','TrimStart','TrimEnd','CopyBtn','SaveBtn','FolderBtn','Status','OutputLabel','Speed','ExportRange','Resolution','FrameRate','ChooseFolderBtn','Volume','VideoInfo','ExportSummary','TimelineScroll','CropBtn','RangeAllBtn','RangeSelectedBtn','MergeBtn','VideoSurface','CropOverlay','CropOutline','CropMove','CropResize','CropTop','CropBottom','CropLeft','CropRight','CropTools','CropRatio','CropReset','CropDone','MuteBtn','SettingsBtn','SettingsOverlay','SettingsDialog','CloseSettingsBtn','CancelSettingsBtn','ApplySettingsBtn','OpenAfterSave','SettingsError')
 foreach ($name in $controlNames) {

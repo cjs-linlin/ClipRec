@@ -1,0 +1,3 @@
+PASS: 7 ICO sizes/order and WPF decode; all RT_ICON bytes match ICO; RT_GROUP_ICON valid; original section bytes/code RVAs/entry unchanged and relocation/symbol pointers valid when baseline supplied. No EXE entry point or desktop window started.
+
+PASS: offline --wave 1000 samples; go tool nm read main.main; invalid ICO fails without changing EXE; source PNG unchanged.

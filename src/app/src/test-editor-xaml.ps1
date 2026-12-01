@@ -18,6 +18,7 @@ $source=$source.Replace('$PSScriptRoot',("'"+$appRoot.Replace("'","''")+"'"))
 if($script:window.IsVisible -or [Windows.Interop.WindowInteropHelper]::new($script:window).Handle -ne [IntPtr]::Zero){throw 'Test must not create a native window'}
 if($null -ne $script:exportProcess -or $null -ne $script:waveProcess){throw 'Test must not launch media jobs'}
 foreach($name in $controlNames){if($null -eq $script:window.FindName($name)){throw ('Missing control '+$name)}}
+if($script:window.Icon.PixelWidth -ne 256){throw 'Window icon must use the largest ICO frame'}
 $script:duration=10;$script:clips.Add([pscustomobject]@{Start=0.0;End=3.5});$script:clips.Add([pscustomobject]@{Start=3.5;End=10.0})
 $script:window.Content.Measure([Windows.Size]::new(1360,832));$script:window.Content.Arrange([Windows.Rect]::new(0,0,1360,832));$script:window.Content.UpdateLayout()
 Sync-UI
