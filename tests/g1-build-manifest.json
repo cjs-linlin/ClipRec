@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-01",
+  "requirements": "inc-20261201-v3",
+  "task": "G1",
+  "go_version": "go1.27.4 windows/amd64",
+  "non_desktop_top_level_tests_passed": 30,
+  "desktop_tests_not_executed": [
+    "TestSelectionCancelWithoutFocus",
+    "TestLauncherAndSelectionDismissal"
+  ],
+  "executable": {
+    "path": "tests/.cache/g1-build/ClipRec.exe",
+    "sha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8"
+  },
+  "files": [
+    {
+      "path": "src/app/src/windows_windows.go",
+      "sha256": "2303FE9DB88DB0F39537431D716A55DB188BC4E081F49D068BC06BC0FF38CFD6"
+    },
+    {
+      "path": "src/app/src/core.go",
+      "sha256": "FF5A18286DAAFF34B95E975969F59DFBC1BC2844555FAE37106F66B5E2EA1B05"
+    },
+    {
+      "path": "src/app/src/recording_tools.go",
+      "sha256": "D2843C377D38AAB71C86EACD367F2B4D8A865301B3D53E43CC324B3ED2FEA14E"
+    },
+    {
+      "path": "src/app/src/recording_toolbar_windows.go",
+      "sha256": "9BCB0613D946A320C44B04612B0FC634D09BBF8156DB6668FBE7C839E914B3A0"
+    },
+    {
+      "path": "src/app/src/recording_cursor.go",
+      "sha256": "32C8BFC6E1A0777E462F8C2BF2939C5F194FF9CCBAFE30F370B3BF429F9BEB94"
+    },
+    {
+      "path": "src/app/src/recording_cursor_windows.go",
+      "sha256": "B75DB434DBCF97516F4C754AB8103D0C1E774D61962480F307F70BCE841FB6BB"
+    },
+    {
+      "path": "src/app/src/recording_pixels.go",
+      "sha256": "731E626931A5D60272B7A06A9A0A86098CA635CEF82215222A5C89AC4319333A"
+    },
+    {
+      "path": "src/app/src/recording_overlay_windows.go",
+      "sha256": "BCF36B39F05734C8C02C650A9C856748094E6F1B0C13F1FAF8D9CEC7782E5346"
+    },
+    {
+      "path": "src/app/src/window_layout_test.go",
+      "sha256": "2C0BEC3D42F59EFF0C69EBC83641BAD53617847CFC05731E1F351B24EADB8CCB"
+    },
+    {
+      "path": "src/app/src/recording_tools_test.go",
+      "sha256": "378B8DA32DA7BD99742C416DDB7450C8C54C0A77427AA3813D94E82B340FD608"
+    },
+    {
+      "path": "src/app/src/recording_cursor_test.go",
+      "sha256": "B04C2ADA3CB1DFBD8BB3E54B6387F2DF67D782FA646E11836B32C9A06BC69E8A"
+    },
+    {
+      "path": "src/app/src/recording_pixels_test.go",
+      "sha256": "8EC292FC533D3D3C3643D650C2D728893ED54270C50A8E50515DBF3804D2B27C"
+    },
+    {
+      "path": "src/app/src/recording_native_windows_test.go",
+      "sha256": "FC47884BA09915EBE3E09396947B348223D80349F9F924B20A39C574B80A438C"
+    },
+    {
+      "path": "src/app/src/recording_guard_windows_test.go",
+      "sha256": "EEE7A6F0A0F67F15A7BBEB4E29744438B097975DB27653F6D808052FE195FC69"
+    },
+    {
+      "path": "src/app/src/assets/annotation-arrow.png",
+      "sha256": "798B9FBA3F6F183425182996249B42C81B12CB7C5ADDB73637E98B32FB5068CE"
+    }
+  ]
+}

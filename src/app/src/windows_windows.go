@@ -220,6 +220,9 @@ func keyboardHook(code int, wparam, lparam uintptr) uintptr {
 		key := *(*uint32)(unsafe.Pointer(lparam))
 		down := wparam == 0x100 || wparam == 0x104
 		up := wparam == 0x101 || wparam == 0x105
+		if recordingToolKey(key, down, up) {
+			return 1
+		}
 		if key == 0x1b && down && hostWnd != 0 && (overWnd != 0 || barWnd != 0) {
 			call(pPostMessage, hostWnd, WM_CANCEL_SELECTION, 0, 0)
 		}
@@ -263,6 +266,10 @@ func registerWndClass(class string, callback uintptr) {
 	}
 }
 func main() {
+	if len(os.Args) == 5 && os.Args[1] == "--cursor-guard" {
+		runCursorGuard(os.Args[2:])
+		return
+	}
 	// Native offline rendering child: separate process, no hidden HTTP server or browser.
 	if len(os.Args) >= 3 && (os.Args[1] == "--render" || os.Args[1] == "--wave") {
 		var err error
@@ -278,6 +285,8 @@ func main() {
 		os.Exit(0)
 	}
 	runtime.LockOSThread()
+	defer closeCursorGuardHandles()
+	defer cleanupRecordingTools()
 	if call(pDpiAwareness, ^uintptr(3)) == 0 {
 		call(pDpiAwareFallback)
 	}
@@ -356,6 +365,19 @@ func main() {
 }
 func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 	switch message {
+	case WM_RECORD_TOOLS:
+		refreshRecordingTools()
+		return 0
+	case WM_CURSOR_GUARD_EXIT:
+		handleCursorGuardExit(wparam)
+		return 0
+	case WM_CURSOR_GUARD_READY:
+		finishCursorGuardPreparation()
+		return 0
+	case 0x0021: // WM_MOUSEACTIVATE: toolbar clicks must not steal app focus.
+		if hwnd == barWnd && !launcherVisible {
+			return 3
+		}
 	case WM_LAUNCH:
 		app.mu.RLock()
 		busy := app.recording
@@ -396,6 +418,11 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 	case WM_CANCEL_SELECTION:
+		if recordTools.active && toolbarState.placing {
+			toolbarState.cancelPlacement()
+			refreshRecordingTools()
+			return 0
+		}
 		app.mu.RLock()
 		recording := app.recording
 		app.mu.RUnlock()
@@ -428,6 +455,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 	case WM_FINISHED:
+		cleanupRecordingTools()
 		app.mu.RLock()
 		hasVideo := app.currentVideo != ""
 		app.mu.RUnlock()
@@ -580,6 +608,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 				return 0
 			}
 			x := int(int16(lparam & 0xffff))
+			y := int(int16((lparam >> 16) & 0xffff))
 			if launcherVisible {
 				if x < 265 {
 					beginSelection()
@@ -591,18 +620,15 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			app.mu.RLock()
 			recording := app.recording
 			app.mu.RUnlock()
-			if recording {
-				if x < 180 {
-					stopCapture()
-				}
-			} else {
-				if x < 150 {
-					startCapture()
-				} else if x < 265 {
-					beginSelection()
-				} else {
-					clearOverlay()
-				}
+			switch toolbarHit(recording, x, y) {
+			case toolStart:
+				startCapture()
+			case toolCancel:
+				clearOverlay()
+			case toolStop:
+				stopCapture()
+			case toolMouse, toolHand, toolAnnotate:
+				recordingToolbarAction(toolbarHit(recording, x, y))
 			}
 			return 0
 		}
@@ -627,6 +653,10 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 	case WM_TIMER:
+		if hwnd == hostWnd && wparam == cursorRecoveryTimer {
+			pumpCursorRecovery()
+			return 0
+		}
 		if hwnd == barWnd {
 			call(pInvalidateRect, hwnd, 0, 0)
 		}
@@ -640,11 +670,19 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		if hwnd == hostWnd {
 			call(pDestroyWindow, hwnd)
 		} else {
-			clearOverlay()
+			app.mu.RLock()
+			recording := app.recording
+			app.mu.RUnlock()
+			if recording {
+				stopCapture()
+			} else {
+				clearOverlay()
+			}
 		}
 		return 0
 	case WM_DESTROY:
 		if hwnd == hostWnd {
+			cleanupRecordingTools()
 			if captureInput != nil {
 				captureInput.Write([]byte("q\n"))
 				captureInput.Close()
@@ -703,6 +741,7 @@ func beginSelection() {
 	call(pSetFocus, overWnd)
 }
 func clearOverlay() {
+	cleanupRecordingTools()
 	selecting = false
 	launcherVisible = false
 	resizeEdge = -1
@@ -823,11 +862,8 @@ func barRect(recording bool) (int, int, int, int, bool) {
 	if launcherVisible {
 		return vsx + maxInt(0, (vsw-360)/2), vsy + 24, 360, 54, true
 	}
-	width := 360
-	if recording {
-		width = 226
-	}
-	height := 54
+	width, _ := toolbarLayout(recording)
+	height := toolbarHeight
 	x := selected.X + selected.W/2 - width/2
 	x = maxInt(vsx, minInt(x, vsx+vsw-width))
 	y := selected.Y + selected.H + 12
@@ -835,10 +871,9 @@ func barRect(recording bool) (int, int, int, int, bool) {
 		y = selected.Y - height - 12
 	}
 	if y < vsy {
-		if recording {
-			return 0, 0, 0, 0, false
-		}
-		y = selected.Y + 12
+		// Full-height selections still need a reachable stop control. The bar
+		// remains excluded from capture even when it has to sit inside the region.
+		y = maxInt(vsy, minInt(selected.Y+12, vsy+vsh-height))
 	}
 	return x, y, width, height, true
 }
@@ -849,6 +884,7 @@ func moveBar(recording bool) {
 	x, y, w, h, ok := barRect(recording)
 	if ok {
 		call(pMoveWindow, barWnd, uintptr(x), uintptr(y), uintptr(w), uintptr(h), 0)
+		shapeToolbar(barWnd, w, h)
 	}
 }
 func createBar(recording bool) {
@@ -867,6 +903,7 @@ func createBar(recording bool) {
 	}
 	barWnd = createWnd("ClipRecOverlayV02", WS_EX_TOPMOST|WS_EX_TOOLWINDOW, WS_POPUP|WS_VISIBLE, x, y, width, height, 0)
 	if barWnd != 0 {
+		shapeToolbar(barWnd, width, height)
 		call(pSetWindowDisplayAffinity, barWnd, WDA_EXCLUDEFROMCAPTURE)
 		if recording {
 			call(pSetTimer, barWnd, 1, 500, 0)
@@ -909,33 +946,12 @@ func paint(hwnd uintptr) {
 		app.mu.RLock()
 		recording := app.recording
 		app.mu.RUnlock()
-		w := 360
-		if captureStopping || recording {
-			w = 226
-		}
-		fill(hdc, winRect{0, 0, int32(w), 54}, rgb(25, 34, 49))
 		if launcherVisible {
+			fill(hdc, winRect{0, 0, 360, 54}, rgb(25, 34, 49))
 			textAt(hdc, 18, 19, "ClipRec · 框选录制", rgb(220, 238, 255))
 			textAt(hdc, 289, 19, "关闭", rgb(220, 230, 240))
-		} else if captureStopping {
-			textAt(hdc, 14, 19, "正在处理并打开剪辑…", rgb(220, 238, 255))
-		} else if recording {
-			fill(hdc, winRect{8, 9, 100, 45}, rgb(187, 45, 58))
-			if captureStarting {
-				label := "启动中…"
-				if captureStopRequested {
-					label = "正在停止…"
-				}
-				textAt(hdc, 20, 19, label, rgb(255, 255, 255))
-			} else {
-				textAt(hdc, 20, 19, "■ 停止", rgb(255, 255, 255))
-				textAt(hdc, 112, 19, fmt.Sprintf("REC  %02d:%02d", int(time.Since(startedAt).Minutes()), int(time.Since(startedAt).Seconds())%60), rgb(255, 232, 232))
-			}
 		} else {
-			fill(hdc, winRect{7, 9, 144, 45}, rgb(198, 49, 61))
-			textAt(hdc, 24, 19, "● 开始录制", rgb(255, 255, 255))
-			textAt(hdc, 163, 19, "重新框选", rgb(220, 230, 240))
-			textAt(hdc, 289, 19, "取消", rgb(220, 230, 240))
+			paintRecordingToolbar(hdc, recording || captureStopping)
 		}
 	}
 }
@@ -1026,6 +1042,21 @@ func startCapture() {
 	app.mu.Unlock()
 	showFrame()
 	createBar(true)
+	if err := beginRecordingTools(); err != nil {
+		_ = stdin.Close()
+		if f != nil {
+			_ = f.Close()
+		}
+		captureInput, captureCmd, captureLog = nil, nil, nil
+		captureStarting = false
+		app.mu.Lock()
+		app.recording = false
+		app.mu.Unlock()
+		clearOverlay()
+		showReady()
+		msgbox(err.Error())
+		return
+	}
 	// ffmpeg may terminate early (e.g. region moved outside supported display). Notify user.
 	go func() {
 		err := cmd.Start()
@@ -1069,6 +1100,7 @@ func stopCapture() {
 	if !rec || captureStopping {
 		return
 	}
+	cleanupRecordingTools()
 	if captureStarting {
 		captureStopRequested = true
 		if barWnd != 0 {

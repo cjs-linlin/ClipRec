@@ -20,6 +20,19 @@ func TestToolbarPositionStaysVisible(t *testing.T) {
 	}
 }
 
+func TestRecordingToolbarVisibleForFullScreenAndNegativeOrigin(t *testing.T) {
+	for _, screen := range []PointRect{{0, 0, 1920, 1080}, {-1920, -1080, 1920, 1080}} {
+		vsx, vsy, vsw, vsh = screen.X, screen.Y, screen.W, screen.H
+		selected = screen
+		for _, recording := range []bool{false, true} {
+			x, y, w, h, ok := barRect(recording)
+			if !ok || x < vsx || y < vsy || x+w > vsx+vsw || y+h > vsy+vsh {
+				t.Fatalf("toolbar not reachable: screen=%+v recording=%v bar=%d,%d %dx%d", screen, recording, x, y, w, h)
+			}
+		}
+	}
+}
+
 func TestSelectionCancelWithoutFocus(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

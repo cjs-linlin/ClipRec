@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-01",
+  "requirements": "inc-20261201-v3",
+  "scope": "G1 manual testing only",
+  "applicationStartedByAgent": false,
+  "cursorRestoreExecutedByAgent": false,
+  "originalPackageUnchanged": true,
+  "gitSubmitted": false,
+  "files": [
+    {
+      "path": "手测说明.md",
+      "bytes": 2011,
+      "sha256": "6F04F37F3227002D67C9A27A0FB67A3F2923D03ED4B649CBB4A5AC30736FD7A9"
+    },
+    {
+      "path": "AudioSettings.ps1",
+      "bytes": 3381,
+      "sha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058"
+    },
+    {
+      "path": "ClipModel.ps1",
+      "bytes": 1170,
+      "sha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F"
+    },
+    {
+      "path": "ClipRec.exe",
+      "bytes": 4935168,
+      "sha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8"
+    },
+    {
+      "path": "ClipRec.ico",
+      "bytes": 39394,
+      "sha256": "4319C7F37674CF4032DB4ED4E9A8A17A409C35A278AA0546F6ED58C583C591A0"
+    },
+    {
+      "path": "ClipRec.Interop.dll",
+      "bytes": 3072,
+      "sha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D"
+    },
+    {
+      "path": "CropModel.ps1",
+      "bytes": 3591,
+      "sha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8"
+    },
+    {
+      "path": "EditorLayout.xaml",
+      "bytes": 16778,
+      "sha256": "013AFCA047943459F8BE39EDBB361C926F069D82B541FF4885025CFCB88FDC4B"
+    },
+    {
+      "path": "JsonArray.ps1",
+      "bytes": 113,
+      "sha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327"
+    },
+    {
+      "path": "NativeEditor.ps1",
+      "bytes": 39701,
+      "sha256": "3CFE05C38D7CDBA1585D9C54C7B88C60F3A85301695D0FA47019046D6C4CC33C"
+    },
+    {
+      "path": "Restore-DefaultCursor.cmd",
+      "bytes": 124,
+      "sha256": "6484FBF4ED005F23FBB0B8B666AD00BC361504F7A529CFC4A1206F51A1C26885"
+    },
+    {
+      "path": "Restore-DefaultCursor.ps1",
+      "bytes": 803,
+      "sha256": "EE75CDF8F5BAD42957BBA7F21BC1FDB4E56DAA314A52AE586DCAB1F0D278427A"
+    },
+    {
+      "path": "Start-G1.cmd",
+      "bytes": 111,
+      "sha256": "70A4BE396B656F78D44C240B99A0485BBBD5202008DFDA2D7F52E04971E78708"
+    },
+    {
+      "path": "Start-G1.ps1",
+      "bytes": 1401,
+      "sha256": "B559ADF84C3EA20CACF1991138A1AF2F59E14DD9E5880D7A5F8B2378DF0049A6"
+    },
+    {
+      "path": "tools\\ffmpeg.exe",
+      "bytes": 105423872,
+      "sha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC"
+    },
+    {
+      "path": "tools\\ffprobe.exe",
+      "bytes": 105221120,
+      "sha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Command: go vet -unsafeptr=false .
+Date: 2026-12-01
+Exit code: 0

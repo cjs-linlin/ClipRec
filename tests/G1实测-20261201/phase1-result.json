@@ -1,0 +1,8 @@
+﻿{
+    "success":  false,
+    "error":  "Exception calling \"BringDemo\" with \"0\" argument(s): \"Foreground is outside approved test PIDs\"\r\nAt C:\\Users\\陈俊森\\AppData\\Local\\Temp\\ClipRec-G1-20261201-0d5a1cec\\Run-Phase1.ps1:16 char:3\r\n+   [G1Harness]::BringDemo()\r\n+   ~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException\r\n    + FullyQualifiedErrorId : Exception\r\n \r\n",
+    "actions":  [
+
+                ],
+    "privacyInterrupted":  false
+}

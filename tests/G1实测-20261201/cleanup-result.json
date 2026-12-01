@@ -1,0 +1,26 @@
+{
+  "utc": "2026-12-01T03:57:13.6419071Z",
+  "stoppedByUser": "physical Escape",
+  "closedOwnedProcesses": [
+    {
+      "pid": 45624,
+      "name": "ClipRec"
+    },
+    {
+      "pid": 46428,
+      "name": "ClipRec"
+    },
+    {
+      "pid": 33472,
+      "name": "G1ControlledDemo"
+    }
+  ],
+  "remainingOwnedProcesses": [],
+  "temporaryRuntimeRemoved": true,
+  "temporaryScriptsRemoved": true,
+  "originalPackageUnchanged": true,
+  "cursorFinalHash": "10D1FA391E9FEC7FD8C3A97D9005D809243A8BE584E41A16B8AF8B90AF68F3E7",
+  "cursorMatchesConfiguredBaseline": false,
+  "acceptedTestRecordingCount": 0,
+  "gitSubmitted": false
+}

@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-01",
+  "requirements": "inc-20261201-v3",
+  "acceptance": "user confirmed G1 four manual checks passed",
+  "executableSha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8",
+  "installedExecutable": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+  "projectExecutable": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.exe",
+  "buildExecutable": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\build\\ClipRec.exe",
+  "backupRoot": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G1替换前-20261201-c883172f",
+  "replacements": [
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.exe",
+      "previousSha256": "E65CF9F168D53377FA5B4E28717EBF01BF343743BC1B29F26E419007F4816277",
+      "newSha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8",
+      "backup": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G1替换前-20261201-c883172f\\project-runtime\\ClipRec.exe"
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\build\\ClipRec.exe",
+      "previousSha256": null,
+      "newSha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8",
+      "backup": null
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+      "previousSha256": "E65CF9F168D53377FA5B4E28717EBF01BF343743BC1B29F26E419007F4816277",
+      "newSha256": "AEF299F65CFB2C0C3E69D68A4C0D0EDB1FFE740B67588FAAD6E3B10EB52538E8",
+      "backup": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G1替换前-20261201-c883172f\\installed\\ClipRec.exe"
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.Interop.dll",
+      "previousSha256": "59C5B6F771A267876FBF4F0C787BF875281D0CB63FA266BB24318F34E948CCB4",
+      "newSha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D",
+      "backup": "D:\\AI-Workspace\\.archive\\录屏剪辑工具-G1替换前-20261201-c883172f\\installed\\ClipRec.Interop.dll"
+    }
+  ],
+  "acceptedDependencies": [
+    {
+      "path": "NativeEditor.ps1",
+      "sha256": "3CFE05C38D7CDBA1585D9C54C7B88C60F3A85301695D0FA47019046D6C4CC33C",
+      "alreadyMatched": true
+    },
+    {
+      "path": "EditorLayout.xaml",
+      "sha256": "013AFCA047943459F8BE39EDBB361C926F069D82B541FF4885025CFCB88FDC4B",
+      "alreadyMatched": true
+    },
+    {
+      "path": "AudioSettings.ps1",
+      "sha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058",
+      "alreadyMatched": true
+    },
+    {
+      "path": "JsonArray.ps1",
+      "sha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327",
+      "alreadyMatched": true
+    },
+    {
+      "path": "ClipModel.ps1",
+      "sha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F",
+      "alreadyMatched": true
+    },
+    {
+      "path": "CropModel.ps1",
+      "sha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8",
+      "alreadyMatched": true
+    },
+    {
+      "path": "ClipRec.Interop.dll",
+      "sha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D",
+      "alreadyMatched": false
+    },
+    {
+      "path": "ClipRec.ico",
+      "sha256": "4319C7F37674CF4032DB4ED4E9A8A17A409C35A278AA0546F6ED58C583C591A0",
+      "alreadyMatched": true
+    },
+    {
+      "path": "tools/ffmpeg.exe",
+      "sha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC",
+      "alreadyMatched": true
+    },
+    {
+      "path": "tools/ffprobe.exe",
+      "sha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52",
+      "alreadyMatched": true
+    }
+  ],
+  "desktopAutomationUsed": false,
+  "applicationStarted": false,
+  "remotePushed": false
+}

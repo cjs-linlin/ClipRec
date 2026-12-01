@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-01",
+  "acceptanceSource": "user reported manual verification",
+  "temporaryPackage": "C:\\Users\\陈俊森\\AppData\\Local\\Temp\\ClipRec-G1-Manual-20261201-518ea545",
+  "temporaryPackageRemoved": true,
+  "closedTemporaryEditorPids": [
+    44604
+  ],
+  "packageManifestArchived": true,
+  "originalExeHash": "E65CF9F168D53377FA5B4E28717EBF01BF343743BC1B29F26E419007F4816277",
+  "originalPackageUnchanged": true,
+  "desktopAutomationUsed": false,
+  "gitOperationsPerformed": false
+}
