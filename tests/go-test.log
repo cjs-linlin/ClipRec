@@ -1,0 +1,23 @@
+=== RUN   TestValidateSegments
+--- PASS: TestValidateSegments (0.00s)
+=== RUN   TestOfflineRender
+--- PASS: TestOfflineRender (8.59s)
+=== RUN   TestRenderSpeed
+--- PASS: TestRenderSpeed (1.26s)
+=== RUN   TestRenderOutputSettings
+--- PASS: TestRenderOutputSettings (0.94s)
+=== RUN   TestCropExport
+--- PASS: TestCropExport (1.04s)
+=== RUN   TestAudioExport
+--- PASS: TestAudioExport (2.17s)
+=== RUN   TestDelayedAudioKeepsOffset
+--- PASS: TestDelayedAudioKeepsOffset (2.46s)
+=== RUN   TestToolbarPositionStaysVisible
+--- PASS: TestToolbarPositionStaysVisible (0.00s)
+=== RUN   TestSelectionCancelWithoutFocus
+--- PASS: TestSelectionCancelWithoutFocus (0.12s)
+=== RUN   TestLauncherAndSelectionDismissal
+2026/11/26 21:50:23 timing: selection to toolbar 29 ms
+--- PASS: TestLauncherAndSelectionDismissal (1.12s)
+PASS
+ok  	cliprec	21.739s

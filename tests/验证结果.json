@@ -1,0 +1,37 @@
+[
+  {
+    "Name": "test-composite.ps1",
+    "ExitCode": 0,
+    "Log": "test-composite.ps1.log"
+  },
+  {
+    "Name": "test-crop.ps1",
+    "ExitCode": 0,
+    "Log": "test-crop.ps1.log"
+  },
+  {
+    "Name": "test-json-array.ps1",
+    "ExitCode": 0,
+    "Log": "test-json-array.ps1.log"
+  },
+  {
+    "Name": "test-merge.ps1",
+    "ExitCode": 0,
+    "Log": "test-merge.ps1.log"
+  },
+  {
+    "Name": "test-timeline-click.ps1",
+    "ExitCode": 0,
+    "Log": "test-timeline-click.ps1.log"
+  },
+  {
+    "Name": "go test -count=1 -timeout=90s -v ./...",
+    "ExitCode": 0,
+    "Log": "go-test.log"
+  },
+  {
+    "Name": "原构建脚本（验证副本）",
+    "ExitCode": 0,
+    "Log": "build-check.log"
+  }
+]

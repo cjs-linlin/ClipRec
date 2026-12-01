@@ -1,0 +1,14 @@
+# Local toolchains and media executables are supplied outside source control.
+/src/app/go/
+/src/app/tools/
+
+# Compiled runtime, installer output and local verification caches.
+/src/app/ClipRec.exe
+/src/app/ClipRec.Interop.dll
+/src/app/build/
+/src/app/output/
+/tests/.cache/
+
+# Operating-system metadata.
+Thumbs.db
+Desktop.ini

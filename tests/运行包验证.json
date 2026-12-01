@@ -1,0 +1,16 @@
+[
+  {
+    "Name": "原ClipRec.exe --wave",
+    "ExitCode": 0,
+    "Output": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\runtime-wave.json",
+    "Bytes": 2,
+    "Passed": true
+  },
+  {
+    "Name": "原ClipRec.exe --render",
+    "ExitCode": 0,
+    "Output": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\runtime-render.mp4",
+    "Bytes": 27379,
+    "Passed": true
+  }
+]

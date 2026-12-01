@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "status": "deferred-until-html-reconstruction",
+  "note": "当前仅制作 Pencil 静态原型；这些参数为未确认草案，后续 HTML 还原时再制定并验证。",
+  "temporaryAnnotation": {
+    "drawMs": 600,
+    "holdMs": 1000,
+    "fadeOutMs": 150,
+    "strokeSequence": "outline-then-hatching",
+    "strokeEasing": "linear",
+    "fadeEasing": [0.23, 1, 0.32, 1],
+    "repeatCount": 1,
+    "reducedMotion": "show-complete-then-hold-and-fade",
+    "repeatPlacement": "replace-and-restart"
+  }
+}

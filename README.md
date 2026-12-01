@@ -1,0 +1,42 @@
+# 录屏剪辑工具
+
+## 项目简介
+
+ClipRec 是面向 Windows 10/11 用户的本地录屏与剪辑工具，提供区域选择、音频输入、原生视频预览、分割裁剪、撤销重做、剪贴板复制与 MP4 导出。现有 Go 主程序、PowerShell/WPF 编辑器和 FFmpeg 媒体处理工程保持原有布局。
+
+## 当前阶段
+
+已有项目迁入标准工作区，持续维护。本次目标是目录标准化、完整保留源码与运行依赖，并核对迁移完整性；不变更产品功能。当前进度与已知限制见 `docs/项目状态.md`。
+
+## 使用说明
+
+运行环境为 Windows 10 22H2 / Windows 11 x64、Windows PowerShell 5.1、WPF 与系统媒体解码能力。
+
+- 正常启动：双击 `src/app/Start-ClipRec.cmd`。当前工程已保留 `ClipRec.exe`、互操作 DLL，以及 `tools/ffmpeg.exe` 和 `tools/ffprobe.exe`，无需为本次迁移下载依赖。
+- 演示预览：双击 `src/app/Preview-Native.cmd`，使用项目自带 `assets/demo.mp4`。
+- 原启动脚本报错提示中的 `README.txt`，现对应 [原使用说明](docs/history/README.txt)。
+- 当前运行工程根为 `src/app/`，Go 包与原有测试位于 `src/app/src/`。旧技术文档使用的“项目根目录”均应理解为这个运行工程根。
+- 录制与设置仍保存在用户缓存的 ClipRec 目录，默认导出目录仍为 `D:\downloads\ClipRec`；本次迁移未移动个人录屏或改变这些设置。
+
+构建时可在新项目根目录打开 PowerShell，临时使用项目自带 Go。以下设置仅影响当前终端，不修改系统 PATH，也不联网安装依赖：
+
+```powershell
+$cliprecApp = (Resolve-Path .\src\app).Path
+$cliprecTests = (Resolve-Path .\tests).Path
+$env:PATH = "$cliprecApp\go\bin;$cliprecApp\tools;$env:PATH"
+$env:GOTOOLCHAIN = 'local'
+$env:GOPROXY = 'off'
+$env:GOSUMDB = 'off'
+$env:GOCACHE = Join-Path $cliprecTests '.cache\go-build'
+$env:GOMODCACHE = Join-Path $cliprecTests '.cache\go-mod'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$cliprecApp\构建.ps1"
+```
+
+构建依赖系统 .NET Framework 4.x C# 编译器，会在运行工程根更新 EXE/DLL 并生成 `build/`。原有测试及迁移验证结果见 `tests/迁移验证记录.md`。原始使用说明、技术架构和开发迁移说明完整保存在 `docs/history/`。
+
+## 目录说明
+
+- `docs/` 存放需求分析、业务链路、技术架构、开发计划、重要决策和项目进度。
+- `design/` 存放低保真 HTML 原型、高保真设计稿及项目设计资产。
+- `src/` 存放现有完整运行与构建工程 `app/`，包括源码、脚本、素材及本地工具链。
+- `tests/` 存放迁移文件核对、验证记录和本项目测试缓存；原测试保留在 `src/app/src/` 以维持相对依赖。
