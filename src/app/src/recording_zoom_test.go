@@ -43,6 +43,35 @@ func TestRecordingLivePreviewMatchesSharedCurveAndRelease(t *testing.T) {
 	}
 }
 
+func TestRecordingLiveTwoTimesPreservesPhysicalAnchorAndRestores(t *testing.T) {
+	if DefaultZoomSpec().Scale != 2 || DefaultZoomSpec().TransitionSeconds != .25 {
+		t.Fatal("new recordings must use 2x with 250ms easing")
+	}
+	for _, x := range []int32{-200, 200, 599} {
+		for _, y := range []int32{-100, 200, 499} {
+			c := zoomTestCollector()
+			zoomTestSend(c, zoomTestEvent(c, "f2-down", 1, x, y))
+			frame := c.previewFrame(c.base.Add(2 * time.Second))
+			v := frame.View
+			if !frame.Active || v.SX != 2 || v.SY != 2 || v.Width != 1600 || v.Height != 1200 {
+				t.Fatalf("weak peak zoom: %+v", frame)
+			}
+			// Forward the source-space pointer through the presented crop. At
+			// peak 2x it must remain at the exact same physical screen pixel.
+			px := float64(c.region.X) + (float64(x)-float64(c.region.X))*v.SX - float64(v.X)
+			py := float64(c.region.Y) + (float64(y)-float64(c.region.Y))*v.SY - float64(v.Y)
+			if px != float64(x) || py != float64(y) {
+				t.Fatalf("anchor moved: %g,%g vs %d,%d", px, py, x, y)
+			}
+			zoomTestSend(c, zoomTestEvent(c, "f2-up", 3, x, y))
+			restored := c.previewFrame(c.base.Add(3250 * time.Millisecond))
+			if restored.Active || restored.View.SX != 1 || restored.View.SY != 1 || restored.View.X != 0 || restored.View.Y != 0 {
+				t.Fatal("release did not restore the original viewport")
+			}
+		}
+	}
+}
+
 func TestRecordingLivePreviewLongHoldAndBoundaryCancel(t *testing.T) {
 	c := zoomTestCollector()
 	zoomTestSend(c, zoomTestEvent(c, "f2-down", 1, 0, 0))

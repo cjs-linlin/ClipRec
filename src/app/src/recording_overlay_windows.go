@@ -210,9 +210,7 @@ func recordingToolKey(key uint32, down, up bool) bool {
 func refreshRecordingTools() {
 	drainRecordingMouseHook()
 	animateRecordingAnnotations(time.Now())
-	if barWnd != 0 {
-		call(pInvalidateRect, barWnd, 0, 0)
-	}
+	refreshRecordingToolbar()
 }
 
 func animateRecordingAnnotations(now time.Time) {

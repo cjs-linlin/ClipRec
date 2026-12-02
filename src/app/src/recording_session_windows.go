@@ -360,9 +360,7 @@ func updateCaptureSessionUI() {
 	} else if view.phase != recordingSessionStarting {
 		retireCaptureTools()
 	}
-	if barWnd != 0 {
-		call(pInvalidateRect, barWnd, 0, 0)
-	}
+	refreshRecordingToolbar()
 }
 
 func finishCaptureSessionUI() {
@@ -415,9 +413,7 @@ func finishCaptureSessionUI() {
 		msgbox("视频已保留，本次录制有以下提示：\n" + view.warning.Error())
 	}
 	captureStopping = true
-	if barWnd != 0 {
-		call(pInvalidateRect, barWnd, 0, 0)
-	}
+	refreshRecordingToolbar()
 	if !openEditor() {
 		captureStopping = false
 		clearOverlay()

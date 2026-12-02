@@ -8,6 +8,54 @@ import (
 	"unsafe"
 )
 
+func TestRecordingToolbarPublishesStartToolAndTimerChangesWithoutPaint(t *testing.T) {
+	oldApp, oldBar, oldSession := app, barWnd, captureSession
+	oldStart, oldStop, oldRequest := captureStarting, captureStopping, captureStopRequested
+	oldPresenter, oldTools, oldState := recordingToolbarPresenter, recordTools, toolbarState
+	oldSnapshot := recordingAnnotationState.Load()
+	defer func() {
+		app, barWnd, captureSession = oldApp, oldBar, oldSession
+		captureStarting, captureStopping, captureStopRequested = oldStart, oldStop, oldRequest
+		recordingToolbarPresenter, recordTools, toolbarState = oldPresenter, oldTools, oldState
+		recordingAnnotationState.Store(oldSnapshot)
+	}()
+	app, barWnd = &App{recording: true}, 1 // Fake HWND: no native window is created.
+	captureSession = newRecordingSession("unused", recordingSessionOps{})
+	defer captureSession.cancelJoin()
+	captureSession.phase = recordingSessionRecording
+	captureStarting, captureStopping = true, false
+	recordTools = recordingToolRuntime{active: true}
+	toolbarState = recordingToolState{}
+	calls := 0
+	recordingToolbarPresenter = func(recording bool) error {
+		calls++
+		if !recording || captureStarting {
+			t.Fatal("recording still presented as starting")
+		}
+		return nil
+	}
+	updateCaptureSessionUI()
+	if calls != 1 || captureStarting {
+		t.Fatal("encoder-start notification did not immediately replace starting pixels")
+	}
+	for i, action := range []toolbarAction{toolAnnotate, toolFrame, toolMouse} {
+		recordingToolbarAction(action)
+		if calls != i+2 {
+			t.Fatal("tool switch waited for WM_PAINT")
+		}
+		if action == toolMouse && toolbarState.placing || action != toolMouse && !toolbarState.placing {
+			t.Fatal("tool mode did not change")
+		}
+		if action == toolAnnotate && toolbarState.annotation != annotationArrow || action == toolFrame && toolbarState.annotation != annotationFrame {
+			t.Fatal("wrong annotation selected")
+		}
+	}
+	wndProc(barWnd, WM_TIMER, 1, 0)
+	if calls != 5 {
+		t.Fatal("clock timer did not publish the layered pixels directly")
+	}
+}
+
 func TestSelectionToolbarPlacement(t *testing.T) {
 	for _, tc := range []struct {
 		name            string

@@ -488,6 +488,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		finishCaptureSessionUI()
 		return 0
 	case WM_EDITOR_READY:
+		captureStarting, captureStopRequested = false, false
 		if !captureStopAt.IsZero() {
 			log.Printf("timing: stop to editor handoff %d ms", time.Since(captureStopAt).Milliseconds())
 			captureStopAt = time.Time{}
@@ -688,7 +689,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			return 0
 		}
 		if hwnd == barWnd {
-			call(pInvalidateRect, hwnd, 0, 0)
+			refreshRecordingToolbar()
 		}
 		return 0
 	case 0x0014: // WM_ERASEBKGND: the layered toolbar always has a complete DIB.
@@ -931,21 +932,17 @@ func createBar(recording bool) {
 	}
 }
 func paint(hwnd uintptr) {
+	if hwnd == barWnd {
+		call(user32.NewProc("ValidateRect"), hwnd, 0)
+		refreshRecordingToolbar()
+		return
+	}
 	var ps paintStruct
 	hdc := call(pBeginPaint, hwnd, uintptr(unsafe.Pointer(&ps)))
 	if hdc == 0 {
 		return
 	}
 	defer call(pEndPaint, hwnd, uintptr(unsafe.Pointer(&ps)))
-	if hwnd == barWnd {
-		app.mu.RLock()
-		recording := app.recording
-		app.mu.RUnlock()
-		if err := presentToolbar(recording || captureStopping); err != nil {
-			log.Printf("toolbar repaint: %v", err)
-		}
-		return
-	}
 	if hwnd == overWnd {
 		fill(hdc, winRect{0, 0, int32(vsw), int32(vsh)}, rgb(14, 23, 34))
 		textAt(hdc, 28, 24, "拖动鼠标，框选要录制的区域   ·   Esc 或右键取消", rgb(255, 255, 255))

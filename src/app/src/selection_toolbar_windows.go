@@ -4,6 +4,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"math"
 	"syscall"
 	"unsafe"
@@ -15,6 +16,25 @@ const selectionToolbarStyles = WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWIND
 // user is selecting, never between releasing the mouse and showing the bar.
 var selectionToolbarSurface rpDIB
 var selectionToolbarVisible bool
+
+// Layered windows publish pixels through UpdateLayeredWindow, independently
+// of whether Windows supplies a WM_PAINT DC. All callers are on the UI owner.
+var recordingToolbarPresenter = presentToolbar
+
+func refreshRecordingToolbar() {
+	if barWnd == 0 {
+		return
+	}
+	recording := false
+	if app != nil {
+		app.mu.RLock()
+		recording = app.recording
+		app.mu.RUnlock()
+	}
+	if err := recordingToolbarPresenter(recording || captureStopping); err != nil {
+		log.Printf("toolbar state publication: %v", err)
+	}
+}
 
 type selectionToolbarVisual struct {
 	recording, launcher, starting, stopping, paused, busy, placing bool
