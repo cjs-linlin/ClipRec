@@ -49,6 +49,16 @@
       "formsModalShortcuts": "settings retained; editor behavior tests passed; list N/A",
       "copyAndPrimaryAction": "unchanged, offscreen checked",
       "offlineAndDelivery": "offline passed; formal update under prior explicit continuous authorization, no isolated package requested"
+    },
+    "finalExecutable": {
+      "sourceCommit": "7375e0f1fc37c20ef2a9b6e0c28fb05cfe111092",
+      "vcsModified": false,
+      "sha256": "15B1C6BB2EC9CF56CCE8F9DBB735E1B9EC5EB745160131AB934E3F137C483005",
+      "syntheticAACExport": {
+        "2xSeconds": 1.0,
+        "halfSeconds": 4.0
+      },
+      "nativeHiddenTaskbarAssertions": 17
     }
   },
   "boundaries": [
@@ -115,7 +125,7 @@
       "sha256": "EEA4CDBA509521AB2EF2107637912AC30A7152C28C91D9419ACB424CCDAF5BB9"
     }
   ],
-  "delivery": "pending final build and installed verification",
+  "delivery": "Installed and restarted under prior explicit continuing authorization;18 runtime hashes verified, PID7776; see 系统录音与时间显示发布.json. No push, no package.",
   "push": false,
   "newDesktopOrDiagnosticPackage": false
 }
