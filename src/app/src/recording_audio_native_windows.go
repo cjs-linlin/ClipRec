@@ -47,7 +47,7 @@ func raCall(o *raObject, slot int, args ...uintptr) uintptr {
 }
 func raError(hr uintptr, step string) error {
 	if int32(uint32(hr)) < 0 {
-		return fmt.Errorf("系统声音%s失败 (0x%08X)", step, uint32(hr))
+		return fmt.Errorf("音频%s失败 (0x%08X)", step, uint32(hr))
 	}
 	return nil
 }
@@ -58,6 +58,8 @@ type raOwner struct {
 	initialized, started                bool
 	id                                  string
 	format                              recordingAudioFormat
+	source                              recordingAudioSource
+	stats                               recordingAudioStats
 }
 
 func (o *raOwner) close() {
@@ -77,11 +79,11 @@ func (o *raOwner) close() {
 
 func raDeviceID(device *raObject) (string, error) {
 	var ptr *uint16
-	if err := raError(raCall(device, 5, uintptr(unsafe.Pointer(&ptr))), "读取播放设备"); err != nil {
+	if err := raError(raCall(device, 5, uintptr(unsafe.Pointer(&ptr))), "读取设备"); err != nil {
 		return "", err
 	}
 	if ptr == nil {
-		return "", errors.New("系统声音设备标识为空")
+		return "", errors.New("音频设备标识为空")
 	}
 	defer raFree.Call(uintptr(unsafe.Pointer(ptr)))
 	chars := unsafe.Slice(ptr, 32768)
@@ -90,7 +92,7 @@ func raDeviceID(device *raObject) (string, error) {
 			return syscall.UTF16ToString(chars[:i]), nil
 		}
 	}
-	return "", errors.New("系统声音设备标识过长")
+	return "", errors.New("音频设备标识过长")
 }
 
 func (o *raOwner) open() error {
@@ -100,25 +102,25 @@ func (o *raOwner) open() error {
 	}
 	o.initialized = true
 	hr, _, _ = raCreate.Call(uintptr(unsafe.Pointer(&raEnumeratorClass)), 0, 23, uintptr(unsafe.Pointer(&raEnumeratorID)), uintptr(unsafe.Pointer(&o.enumerator)))
-	if err := raError(hr, "枚举播放设备"); err != nil {
+	if err := raError(hr, "枚举设备"); err != nil {
 		return err
 	}
-	if err := raError(raCall(o.enumerator, 4, 0, 1, uintptr(unsafe.Pointer(&o.device))), "获取默认播放设备"); err != nil {
+	if err := raError(raCall(o.enumerator, 4, o.source.dataFlow(), 1, uintptr(unsafe.Pointer(&o.device))), "获取默认音频设备"); err != nil {
 		return err
 	} // eRender/eMultimedia
 	var err error
 	if o.id, err = raDeviceID(o.device); err != nil {
 		return err
 	}
-	if err = raError(raCall(o.device, 3, uintptr(unsafe.Pointer(&raClientID)), 23, 0, uintptr(unsafe.Pointer(&o.client))), "打开播放设备"); err != nil {
+	if err = raError(raCall(o.device, 3, uintptr(unsafe.Pointer(&raClientID)), 23, 0, uintptr(unsafe.Pointer(&o.client))), "打开设备"); err != nil {
 		return err
 	}
 	var formatPointer unsafe.Pointer
-	if err = raError(raCall(o.client, 8, uintptr(unsafe.Pointer(&formatPointer))), "读取播放格式"); err != nil {
+	if err = raError(raCall(o.client, 8, uintptr(unsafe.Pointer(&formatPointer))), "读取格式"); err != nil {
 		return err
 	}
 	if formatPointer == nil {
-		return errors.New("系统播放格式为空")
+		return errors.New("音频格式为空")
 	}
 	defer raFree.Call(uintptr(formatPointer))
 	// WAVEFORMATEX is packed, so read bytes rather than a Go padded struct.
@@ -133,7 +135,7 @@ func (o *raOwner) open() error {
 	if o.format, err = parseRecordingAudioFormat(unsafe.Slice((*byte)(formatPointer), size)); err != nil {
 		return err
 	}
-	if err = raError(raCall(o.client, 3, 0, 0x20000, 1000000, 0, uintptr(formatPointer), 0), "初始化播放采集"); err != nil {
+	if err = raError(raCall(o.client, 3, 0, o.source.streamFlags(), 1000000, 0, uintptr(formatPointer), 0), "初始化声音采集"); err != nil {
 		return err
 	}
 	return raError(raCall(o.client, 14, uintptr(unsafe.Pointer(&raCaptureID)), uintptr(unsafe.Pointer(&o.capture))), "打开声音缓冲")
@@ -156,7 +158,7 @@ func raSampleAnchor() (recordingAudioAnchor, error) {
 
 func (o *raOwner) checkEndpoint() error {
 	var current *raObject
-	if err := raError(raCall(o.enumerator, 4, 0, 1, uintptr(unsafe.Pointer(&current))), "检查播放设备"); err != nil {
+	if err := raError(raCall(o.enumerator, 4, o.source.dataFlow(), 1, uintptr(unsafe.Pointer(&current))), "检查音频设备"); err != nil {
 		return err
 	}
 	defer raCall(current, 2)
@@ -165,7 +167,7 @@ func (o *raOwner) checkEndpoint() error {
 		return err
 	}
 	if id != o.id {
-		return errors.New("系统播放设备已切换，录制已停止；请重新开始录制")
+		return fmt.Errorf("%s设备已切换，录制已停止；请重新开始录制", o.source.label())
 	}
 	return nil
 }
@@ -205,6 +207,7 @@ func (o *raOwner) drain(ctx context.Context, file *os.File, timeline *recordingA
 		if copyErr != nil {
 			return copyErr
 		}
+		o.stats.observe(o.format, data, frames, flags)
 		if err := timeline.packet(recordingAudioContextWriter{ctx, file}, data, frames, device, qpc, flags); err != nil {
 			return err
 		}
@@ -221,10 +224,17 @@ type recordingAudioCapture struct {
 	err           error // published by close(done)
 	owned         bool
 	recoveryOwned bool
+	source        recordingAudioSource
+	endpointID    string
+	stats         recordingAudioStats
 }
 
 func startRecordingAudio(ctx context.Context, path string) (*recordingAudioCapture, error) {
-	a := &recordingAudioCapture{path: path, stop: make(chan struct{}), done: make(chan struct{})}
+	return startRecordingAudioSource(ctx, path, recordingAudioSystem)
+}
+
+func startRecordingAudioSource(ctx context.Context, path string, source recordingAudioSource) (*recordingAudioCapture, error) {
+	a := &recordingAudioCapture{path: path, stop: make(chan struct{}), done: make(chan struct{}), source: source}
 	ready := make(chan error, 1)
 	go a.run(ctx, ready)
 	err := <-ready
@@ -241,8 +251,9 @@ func (a *recordingAudioCapture) run(ctx context.Context, ready chan<- error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	defer close(a.done)
-	owner := &raOwner{}
+	owner := &raOwner{source: a.source}
 	defer owner.close()
+	defer func() { a.stats = owner.stats }()
 	if err := ctx.Err(); err != nil {
 		a.err = err
 		ready <- err
@@ -254,6 +265,7 @@ func (a *recordingAudioCapture) run(ctx context.Context, ready chan<- error) {
 		return
 	}
 	a.format = owner.format
+	a.endpointID = owner.id
 	file, err := os.OpenFile(a.path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		a.err = err
@@ -321,10 +333,13 @@ func (a *recordingAudioCapture) run(ctx context.Context, ready chan<- error) {
 
 // This feasibility check initializes loopback format only: it never calls Start,
 // reads packets, creates a raw file, or records any actual sound.
-func probeRecordingAudioFormat() (recordingAudioFormat, error) {
+func probeRecordingAudioFormat(sources ...recordingAudioSource) (recordingAudioFormat, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	o := &raOwner{}
+	if len(sources) > 0 {
+		o.source = sources[0]
+	}
 	defer o.close()
 	err := o.open()
 	return o.format, err

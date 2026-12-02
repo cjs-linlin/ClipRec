@@ -15,6 +15,14 @@ func TestRecordingAudioReadOnlyNativeFormat(t *testing.T) {
 	t.Logf("Initialized loopback without Start or packet reads: %+v raw=%s", f, f.rawName())
 }
 
+func TestRecordingAudioReadOnlyMicrophoneFormat(t *testing.T) {
+	f, err := probeRecordingAudioFormat(recordingAudioMicrophone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Initialized default microphone without Start or packet reads: %+v raw=%s", f, f.rawName())
+}
+
 func TestRecordingAudioNativeFormatGCPressure(t *testing.T) {
 	done := make(chan struct{})
 	stopped := make(chan struct{})

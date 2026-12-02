@@ -5,11 +5,14 @@ $info=New-Object Diagnostics.ProcessStartInfo
 $info.FileName=$FFmpeg;$info.Arguments='-hide_banner -list_devices true -f dshow -i dummy';$info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardError=$true;$info.StandardErrorEncoding=[Text.Encoding]::UTF8
 $proc=[Diagnostics.Process]::Start($info);$lines=$proc.StandardError.ReadToEnd();$proc.WaitForExit();$proc.Dispose()
 $devices=@([regex]::Matches($lines,'"([^"\r\n]+)"\s+\(audio\)') | ForEach-Object {$_.Groups[1].Value} | Select-Object -Unique)
-$current=@{mic='';system='';systemMode='loopback'}
+$current=@{mic='';micMode='off';system='';systemMode='loopback'}
 if([IO.File]::Exists($ConfigPath)){
  try{
   $saved=Get-Content -Raw -Encoding UTF8 $ConfigPath|ConvertFrom-Json
   $current.mic=[string]$saved.mic;$current.system=[string]$saved.system
+  $current.micMode=[string]$saved.micMode
+  if(-not $current.micMode){$current.micMode=if($current.mic){'device'}else{'off'}}
+  if($current.micMode -notin @('off','default','device')){throw '麦克风设置无效。'}
   $current.systemMode=[string]$saved.systemMode
   if(-not $current.systemMode){$current.systemMode=if($current.system){'device'}else{'off'}}
   if($current.systemMode -notin @('loopback','off','device')){throw '系统声音设置无效。'}
@@ -27,22 +30,28 @@ $x=@'
 '@
 $w=[Windows.Markup.XamlReader]::Load((New-Object Xml.XmlNodeReader ([xml]$x)))
 $mic=$w.FindName('Mic');$sys=$w.FindName('System')
-[void]$mic.Items.Add('关闭');foreach($device in $devices){[void]$mic.Items.Add($device)};$mic.SelectedIndex=0
-[void]$sys.Items.Add('系统播放声音（默认）');[void]$sys.Items.Add('关闭');foreach($device in $devices){[void]$sys.Items.Add($device)};$sys.SelectedIndex=0
-if($current.mic){if($devices -notcontains $current.mic){[void]$mic.Items.Add($current.mic)};$mic.SelectedItem=$current.mic}
-if($current.systemMode -eq 'off'){$sys.SelectedIndex=1}
-if($current.systemMode -eq 'device'){
- if(-not $current.system){[void]$sys.Items.Add('原系统声音设备不可用');$sys.SelectedIndex=$sys.Items.Count-1}
- else{if($devices -notcontains $current.system){[void]$sys.Items.Add($current.system)};$sys.SelectedItem=$current.system}
+function Add-AudioChoice($combo,[string]$label,[string]$mode,[string]$device='',[bool]$available=$true){
+ $item=New-Object Windows.Controls.ComboBoxItem;$item.Content=$label
+ $item.Tag=[pscustomobject]@{Mode=$mode;Device=$device;Available=$available};[void]$combo.Items.Add($item)
 }
+function Select-AudioChoice($combo,[string]$mode,[string]$device){
+ foreach($item in $combo.Items){if($item.Tag.Mode -eq $mode -and ($mode -ne 'device' -or $item.Tag.Device -eq $device)){$combo.SelectedItem=$item;return}}
+ Add-AudioChoice $combo $(if($device){$device}else{'原录音设备不可用'}) 'device' $device $false
+ $combo.SelectedIndex=$combo.Items.Count-1
+}
+Add-AudioChoice $mic '关闭' 'off';Add-AudioChoice $mic '默认麦克风' 'default'
+Add-AudioChoice $sys '系统播放声音（默认）' 'loopback';Add-AudioChoice $sys '关闭' 'off'
+foreach($device in $devices){Add-AudioChoice $mic $device 'device' $device;Add-AudioChoice $sys $device 'device' $device}
+Select-AudioChoice $mic $current.micMode $current.mic
+Select-AudioChoice $sys $current.systemMode $current.system
 $w.FindName('Cancel').Add_Click({$w.Close()})
 $w.FindName('Save').Add_Click({
- $m=if($mic.SelectedIndex -gt 0){[string]$mic.SelectedItem}else{''}
- $mode=if($sys.SelectedIndex -eq 0){'loopback'}elseif($sys.SelectedIndex -eq 1){'off'}else{'device'}
- $s=if($mode -eq 'device'){[string]$sys.SelectedItem}else{''}
- if(($m -and $devices -notcontains $m) -or ($s -and $devices -notcontains $s)){[Windows.MessageBox]::Show('原录音设备目前不可用，请重新选择设备或手动选择关闭。','ClipRec')|Out-Null;return}
+ $micChoice=$mic.SelectedItem.Tag;$systemChoice=$sys.SelectedItem.Tag
+ $micMode=[string]$micChoice.Mode;$mode=[string]$systemChoice.Mode
+ $m=if($micMode -eq 'device'){[string]$micChoice.Device}else{''};$s=if($mode -eq 'device'){[string]$systemChoice.Device}else{''}
+ if(-not $micChoice.Available -or -not $systemChoice.Available){[Windows.MessageBox]::Show('原录音设备目前不可用，请重新选择设备或手动选择关闭。','ClipRec')|Out-Null;return}
  if($m -and $m -eq $s){[Windows.MessageBox]::Show('麦克风和系统声音不能选择同一个设备。','ClipRec')|Out-Null;return}
  [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($ConfigPath))|Out-Null
- [IO.File]::WriteAllText($ConfigPath,(@{mic=$m;system=$s;systemMode=$mode}|ConvertTo-Json -Compress),[Text.UTF8Encoding]::new($false));$w.Close()
+ [IO.File]::WriteAllText($ConfigPath,(@{mic=$m;micMode=$micMode;system=$s;systemMode=$mode}|ConvertTo-Json -Compress),[Text.UTF8Encoding]::new($false));$w.Close()
 })
 [void]$w.ShowDialog()

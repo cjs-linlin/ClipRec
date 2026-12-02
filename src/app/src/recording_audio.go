@@ -15,12 +15,13 @@ import (
 
 type recordingAudioSettings struct {
 	Mic        string `json:"mic"`
+	MicMode    string `json:"micMode"`
 	System     string `json:"system"`
 	SystemMode string `json:"systemMode"`
 }
 
 func loadRecordingAudioSettings(path string) (recordingAudioSettings, error) {
-	s := recordingAudioSettings{SystemMode: "loopback"}
+	s := recordingAudioSettings{SystemMode: "loopback", MicMode: "off"}
 	b, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
 		return s, nil
@@ -38,6 +39,21 @@ func loadRecordingAudioSettings(path string) (recordingAudioSettings, error) {
 			s.SystemMode = "device"
 		}
 	}
+	if s.MicMode == "" {
+		s.MicMode = "off"
+		if s.Mic != "" {
+			s.MicMode = "device"
+		}
+	}
+	switch s.MicMode {
+	case "off", "default":
+	case "device":
+		if s.Mic == "" {
+			return s, errors.New("麦克风设备未指定，请重新设置录音")
+		}
+	default:
+		return s, errors.New("麦克风设置无效，请重新设置录音")
+	}
 	switch s.SystemMode {
 	case "loopback", "off":
 	case "device":
@@ -48,6 +64,106 @@ func loadRecordingAudioSettings(path string) (recordingAudioSettings, error) {
 		return s, errors.New("系统声音设置无效，请重新设置录音")
 	}
 	return s, nil
+}
+
+type recordingAudioSource uint8
+
+const (
+	recordingAudioSystem recordingAudioSource = iota
+	recordingAudioMicrophone
+)
+
+func (s recordingAudioSource) label() string {
+	if s == recordingAudioMicrophone {
+		return "麦克风"
+	}
+	return "系统声音"
+}
+func (s recordingAudioSource) kind() string {
+	if s == recordingAudioMicrophone {
+		return "microphone"
+	}
+	return "system"
+}
+
+func (s recordingAudioSettings) dshowDevices() []string {
+	var devices []string
+	if s.MicMode == "device" {
+		devices = append(devices, s.Mic)
+	}
+	if s.SystemMode == "device" && (len(devices) == 0 || s.System != devices[0]) {
+		devices = append(devices, s.System)
+	}
+	return devices
+}
+func (s recordingAudioSource) dataFlow() uintptr {
+	if s == recordingAudioMicrophone {
+		return 1
+	}
+	return 0
+}
+func (s recordingAudioSource) streamFlags() uintptr {
+	if s == recordingAudioMicrophone {
+		return 0
+	}
+	return 0x20000
+}
+
+type recordingAudioStats struct {
+	Packets, Frames, SilentFrames, NonzeroSamples uint64
+	Samples                                       uint64
+	Peak                                          float64
+	SumSquares                                    float64
+}
+
+func (s recordingAudioStats) rms() float64 {
+	if s.Samples == 0 {
+		return 0
+	}
+	return math.Sqrt(s.SumSquares / float64(s.Samples))
+}
+
+func (s *recordingAudioStats) observe(f recordingAudioFormat, data []byte, frames uint32, flags uint32) {
+	s.Packets++
+	s.Frames += uint64(frames)
+	s.Samples += uint64(frames) * uint64(f.Channels)
+	if flags&2 != 0 {
+		s.SilentFrames += uint64(frames)
+		return
+	}
+	width := f.ContainerBits / 8
+	for i := 0; i+width <= len(data); i += width {
+		var v float64
+		if f.Float {
+			if width == 4 {
+				v = float64(math.Float32frombits(binary.LittleEndian.Uint32(data[i:])))
+			} else {
+				v = math.Float64frombits(binary.LittleEndian.Uint64(data[i:]))
+			}
+		} else {
+			switch width {
+			case 1:
+				v = float64(int(data[i])-128) / 128
+			case 2:
+				v = float64(int16(binary.LittleEndian.Uint16(data[i:]))) / 32768
+			case 3:
+				n := int32(data[i]) | int32(data[i+1])<<8 | int32(data[i+2])<<16
+				n = n << 8 >> 8
+				v = float64(n) / 8388608
+			case 4:
+				v = float64(int32(binary.LittleEndian.Uint32(data[i:]))) / 2147483648
+			}
+		}
+		if v != 0 && !math.IsNaN(v) {
+			s.NonzeroSamples++
+		}
+		if p := math.Abs(v); p > s.Peak && !math.IsInf(p, 0) {
+			s.Peak = p
+		}
+		if !math.IsNaN(v) && !math.IsInf(v, 0) {
+			s.SumSquares += v * v
+		}
+	}
 }
 
 // Retain the exact interleaved mix format; conversion belongs only to FFmpeg.

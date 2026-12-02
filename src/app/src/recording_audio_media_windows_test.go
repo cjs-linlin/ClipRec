@@ -303,3 +303,124 @@ func TestRecordingAudioMuxNinePartJoinKeepsVideoBoundaries(t *testing.T) {
 		t.Fatal("9part sidecar identity or event offsets failed")
 	}
 }
+
+func TestRecordingAudioDualIndependentOffsetsAndPeakProtection(t *testing.T) {
+	ff, probe := findProgram("ffmpeg"), findProgram("ffprobe")
+	for _, mode := range []string{"independent-offsets", "one-active", "same-phase-loud", "float-overrange"} {
+		t.Run(mode, func(t *testing.T) {
+			dir := t.TempDir()
+			video := filepath.Join(dir, "video.mp4")
+			info := audioMediaVideo(t, ff, probe, video, false)
+			before := audioMediaRun(t, ff, "-v", "error", "-i", video, "-map", "0:v:0", "-f", "framemd5", "-")
+			ptsBefore := audioMediaRun(t, probe, "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts,dts,duration", "-of", "csv=p=0", video)
+			base := time.Now()
+			firstUTC := base.Add(200 * time.Millisecond)
+			system := &recordingAudioCapture{source: recordingAudioSystem, path: filepath.Join(dir, "system.raw"), anchor: recordingAudioAnchor{at: base}, format: recordingAudioFormat{Rate: 48000, Channels: 2, ContainerBits: 32, ValidBits: 32, BlockAlign: 8, Float: true, ChannelMask: 3}}
+			mic := &recordingAudioCapture{source: recordingAudioMicrophone, path: filepath.Join(dir, "mic.raw"), anchor: recordingAudioAnchor{at: base.Add(400 * time.Millisecond)}, format: recordingAudioFormat{Rate: 44100, Channels: 1, ContainerBits: 16, ValidBits: 16, BlockAlign: 2}}
+			if mode == "independent-offsets" {
+				audioMediaRaw(t, system.path, system.format, 2.5, false)
+				audioMediaRaw(t, mic.path, mic.format, 2.5, false)
+			} else {
+				mic.anchor = system.anchor
+				mic.format = system.format
+				for i, a := range []*recordingAudioCapture{system, mic} {
+					amp := .35
+					if mode == "same-phase-loud" {
+						amp = .9
+					}
+					if mode == "float-overrange" {
+						amp = 1.2
+					}
+					if mode == "one-active" && i == 1 {
+						amp = 0
+					}
+					b := make([]byte, 48000*5/2*8)
+					for frame := 0; frame < len(b)/8; frame++ {
+						v := float32(amp * math.Sin(2*math.Pi*700*float64(frame)/48000))
+						binary.LittleEndian.PutUint32(b[frame*8:], math.Float32bits(v))
+						binary.LittleEndian.PutUint32(b[frame*8+4:], math.Float32bits(v))
+					}
+					if err := os.WriteFile(a.path, b, 0600); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			inputs := []recordingAudioMuxInput{}
+			for _, a := range []*recordingAudioCapture{system, mic} {
+				offset, err := a.anchor.videoOffset(firstUTC, base.Add(3*time.Second))
+				if err != nil {
+					t.Fatal(err)
+				}
+				inputs = append(inputs, recordingAudioMuxInput{path: a.path, format: a.format, offsetSeconds: offset.Seconds()})
+			}
+			args, err := recordingAudioSourcesMuxArgs(video, filepath.Join(dir, "unused.mp4"), inputs, info.duration, 0, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			mapAt := 0
+			for i, v := range args {
+				if v == "-map" {
+					mapAt = i
+					break
+				}
+			}
+			pcmArgs := append(append([]string(nil), args[:mapAt]...), "-map", "[a]", "-c:a", "pcm_f32le", "-f", "f32le", "-")
+			pcm := audioMediaRun(t, ff, pcmArgs...)
+			if len(pcm) != 96000*8 {
+				t.Fatalf("mixed PCM target frames: %d", len(pcm)/8)
+			}
+			peak := 0.0
+			for i := 0; i < len(pcm); i += 4 {
+				v := math.Abs(float64(math.Float32frombits(binary.LittleEndian.Uint32(pcm[i:]))))
+				if math.IsNaN(v) || math.IsInf(v, 0) {
+					t.Fatal("mixed nonfinite PCM")
+				}
+				peak = math.Max(peak, v)
+			}
+			if peak > .95002 {
+				t.Fatalf("limiter peak %.8f", peak)
+			}
+			if mode == "one-active" && math.Abs(peak-.35) > .001 {
+				t.Fatalf("single active source gain changed %.8f", peak)
+			}
+			if err = muxRecordingAudioSources(context.Background(), ff, probe, video, []*recordingAudioCapture{system, mic}, info, firstUTC, base.Add(3*time.Second)); err != nil {
+				t.Fatal(err)
+			}
+			after := audioMediaRun(t, ff, "-v", "error", "-i", video, "-map", "0:v:0", "-f", "framemd5", "-")
+			ptsAfter := audioMediaRun(t, probe, "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts,dts,duration", "-of", "csv=p=0", video)
+			if !bytes.Equal(before, after) || !bytes.Equal(ptsBefore, ptsAfter) {
+				t.Fatal("dual-source mux changed video")
+			}
+			decodeChannels := "2"
+			if mode == "independent-offsets" {
+				decodeChannels = "1"
+			}
+			decoded := audioMediaRun(t, ff, "-v", "error", "-i", video, "-map", "0:a:0", "-ac", decodeChannels, "-ar", "48000", "-f", "f32le", "-")
+			if mode == "independent-offsets" {
+				for _, at := range []float64{.306, .706} {
+					if audioMediaRMS(decoded, at, .025) < .04 {
+						t.Fatalf("independent pulse missing at %.3f", at)
+					}
+				}
+				if audioMediaRMS(decoded, .51, .04) > .01 {
+					t.Fatal("default-mic pulse lost its independent delay")
+				}
+			} else {
+				decodedPeak := 0.0
+				for i := 0; i < len(decoded); i += 4 {
+					v := math.Abs(float64(math.Float32frombits(binary.LittleEndian.Uint32(decoded[i:]))))
+					if !finiteZoom(v) {
+						t.Fatal("AAC decoded nonfinite")
+					}
+					decodedPeak = math.Max(decodedPeak, v)
+				}
+				if decodedPeak > 1.08 {
+					t.Fatalf("AAC decoder peak %.8f", decodedPeak)
+				}
+				if audioMediaRMS(decoded, 1.97*2, .02*2) < .03 {
+					t.Fatal("limiter latency compensation lost audio tail")
+				}
+			}
+		})
+	}
+}

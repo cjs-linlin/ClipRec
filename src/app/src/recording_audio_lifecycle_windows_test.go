@@ -34,10 +34,94 @@ func TestRecordingAudioProcessHelper(t *testing.T) {
 	s := bufio.NewScanner(os.Stdin)
 	for s.Scan() {
 		if s.Text() == "q" {
+			if release := os.Getenv("CLIPREC_AUDIO_HELPER_Q_RELEASE"); release != "" {
+				if err := os.WriteFile(os.Getenv("CLIPREC_AUDIO_HELPER_Q_READY"), []byte("waiting for release"), 0600); err != nil {
+					os.Exit(5)
+				}
+				deadline := time.Now().Add(10 * time.Second)
+				for {
+					if _, err := os.Stat(release); err == nil {
+						break
+					}
+					if time.Now().After(deadline) {
+						os.Exit(6)
+					}
+					time.Sleep(5 * time.Millisecond)
+				}
+			}
 			os.Exit(0)
 		}
 	}
 	os.Exit(4)
+}
+
+func TestRecordingAudioFailureStopsPeerBeforeSlowVideoExit(t *testing.T) {
+	p := audioTestPart(t)
+	gateDir := t.TempDir()
+	release, ready := filepath.Join(gateDir, "release"), filepath.Join(gateDir, "q-ready")
+	t.Setenv("CLIPREC_AUDIO_HELPER_Q_RELEASE", release)
+	t.Setenv("CLIPREC_AUDIO_HELPER_Q_READY", ready)
+	fail := make(chan struct{})
+	p.startAudio = func(ctx context.Context, path string) (*recordingAudioCapture, error) {
+		return audioTestSignalFailure(ctx, path, fail)
+	}
+	p.defaultMicrophone = true
+	p.startMicrophone = audioTestFakeOwner
+	if err := p.start(); err != nil {
+		_ = p.finish(time.Now(), true)
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- p.wait() }()
+	waited := false
+	defer func() {
+		p.cancel()
+		if !waited {
+			select {
+			case <-done:
+			case <-time.After(5 * time.Second):
+				t.Error("canceled helper did not retire")
+			}
+		}
+		_ = p.finish(time.Now(), true)
+	}()
+	close(fail)
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		if _, err := os.Stat(ready); err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("video never reached its q exit gate")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	select {
+	case <-p.microphone.stop:
+	case <-time.After(2 * time.Second):
+		t.Fatal("failed source did not stop peer while video exit gate remained closed")
+	}
+	if _, err := os.Stat(release); !os.IsNotExist(err) {
+		t.Fatal("video exit gate released before peer stop")
+	}
+	select {
+	case err := <-done:
+		waited = true
+		t.Fatalf("wait bypassed delayed video exit: %v", err)
+	default:
+	}
+	if err := os.WriteFile(release, []byte("release"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case err := <-done:
+		waited = true
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("delayed video did not retire")
+	}
 }
 
 func audioTestPart(t *testing.T) *nativeRecordingPart {
@@ -81,6 +165,8 @@ func TestRecordingAudioFakeOwnerStopAndCancel(t *testing.T) {
 		t.Run(map[bool]string{true: "cancel", false: "stop"}[cancel], func(t *testing.T) {
 			p := audioTestPart(t)
 			p.startAudio = audioTestFakeOwner
+			p.defaultMicrophone = true
+			p.startMicrophone = audioTestFakeOwner
 			if err := p.start(); err != nil {
 				t.Fatal(err)
 			}
@@ -110,6 +196,9 @@ func TestRecordingAudioFakeOwnerStopAndCancel(t *testing.T) {
 			_ = p.finish(time.Now(), true)
 			if _, err := os.Stat(p.audio.path); !os.IsNotExist(err) {
 				t.Fatal("canceled raw not cleaned", err)
+			}
+			if _, err := os.Stat(p.microphone.path); !os.IsNotExist(err) {
+				t.Fatal("microphone cancel raw not cleaned", err)
 			}
 		})
 	}
@@ -146,19 +235,14 @@ func TestRecordingAudioEarlyCancelAndCollision(t *testing.T) {
 
 func TestRecordingAudioFailureStopsVideoPromptly(t *testing.T) {
 	p := audioTestPart(t)
+	fail := make(chan struct{})
 	p.startAudio = func(ctx context.Context, path string) (*recordingAudioCapture, error) {
-		a, err := audioTestFakeOwner(ctx, path)
-		if err != nil {
-			return a, err
-		}
-		a.requestStop()
-		<-a.done
-		a.err = errors.New("simulated device/write failure")
-		return a, nil
+		return audioTestSignalFailure(ctx, path, fail)
 	}
 	if err := p.start(); err != nil {
 		t.Fatal(err)
 	}
+	close(fail)
 	done := make(chan error, 1)
 	go func() { done <- p.wait() }()
 	select {
@@ -235,6 +319,7 @@ func audioFailedMuxSession(t *testing.T, configure ...func(*recordingSessionOps)
 				return nil, err
 			}
 			p := part.(*nativeRecordingPart)
+			p.defaultMicrophone = true
 			p.startAudio = func(ctx context.Context, path string) (*recordingAudioCapture, error) {
 				a, err := audioTestFakeOwner(ctx, path)
 				if err != nil {
@@ -246,6 +331,15 @@ func audioFailedMuxSession(t *testing.T, configure ...func(*recordingSessionOps)
 					return a, err
 				}
 				return a, nil
+			}
+			p.startMicrophone = func(ctx context.Context, path string) (*recordingAudioCapture, error) {
+				a, err := audioTestFakeOwner(ctx, path)
+				if err != nil {
+					return a, err
+				}
+				a.format = recordingAudioFormat{Rate: 44100, Channels: 1, ContainerBits: 16, ValidBits: 16, BlockAlign: 2}
+				a.anchor = recordingAudioAnchor{at: time.Now()}
+				return a, os.WriteFile(path, make([]byte, 44100*2), 0600)
 			}
 			p.ff = filepath.Join(dir, "missing-mux.exe")
 			created <- p
@@ -289,7 +383,7 @@ func TestRecordingAudioSessionMuxFailureRetainsRecoverableParts(t *testing.T) {
 			if view.phase != recordingSessionComplete || view.warning == nil {
 				t.Fatalf("mux failure was silently lost %+v", view)
 			}
-			for _, path := range []string{first.video, ZoomSidecarPath(first.video), first.video + ".system.raw", first.video + ".system.raw.json", s.output} {
+			for _, path := range []string{first.video, ZoomSidecarPath(first.video), first.video + ".system.raw", first.video + ".system.raw.json", first.video + ".microphone.raw", first.video + ".microphone.raw.json", s.output} {
 				if _, err := os.Stat(path); err != nil {
 					t.Fatal("recovery resource was removed", path, err)
 				}
@@ -325,7 +419,7 @@ func TestRecordingAudioSessionCancelRetiredFailedMuxOwner(t *testing.T) {
 	if s.snapshot().phase != recordingSessionCanceled {
 		t.Fatal(s.snapshot())
 	}
-	for _, path := range []string{part.video, ZoomSidecarPath(part.video), part.video + ".system.raw", part.video + ".system.raw.json", s.output, ZoomSidecarPath(s.output)} {
+	for _, path := range []string{part.video, ZoomSidecarPath(part.video), part.video + ".system.raw", part.video + ".system.raw.json", part.video + ".microphone.raw", part.video + ".microphone.raw.json", s.output, ZoomSidecarPath(s.output)} {
 		if _, err := os.Stat(path); !os.IsNotExist(err) {
 			t.Fatal("retired cancel leaked owned resource", path, err)
 		}
@@ -361,7 +455,7 @@ func TestRecordingAudioSessionCancelDuringJoinWaitsForRetiredCleanup(t *testing.
 		close(release)
 		t.Fatal("cancel completed before cleanup barrier")
 	}
-	for _, path := range []string{part.video + ".system.raw", part.video + ".system.raw.json"} {
+	for _, path := range []string{part.video + ".system.raw", part.video + ".system.raw.json", part.video + ".microphone.raw", part.video + ".microphone.raw.json"} {
 		if _, err := os.Stat(path); !os.IsNotExist(err) {
 			close(release)
 			t.Fatal("retired owner was not cleaned before video cleanup", err)
@@ -376,4 +470,86 @@ func TestRecordingAudioSessionCancelDuringJoinWaitsForRetiredCleanup(t *testing.
 	if s.snapshot().phase != recordingSessionCanceled {
 		t.Fatal(s.snapshot())
 	}
+}
+
+func TestRecordingAudioSecondOwnerFailureAndMicrophoneFailure(t *testing.T) {
+	for _, failStart := range []bool{true, false} {
+		t.Run(fmt.Sprint("start-failure-", failStart), func(t *testing.T) {
+			p := audioTestPart(t)
+			p.defaultMicrophone = true
+			p.startAudio = audioTestFakeOwner
+			fail := make(chan struct{})
+			p.startMicrophone = func(ctx context.Context, path string) (*recordingAudioCapture, error) {
+				if !failStart {
+					return audioTestSignalFailure(ctx, path, fail)
+				}
+				a, err := audioTestFakeOwner(ctx, path)
+				if err != nil {
+					return a, err
+				}
+				a.requestStop()
+				<-a.done
+				a.err = errors.New("simulated microphone failure")
+				if failStart {
+					return a, a.err
+				}
+				return a, nil
+			}
+			err := p.start()
+			if failStart {
+				if err == nil || p.started {
+					t.Fatal("video started despite microphone failure")
+				}
+				select {
+				case <-p.audio.done:
+				default:
+					t.Fatal("first owner still active after second failed")
+				}
+			} else {
+				if err != nil {
+					t.Fatal(err)
+				}
+				close(fail)
+				done := make(chan error, 1)
+				go func() { done <- p.wait() }()
+				select {
+				case err = <-done:
+					if err != nil {
+						t.Fatal(err)
+					}
+				case <-time.After(5 * time.Second):
+					p.cancel()
+					t.Fatal("mic failure did not stop video")
+				}
+			}
+			_ = p.finish(time.Now(), true)
+			for _, a := range p.audioSources() {
+				if _, err = os.Stat(a.path); !os.IsNotExist(err) {
+					t.Fatal("dual failure cleanup left raw", err)
+				}
+			}
+		})
+	}
+}
+
+func audioTestSignalFailure(ctx context.Context, path string, fail <-chan struct{}) (*recordingAudioCapture, error) {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err = f.Close(); err != nil {
+		return nil, err
+	}
+	a := &recordingAudioCapture{path: path, done: make(chan struct{}), stop: make(chan struct{}), owned: true}
+	go func() {
+		select {
+		case <-fail:
+			a.err = errors.New("simulated audio device/write failure")
+		case <-ctx.Done():
+			a.err = ctx.Err()
+		case <-a.stop:
+		}
+		close(a.done)
+	}()
+	return a, nil
 }

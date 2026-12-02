@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -32,6 +33,55 @@ func TestRecordingAudioConfigCompatibility(t *testing.T) {
 		if (err != nil) != c.fail || !c.fail && s.SystemMode != c.mode {
 			t.Fatalf("%s: %+v %v", c.json, s, err)
 		}
+	}
+}
+
+func TestRecordingAudioMicModeCompatibilityAndDshowDedup(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	for _, c := range []struct {
+		json, mode string
+		devices    string
+		fail       bool
+	}{
+		{`{}`, "off", "", false}, {`{"mic":""}`, "off", "", false}, {`{"mic":"legacy"}`, "device", "legacy", false},
+		{`{"micMode":"off","mic":"legacy","systemMode":"device","system":"legacy"}`, "off", "legacy", false},
+		{`{"micMode":"default","mic":"legacy","systemMode":"device","system":"legacy"}`, "default", "legacy", false},
+		{`{"micMode":"default","mic":"legacy","systemMode":"loopback"}`, "default", "", false},
+		{`{"micMode":"device","mic":"legacy","systemMode":"device","system":"legacy"}`, "device", "legacy", false},
+		{`{"micMode":"device"}`, "", "", true}, {`{"micMode":"bad"}`, "", "", true},
+	} {
+		if err := os.WriteFile(path, []byte(c.json), 0600); err != nil {
+			t.Fatal(err)
+		}
+		s, err := loadRecordingAudioSettings(path)
+		if (err != nil) != c.fail || !c.fail && (s.MicMode != c.mode || strings.Join(s.dshowDevices(), ",") != c.devices) {
+			t.Fatalf("%s: %+v %v", c.json, s, err)
+		}
+	}
+	s, err := loadRecordingAudioSettings(filepath.Join(t.TempDir(), "absent"))
+	if err != nil || s.MicMode != "off" {
+		t.Fatal(s, err)
+	}
+}
+
+func TestRecordingAudioSourceFlagsAndStatistics(t *testing.T) {
+	if recordingAudioSystem.dataFlow() != 0 || recordingAudioSystem.streamFlags() != 0x20000 || recordingAudioMicrophone.dataFlow() != 1 || recordingAudioMicrophone.streamFlags() != 0 {
+		t.Fatal("source endpoint/flags mismatch")
+	}
+	f := recordingAudioFormat{Rate: 48000, Channels: 1, ContainerBits: 32, ValidBits: 32, BlockAlign: 4, Float: true}
+	var stats recordingAudioStats
+	data := make([]byte, 12)
+	binary.LittleEndian.PutUint32(data[4:], math.Float32bits(-.5))
+	binary.LittleEndian.PutUint32(data[8:], math.Float32bits(.25))
+	stats.observe(f, data, 3, 0)
+	stats.observe(f, nil, 10, 2)
+	if stats.Packets != 2 || stats.Frames != 13 || stats.SilentFrames != 10 || stats.NonzeroSamples != 2 || stats.Peak != .5 {
+		t.Fatal(stats)
+	}
+	var silent recordingAudioStats
+	silent.observe(f, make([]byte, 4), 1, 0)
+	if silent.Packets != 1 || silent.NonzeroSamples != 0 || silent.SilentFrames != 0 {
+		t.Fatal("zero packet and delivered silence conflated", silent)
 	}
 }
 

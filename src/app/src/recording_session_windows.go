@@ -33,9 +33,12 @@ type nativeRecordingPart struct {
 	ff                     string
 	loopback               bool
 	audio                  *recordingAudioCapture
+	microphone             *recordingAudioCapture
+	defaultMicrophone      bool
 	finished               bool
 	retainAudio            bool
 	startAudio             func(context.Context, string) (*recordingAudioCapture, error)
+	startMicrophone        func(context.Context, string) (*recordingAudioCapture, error)
 }
 
 // Claim exact paths before registering them for cleanup. Failed reservations
@@ -76,7 +79,9 @@ func newNativeRecordingPart(ff, probe, video string, region PointRect, args []st
 	z := newRecordingZoomCapture(video, region, time.Now())
 	cmd.Stderr = &z.stderr
 	ctx, cancel := context.WithCancel(context.Background())
-	return &nativeRecordingPart{cmd: cmd, stdin: stdin, zoom: z, probe: probe, video: video, ctx: ctx, cancelPart: cancel, ff: ff, loopback: len(loopback) > 0 && loopback[0], startAudio: startRecordingAudio}, nil
+	return &nativeRecordingPart{cmd: cmd, stdin: stdin, zoom: z, probe: probe, video: video, ctx: ctx, cancelPart: cancel, ff: ff, loopback: len(loopback) > 0 && loopback[0], defaultMicrophone: len(loopback) > 1 && loopback[1], startAudio: startRecordingAudio, startMicrophone: func(ctx context.Context, path string) (*recordingAudioCapture, error) {
+		return startRecordingAudioSource(ctx, path, recordingAudioMicrophone)
+	}}, nil
 }
 
 func (p *nativeRecordingPart) start() error {
@@ -86,13 +91,42 @@ func (p *nativeRecordingPart) start() error {
 		p.audio = a
 		p.mu.Unlock()
 		if err != nil {
+			p.stopAudioSources()
 			_ = p.stdin.Close()
 			return fmt.Errorf("无法开始系统声音录制：%w", err)
+		}
+	}
+	if p.defaultMicrophone {
+		a, err := p.startMicrophone(p.ctx, p.video+".microphone.raw")
+		p.mu.Lock()
+		p.microphone = a
+		if a != nil {
+			a.source = recordingAudioMicrophone
+		}
+		p.mu.Unlock()
+		if err != nil {
+			p.stopAudioSources()
+			_ = p.stdin.Close()
+			return fmt.Errorf("无法开始麦克风录制：%w", err)
+		}
+	}
+	for _, a := range p.audioSources() {
+		select {
+		case <-a.done:
+			err := a.err
+			if err == nil {
+				err = errors.New("采集已提前结束")
+			}
+			p.stopAudioSources()
+			_ = p.stdin.Close()
+			return fmt.Errorf("%s尚未就绪：%w", a.source.label(), err)
+		default:
 		}
 	}
 	p.mu.Lock()
 	if p.killWanted || p.ctx.Err() != nil {
 		p.mu.Unlock()
+		p.stopAudioSources()
 		_ = p.stdin.Close()
 		return context.Canceled
 	}
@@ -101,6 +135,7 @@ func (p *nativeRecordingPart) start() error {
 	stop, kill := p.stopWanted, p.killWanted
 	p.mu.Unlock()
 	if err != nil {
+		p.stopAudioSources()
 		_ = p.stdin.Close()
 		return err
 	}
@@ -115,17 +150,26 @@ func (p *nativeRecordingPart) start() error {
 func (p *nativeRecordingPart) wait() error {
 	videoDone := make(chan error, 1)
 	go func() { videoDone <- p.cmd.Wait() }()
-	if p.audio != nil {
+	sources := p.audioSources()
+	if len(sources) > 0 {
+		audioDone := make(chan struct{}, len(sources))
+		for _, a := range sources {
+			go func(a *recordingAudioCapture) { <-a.done; audioDone <- struct{}{} }(a)
+		}
 		select {
 		case p.waitErr = <-videoDone:
-		case <-p.audio.done:
+		case <-audioDone:
 			// Device/storage/clock failure ends the video normally while its
 			// encoder and available audio remain recoverable.
+			// Stop every peer immediately; an encoder draining q must never
+			// extend another source's capture window after an audio failure.
+			for _, a := range sources {
+				a.requestStop()
+			}
 			p.stop()
 			p.waitErr = <-videoDone
 		}
-		p.audio.requestStop()
-		<-p.audio.done
+		p.stopAudioSources()
 	} else {
 		p.waitErr = <-videoDone
 	}
@@ -154,7 +198,7 @@ func (p *nativeRecordingPart) cancel() {
 	p.mu.Lock()
 	p.killWanted = true
 	started := p.started
-	if p.finished && p.audio != nil {
+	if p.finished {
 		p.removeAudioLocked()
 	}
 	p.mu.Unlock()
@@ -168,16 +212,13 @@ func (p *nativeRecordingPart) cancel() {
 
 func (p *nativeRecordingPart) finish(at time.Time, canceled bool) recordingPartResult {
 	defer p.cancelPart()
-	if p.audio != nil {
-		p.audio.requestStop()
-		<-p.audio.done
-	}
+	p.stopAudioSources()
 	defer func() {
 		p.mu.Lock()
 		defer p.mu.Unlock()
 		// A cancel arriving during probing/mux has the same cleanup contract
 		// as one observed before finish. Never remove a colliding raw file.
-		if p.audio != nil && (canceled || p.ctx.Err() != nil) {
+		if canceled || p.ctx.Err() != nil {
 			p.removeAudioLocked()
 		}
 		p.finished = true
@@ -195,12 +236,13 @@ func (p *nativeRecordingPart) finish(at time.Time, canceled bool) recordingPartR
 		if err == nil {
 			result.duration = time.Duration(info.duration * float64(time.Second))
 		}
-		if err == nil && p.audio != nil {
+		sources := p.audioSources()
+		if err == nil && len(sources) > 0 {
 			clock := p.zoom.stderr.clock(p.zoom.collector.base, info.source.FirstPTS)
 			if clock.reason != "" {
 				err = errors.New(clock.reason)
 			} else {
-				err = muxRecordingAudio(p.ctx, p.ff, p.probe, p.video, p.audio, info, clock.firstInput, at)
+				err = muxRecordingAudioSources(p.ctx, p.ff, p.probe, p.video, sources, info, clock.firstInput, at)
 			}
 			if err == nil {
 				p.mu.Lock()
@@ -215,13 +257,16 @@ func (p *nativeRecordingPart) finish(at time.Time, canceled bool) recordingPartR
 				}
 			} else if p.ctx.Err() == nil {
 				p.retainAudio = true
-				result.warning = fmt.Errorf("系统声音未能合入，原视频和声音临时文件已保留（%s）：%w", filepath.Base(p.audio.path), err)
+				result.warning = fmt.Errorf("声音未能合入，原视频和声音临时文件已保留：%w", err)
 			}
-			if p.retainAudio && p.audio.owned && p.ctx.Err() == nil {
-				result.warning = errors.Join(result.warning, p.audio.saveRecovery(p.ctx, info, clock.firstInput, result.warning))
-			}
-			if p.audio.err != nil && !errors.Is(p.audio.err, context.Canceled) {
-				result.warning = errors.Join(result.warning, fmt.Errorf("系统声音采集中断，已保留可用内容：%w", p.audio.err))
+			for _, a := range sources {
+				if p.retainAudio && a.owned && p.ctx.Err() == nil {
+					result.warning = errors.Join(result.warning, a.saveRecovery(p.ctx, info, clock.firstInput, result.warning))
+				}
+				if a.err != nil && !errors.Is(a.err, context.Canceled) {
+					result.warning = errors.Join(result.warning, fmt.Errorf("%s采集中断，已保留可用内容：%w", a.source.label(), a.err))
+				}
+				log.Printf("recording audio source=%s endpoint=%s format=%+v statistics=%+v", a.source.label(), a.endpointID, a.format, a.stats)
 			}
 		}
 	}
@@ -236,28 +281,47 @@ func (p *nativeRecordingPart) finish(at time.Time, canceled bool) recordingPartR
 }
 
 func (p *nativeRecordingPart) removeAudioLocked() error {
-	if p.audio == nil {
-		return nil
-	}
 	var result error
-	for _, item := range []struct {
-		path  string
-		owned *bool
-	}{{p.audio.path, &p.audio.owned}, {p.audio.path + ".json", &p.audio.recoveryOwned}} {
-		if !*item.owned {
-			continue
-		}
-		err := os.Remove(item.path)
-		if err == nil || os.IsNotExist(err) {
-			*item.owned = false
-		} else {
-			result = errors.Join(result, err)
+	for _, a := range p.audioSources() {
+		for _, item := range []struct {
+			path  string
+			owned *bool
+		}{{a.path, &a.owned}, {a.path + ".json", &a.recoveryOwned}} {
+			if !*item.owned {
+				continue
+			}
+			err := os.Remove(item.path)
+			if err == nil || os.IsNotExist(err) {
+				*item.owned = false
+			} else {
+				result = errors.Join(result, err)
+			}
 		}
 	}
 	if result != nil {
 		return fmt.Errorf("清理本次声音临时文件失败：%w", result)
 	}
 	return nil
+}
+
+func (p *nativeRecordingPart) audioSources() []*recordingAudioCapture {
+	var sources []*recordingAudioCapture
+	if p.audio != nil {
+		sources = append(sources, p.audio)
+	}
+	if p.microphone != nil {
+		sources = append(sources, p.microphone)
+	}
+	return sources
+}
+func (p *nativeRecordingPart) stopAudioSources() {
+	sources := p.audioSources()
+	for _, a := range sources {
+		a.requestStop()
+	}
+	for _, a := range sources {
+		<-a.done
+	}
 }
 
 func (p *nativeRecordingPart) recordingRecoveryRequired() bool {
@@ -324,13 +388,7 @@ func startCapture() {
 		msgbox("无法读取录音设置：" + err.Error())
 		return
 	}
-	devices := []string{}
-	if settings.Mic != "" {
-		devices = append(devices, settings.Mic)
-	}
-	if settings.SystemMode == "device" && settings.System != settings.Mic {
-		devices = append(devices, settings.System)
-	}
+	devices := settings.dshowDevices()
 	for _, device := range devices {
 		args = append(args, "-thread_queue_size", "1024", "-f", "dshow", "-i", "audio="+device)
 	}
@@ -339,7 +397,7 @@ func startCapture() {
 	case 1:
 		args = append(args, "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k")
 	case 2:
-		args = append(args, "-filter_complex", "[1:a:0][2:a:0]amix=inputs=2:duration=longest:normalize=0[a]", "-map", "[a]", "-c:a", "aac", "-b:a", "192k")
+		args = append(args, "-filter_complex", "[1:a:0][2:a:0]amix=inputs=2:duration=longest:normalize=0:dropout_transition=0,alimiter=limit=0.95:level=0:latency=1[a]", "-map", "[a]", "-c:a", "aac", "-b:a", "192k")
 	default:
 		args = append(args, "-an")
 	}
@@ -352,7 +410,7 @@ func startCapture() {
 	ff, probe, target := app.ffmpeg, app.ffprobe, hostWnd
 	s := newRecordingSession(filename, recordingSessionOps{
 		part: func(path string) (recordingSessionPart, error) {
-			return newNativeRecordingPart(ff, probe, path, r, args, settings.SystemMode == "loopback")
+			return newNativeRecordingPart(ff, probe, path, r, args, settings.SystemMode == "loopback", settings.MicMode == "default")
 		},
 		join: func(ctx context.Context, parts []string, output string) error {
 			return joinReservedRecordingPartsContext(ctx, ff, probe, parts, output)
