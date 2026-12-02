@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "4b9ec6ffd188dd48c6e326acd4348d93fa237d88",
+  "executableSha256": "E401149240871F8180AD2B74FFB39AB9332B5A1E8162B2299C9572BE343489E0",
+  "normalBuild": true,
+  "manualProfile": false,
+  "modelExit": 0,
+  "renderExit": 0,
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 576,
+        "height": 324,
+        "nb_read_frames": "30"
+      }
+    ],
+    "format": {
+      "duration": "1.000000"
+    }
+  },
+  "icon": "7 sizes passed",
+  "originalFixtureUnchanged": true
+}

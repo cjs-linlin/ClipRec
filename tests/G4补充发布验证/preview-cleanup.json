@@ -1,0 +1,18 @@
+{
+  "oldMainPid": 42908,
+  "oldGuardianPid": 25276,
+  "allOldProcessesExited": true,
+  "previewEntryRemoved": true,
+  "archiveRoot": "D:\\AI-Workspace\\.archive\\录剪器-预览入口清理-20261202-c4303c4e",
+  "archivedDirectory": "D:\\AI-Workspace\\.archive\\录剪器-预览入口清理-20261202-c4303c4e\\preview",
+  "testDataFilesVerified": 1,
+  "testData": [
+    {
+      "relative": "manual-data\\last-click-feedback.json",
+      "bytes": 315,
+      "sha256": "839D6C1132BED07CE19D36AF6187E593B7D404C3686A412889E2D7010B02BAEA"
+    }
+  ],
+  "formalData": "untouched",
+  "newDelivery": "direct formal update after offline regression"
+}
