@@ -628,6 +628,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 				}
 				return 0
 			}
+			reconcileRecordingToolbar()
 			app.mu.RLock()
 			recording := app.recording
 			app.mu.RUnlock()
@@ -689,7 +690,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			return 0
 		}
 		if hwnd == barWnd {
-			refreshRecordingToolbar()
+			reconcileRecordingToolbar()
 		}
 		return 0
 	case 0x0014: // WM_ERASEBKGND: the layered toolbar always has a complete DIB.

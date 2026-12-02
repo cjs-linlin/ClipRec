@@ -278,8 +278,12 @@ func startCapture() {
 			log.Printf("editor-startup phase=join parts=%d ms=%.3f", len(parts), float64(time.Since(started).Microseconds())/1000)
 			return err
 		},
-		changed: func() { call(pPostMessage, target, WM_CAPTURE_STARTED, 0, 0) },
-		ended:   func() { call(pPostMessage, target, WM_FINISHED, 0, 0) },
+		changed: func() {
+			if ok, _, err := pPostMessage.Call(target, WM_CAPTURE_STARTED, 0, 0); ok == 0 {
+				log.Printf("capture state notification pid=%d failed: %v", os.Getpid(), err)
+			}
+		},
+		ended: func() { call(pPostMessage, target, WM_FINISHED, 0, 0) },
 	})
 	clearOverlay()
 	captureSession, captureBoundPart, captureZoom = s, nil, nil
@@ -359,6 +363,25 @@ func updateCaptureSessionUI() {
 		}
 	} else if view.phase != recordingSessionStarting {
 		retireCaptureTools()
+	}
+	refreshRecordingToolbar()
+}
+
+// Notifications wake the UI promptly; they are not the source of truth. A
+// delayed notification must not leave a live recording locked at Starting.
+// Keep the final render even after the session ends (editor handoff state).
+func reconcileRecordingToolbar() {
+	if captureSession != nil && captureSession.pending() {
+		view := captureSession.snapshot()
+		starting := view.phase == recordingSessionStarting
+		stopping := view.phase == recordingSessionStopping || view.phase == recordingSessionCanceling
+		stopRequested := view.phase == recordingSessionStopping
+		part, native := view.active.(*nativeRecordingPart)
+		needsBinding := view.phase == recordingSessionRecording && native && captureBoundPart != part
+		if captureStarting != starting || captureStopping != stopping || captureStopRequested != stopRequested || needsBinding {
+			updateCaptureSessionUI()
+			return
+		}
 	}
 	refreshRecordingToolbar()
 }

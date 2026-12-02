@@ -5,6 +5,7 @@ package main
 import (
 	"runtime"
 	"testing"
+	"time"
 	"unsafe"
 )
 
@@ -53,6 +54,73 @@ func TestRecordingToolbarPublishesStartToolAndTimerChangesWithoutPaint(t *testin
 	wndProc(barWnd, WM_TIMER, 1, 0)
 	if calls != 5 {
 		t.Fatal("clock timer did not publish the layered pixels directly")
+	}
+}
+
+func TestRecordingToolbarReconcilePreservesGatesAndHandoff(t *testing.T) {
+	oldApp, oldBar, oldSession := app, barWnd, captureSession
+	oldBound := captureBoundPart
+	oldStart, oldStop, oldRequest := captureStarting, captureStopping, captureStopRequested
+	oldPresenter, oldTools, oldState := recordingToolbarPresenter, recordTools, toolbarState
+	defer func() {
+		app, barWnd, captureSession = oldApp, oldBar, oldSession
+		captureBoundPart = oldBound
+		captureStarting, captureStopping, captureStopRequested = oldStart, oldStop, oldRequest
+		recordingToolbarPresenter, recordTools, toolbarState = oldPresenter, oldTools, oldState
+	}()
+	app, barWnd = &App{recording: true}, 1
+	captureSession = newRecordingSession("unused", recordingSessionOps{})
+	defer captureSession.cancelJoin()
+	recordTools = recordingToolRuntime{active: true}
+	presents := 0
+	recordingToolbarPresenter = func(recording bool) error {
+		presents++
+		if !recording {
+			t.Fatal("handoff lost recording toolbar")
+		}
+		return nil
+	}
+	_, buttons := toolbarLayout(true)
+	for _, phase := range []recordingSessionPhase{recordingSessionStarting, recordingSessionPaused, recordingSessionStopping} {
+		captureSession.phase = phase
+		captureSession.frozen = 7 * time.Second
+		captureStarting = phase == recordingSessionStarting
+		captureStopping, captureStopRequested = phase == recordingSessionStopping, phase == recordingSessionStopping
+		toolbarState = recordingToolState{}
+		for tick := 0; tick < 3; tick++ {
+			wndProc(barWnd, WM_TIMER, 1, 0)
+			for _, button := range buttons {
+				if button.action == toolAnnotate {
+					x, y := button.rect.X+2, button.rect.Y+2
+					wndProc(barWnd, WM_LBUTTONUP, 0, uintptr(uint16(x))|uintptr(uint16(y))<<16)
+				}
+			}
+		}
+		if toolbarState.placing || captureSession.phase != phase || captureSession.snapshot().elapsed != 7*time.Second {
+			t.Fatalf("phase %d gate/clock changed during stable ticks", phase)
+		}
+	}
+	// An already bound native part must not reinstall its input/cursor owners
+	// when timer ticks or duplicate start notifications arrive.
+	part := &nativeRecordingPart{}
+	captureSession.phase, captureSession.active = recordingSessionRecording, part
+	captureBoundPart = part
+	captureStarting, captureStopping, captureStopRequested = false, false, false
+	toolbarState = recordingToolState{placing: true, annotation: annotationFrame}
+	for tick := 0; tick < 3; tick++ {
+		wndProc(barWnd, WM_TIMER, 1, 0)
+		wndProc(barWnd, WM_CAPTURE_STARTED, 0, 0)
+	}
+	if captureBoundPart != part || !toolbarState.placing || toolbarState.annotation != annotationFrame {
+		t.Fatal("duplicate state sync rebound an already active native part")
+	}
+	close(captureSession.done)
+	captureStopping = true
+	reconcileRecordingToolbar()
+	captureSession = nil
+	reconcileRecordingToolbar()
+	if presents < 2 {
+		t.Fatal("nil/ended session suppressed handoff repaint")
 	}
 }
 

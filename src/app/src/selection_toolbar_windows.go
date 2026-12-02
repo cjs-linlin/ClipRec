@@ -4,8 +4,10 @@ package main
 
 import (
 	"fmt"
+	"hash/fnv"
 	"log"
 	"math"
+	"os"
 	"syscall"
 	"unsafe"
 )
@@ -224,17 +226,31 @@ func presentToolbar(recording bool) error {
 	size := winPoint{int32(bounds.W), int32(bounds.H)}
 	blend := [4]byte{0, 0, 255, 1}
 	var ok uintptr
+	var publishErr error
 	if moved || !selectionToolbarVisible {
-		ok = call(user32.NewProc("UpdateLayeredWindow"), barWnd, 0, uintptr(unsafe.Pointer(&destination)), uintptr(unsafe.Pointer(&size)), selectionToolbarSurface.dc, uintptr(unsafe.Pointer(&source)), 0, uintptr(unsafe.Pointer(&blend)), 2)
+		ok, _, publishErr = user32.NewProc("UpdateLayeredWindow").Call(barWnd, 0, uintptr(unsafe.Pointer(&destination)), uintptr(unsafe.Pointer(&size)), selectionToolbarSurface.dc, uintptr(unsafe.Pointer(&source)), 0, uintptr(unsafe.Pointer(&blend)), 2)
 	} else {
 		// A clock/style refresh replaces pixels only. Never move or resize an
 		// already shown toolbar, even by resubmitting the same coordinates.
-		ok = call(user32.NewProc("UpdateLayeredWindow"), barWnd, 0, 0, 0, selectionToolbarSurface.dc, uintptr(unsafe.Pointer(&source)), 0, uintptr(unsafe.Pointer(&blend)), 2)
+		ok, _, publishErr = user32.NewProc("UpdateLayeredWindow").Call(barWnd, 0, 0, 0, selectionToolbarSurface.dc, uintptr(unsafe.Pointer(&source)), 0, uintptr(unsafe.Pointer(&blend)), 2)
 	}
 	if ok == 0 {
-		return fmt.Errorf("显示录制操作栏失败：%v", syscall.GetLastError())
+		return fmt.Errorf("显示录制操作栏失败：%v", publishErr)
 	}
 	selectionToolbarCache = selectionToolbarPaintCache{true, bounds, visual, second}
+	if full {
+		// One line per state/tool change, never per timer tick. Correlate the
+		// actual UI flags and submitted pixels with the running formal PID.
+		phase := recordingSessionPhase(255)
+		var part recordingSessionPart
+		if captureSession != nil {
+			view := captureSession.snapshot()
+			phase, part = view.phase, view.active
+		}
+		digest := fnv.New64a()
+		_, _ = digest.Write(selectionToolbarSurface.pixels())
+		log.Printf("toolbar published pid=%d hwnd=%x session=%p part=%p phase=%d recording=%t starting=%t stopping=%t tools=%t placing=%t annotation=%d second=%d pixels=%x", os.Getpid(), barWnd, captureSession, part, phase, recording, visual.starting, visual.stopping, recordTools.active, visual.placing, visual.annotation, second, digest.Sum64())
+	}
 	if !selectionToolbarVisible {
 		// All position/size/pixels were submitted above; showing cannot expose
 		// a stale position or an unpainted frame and must never activate it.
