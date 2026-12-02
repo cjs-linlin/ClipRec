@@ -1,0 +1,243 @@
+{
+  "stage": 5,
+  "gate": "PASS",
+  "head": "ec55e89eeca54a37ef5984243a6901daf0c908ea",
+  "branch": "feat/g3-editor-experience",
+  "productionAggregateSHA256": "0FAF3F142F3AAEFEE43AA43E6638EBE522B7D89D589168ED4EA4E544516613C7",
+  "productionStable": true,
+  "captureAndModelFilesUnchanged": 21,
+  "consoleHelperSHA256": "C05647BCB565785CBC26905415D1F0AA2A474438A7546D872A2BA707EF9A2999",
+  "formalSHA256": "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A",
+  "coreSHA256": "E31D555F2021BC4C4F0EDAF587498C1BD802A97886F1C1BC27B38FCDB1D69300",
+  "exportSHA256": "FC3CBF947308AB26D660DFA8D16772CB6AC2F13F41A89E02320F4D73426064CD",
+  "guardOnlyDifferenceProved": true,
+  "av": {
+    "cases": 24,
+    "maxIdealRationalErrorMicroseconds": 0.4444444461348951,
+    "maxFirstLastAVDriftMilliseconds": 10.999999999999899,
+    "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\av-20261201-235221\\av-results.json"
+  },
+  "pixels": {
+    "cases": 9,
+    "frames": 1386,
+    "maxModelErrorRadialPixels": 0.36844023273690124,
+    "maxFixedAnchorDriftRadialPixels": 0.7169131473725748,
+    "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\pixel-summary.json"
+  },
+  "fps": {
+    "cases": 18,
+    "outsideFrames": 0,
+    "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\fps-20261201-235218\\fps-results.json"
+  },
+  "bsf": {
+    "cases": 18,
+    "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\bsf-20261201-235235\\bsf-results.json"
+  },
+  "boundary": {
+    "cases": 12,
+    "framesEach": 54,
+    "maxIdealRationalErrorMicroseconds": 0.4444444444444444,
+    "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\frame-boundary-20261201-235601\\frame-boundary-results.json"
+  },
+  "compatibility": {
+    "cases": 10,
+    "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\compat-20261201-235601\\compat-results.json"
+  },
+  "safeGoTests": 14,
+  "maximumPolicy": {
+    "elapsedSeconds": 5.5118569,
+    "events": 20000,
+    "frames": 40,
+    "graphBytes": 19389679,
+    "passed": true,
+    "phases": 20000
+  },
+  "tail": {
+    "cases": 24,
+    "rawEOFWindowFailures": 3,
+    "disposition": "Closed by independent complete-envelope/energy and original AV evidence; EOF-only RMS is not the content criterion",
+    "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\tail-20261201-233821\\tail-results.json",
+    "envelopeEvidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\tail-20261201-233821\\envelope\\summary.json",
+    "decision": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\arbiter\\stage5-boundary-supplement.md"
+  },
+  "resources": [
+    {
+      "name": "long-gap",
+      "cuts": 2,
+      "retainedSeconds": 2.0,
+      "speed": 1,
+      "logicalDuration": 2.0,
+      "elapsedSeconds": 0.9343216999986907,
+      "ownedProcessPeaks": [
+        {
+          "pid": 30416,
+          "name": "ClipRec.Console.exe",
+          "peakWorkingSetBytes": 8474624
+        },
+        {
+          "pid": 7020,
+          "name": "conhost.exe",
+          "peakWorkingSetBytes": 7651328
+        },
+        {
+          "pid": 25008,
+          "name": "ffprobe.exe",
+          "peakWorkingSetBytes": 17940480
+        },
+        {
+          "pid": 15640,
+          "name": "ffprobe.exe",
+          "peakWorkingSetBytes": 17969152
+        },
+        {
+          "pid": 32704,
+          "name": "ffmpeg.exe",
+          "peakWorkingSetBytes": 99323904
+        }
+      ],
+      "maxFFmpegPeakBytes": 99323904,
+      "videoDuration": 1.999999,
+      "audioDuration": 2.0,
+      "videoFrames": 60,
+      "completeFileBytes": 234331,
+      "passed": true,
+      "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\resource-20261201-234501\\resource-results.json"
+    },
+    {
+      "name": "long-retained",
+      "cuts": 2,
+      "retainedSeconds": 31.0,
+      "speed": 0.75,
+      "logicalDuration": 41.333333333333336,
+      "elapsedSeconds": 5.178685299997596,
+      "ownedProcessPeaks": [
+        {
+          "pid": 4244,
+          "name": "ClipRec.Console.exe",
+          "peakWorkingSetBytes": 8830976
+        },
+        {
+          "pid": 648,
+          "name": "conhost.exe",
+          "peakWorkingSetBytes": 7651328
+        },
+        {
+          "pid": 3672,
+          "name": "ffprobe.exe",
+          "peakWorkingSetBytes": 17821696
+        },
+        {
+          "pid": 29728,
+          "name": "ffprobe.exe",
+          "peakWorkingSetBytes": 17956864
+        },
+        {
+          "pid": 19940,
+          "name": "ffmpeg.exe",
+          "peakWorkingSetBytes": 99917824
+        }
+      ],
+      "maxFFmpegPeakBytes": 99917824,
+      "videoDuration": 41.322222,
+      "audioDuration": 41.333333,
+      "videoFrames": 930,
+      "completeFileBytes": 4115644,
+      "passed": true,
+      "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\resource-20261201-234501\\resource-results.json"
+    },
+    {
+      "name": "sixty-cuts",
+      "cuts": 60,
+      "retainedSeconds": 30.0,
+      "speed": 1.25,
+      "logicalDuration": 24.0,
+      "elapsedSeconds": 3.7571142999986478,
+      "ownedProcessPeaks": [
+        {
+          "pid": 18424,
+          "name": "ClipRec.Console.exe",
+          "peakWorkingSetBytes": 8859648
+        },
+        {
+          "pid": 35624,
+          "name": "conhost.exe",
+          "peakWorkingSetBytes": 8085504
+        },
+        {
+          "pid": 23132,
+          "name": "ffprobe.exe",
+          "peakWorkingSetBytes": 17948672
+        },
+        {
+          "pid": 36728,
+          "name": "ffprobe.exe",
+          "peakWorkingSetBytes": 17928192
+        },
+        {
+          "pid": 35872,
+          "name": "ffmpeg.exe",
+          "peakWorkingSetBytes": 105717760
+        }
+      ],
+      "maxFFmpegPeakBytes": 105717760,
+      "videoDuration": 24.0,
+      "audioDuration": 24.0,
+      "videoFrames": 900,
+      "completeFileBytes": 3375792,
+      "passed": true,
+      "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\resource-20261201-234501\\resource-results.json"
+    },
+    {
+      "name": "two-hundred-cuts",
+      "cuts": 200,
+      "retainedSeconds": 20.000000000000018,
+      "speed": 2,
+      "logicalDuration": 10.000000000000009,
+      "elapsedSeconds": 11.655642499998066,
+      "ownedProcessPeaks": [
+        {
+          "pid": 616,
+          "name": "ClipRec.Console.exe",
+          "peakWorkingSetBytes": 9134080
+        },
+        {
+          "pid": 35376,
+          "name": "conhost.exe",
+          "peakWorkingSetBytes": 8077312
+        },
+        {
+          "pid": 38200,
+          "name": "ffprobe.exe",
+          "peakWorkingSetBytes": 17948672
+        },
+        {
+          "pid": 3656,
+          "name": "ffprobe.exe",
+          "peakWorkingSetBytes": 17928192
+        },
+        {
+          "pid": 2496,
+          "name": "ffmpeg.exe",
+          "peakWorkingSetBytes": 118456320
+        }
+      ],
+      "maxFFmpegPeakBytes": 118456320,
+      "videoDuration": 10.000001,
+      "audioDuration": 10.0,
+      "videoFrames": 600,
+      "completeFileBytes": 2201548,
+      "passed": true,
+      "evidence": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\resource-20261201-235320\\resource-results.json"
+    }
+  ],
+  "wpfAssertions": 2344,
+  "desktopAutomationUsed": false,
+  "formalReplaced": false,
+  "gitMutated": false,
+  "manualRemaining": [
+    "Real F2/recording input",
+    "Mixed DPI/monitors",
+    "Visible WPF playback/fullscreen",
+    "Human final output and clipboard acceptance"
+  ]
+}

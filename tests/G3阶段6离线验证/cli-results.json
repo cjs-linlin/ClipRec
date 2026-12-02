@@ -1,0 +1,86 @@
+[
+  {
+    "case": "fps30-audio0",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps30-audio1",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps30-audio2",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps30000-1001-audio0",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps30000-1001-audio1",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps30000-1001-audio2",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps60000-1001-audio0",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps60000-1001-audio1",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps60000-1001-audio2",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps24000-1001-audio0",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps24000-1001-audio1",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  },
+  {
+    "case": "fps24000-1001-audio2",
+    "model": true,
+    "render": true,
+    "duration": "0.200001",
+    "warning": false
+  }
+]

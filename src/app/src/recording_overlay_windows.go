@@ -122,6 +122,7 @@ func recordingMouseHook(code int, wparam, lparam uintptr) uintptr {
 		if release {
 			consumed, _ := toolbarState.input(kind, selected, 0, 0)
 			if consumed {
+				markG1RecordingInputConsumed(wparam, lparam)
 				if !recordTools.active {
 					call(pPostMessage, hostWnd, WM_RECORD_TOOLS, 0, 0)
 				}
@@ -161,6 +162,7 @@ func recordingMouseHook(code int, wparam, lparam uintptr) uintptr {
 			call(pPostMessage, hostWnd, WM_RECORD_TOOLS, 0, 0)
 		}
 		if consumed {
+			markG1RecordingInputConsumed(wparam, lparam)
 			return 1
 		}
 	}
@@ -258,6 +260,7 @@ func showRecordingSticker(bounds PointRect) error {
 	// Intentionally NOT WDA_EXCLUDEFROMCAPTURE. FFmpeg captures this desktop
 	// window naturally; the toolbar keeps its separate capture exclusion.
 	call(pSetWindowPos, recordTools.stickerWnd, HWND_TOPMOST, uintptr(bounds.X), uintptr(bounds.Y), uintptr(bounds.W), uintptr(bounds.H), 0x0010|0x0040)
+	recordingPreviewStackEffect(recordTools.stickerWnd)
 	return nil
 }
 

@@ -1,0 +1,8 @@
+recording_clicks_windows.go:131:28: possible misuse of unsafe.Pointer
+recording_input_windows.go:258:74: possible misuse of unsafe.Pointer
+recording_input_windows.go:274:80: possible misuse of unsafe.Pointer
+recording_overlay_windows.go:146:25: possible misuse of unsafe.Pointer
+recording_overlay_windows.go:282:28: possible misuse of unsafe.Pointer
+windows_windows.go:221:21: possible misuse of unsafe.Pointer
+windows_windows.go:1395:28: possible misuse of unsafe.Pointer
+recording_native_windows_test.go:73:35: possible misuse of unsafe.Pointer

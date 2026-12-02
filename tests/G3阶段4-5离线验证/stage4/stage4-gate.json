@@ -1,0 +1,22 @@
+{
+  "stage": 4,
+  "gate": "PASS",
+  "head": "ec55e89eeca54a37ef5984243a6901daf0c908ea",
+  "branch": "feat/g3-editor-experience",
+  "sourceAggregateSHA256": "617278BD06F0CA6FDC6F28D6FDA1F97D58CCA2C3533E0491DC5DFF7C4FBE5C3D",
+  "sourceStable": true,
+  "model": 13,
+  "capture": 11,
+  "legacyGo": 56,
+  "lifecycleRepeat": 80,
+  "independentOverlay": 60,
+  "wpfZoom": 2342,
+  "presentation": 64,
+  "timeline": 1208,
+  "propertyMatrices": 12525,
+  "defaultVetExit": 1,
+  "otherVetExit": 0,
+  "formalUnchanged": true,
+  "desktopAutomationUsed": false,
+  "stage5Started": false
+}

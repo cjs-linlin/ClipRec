@@ -1,0 +1,432 @@
+=== RUN   TestRecordingEncoderRationalTimeBase
+=== RUN   TestRecordingEncoderRationalTimeBase/1/30
+=== RUN   TestRecordingEncoderRationalTimeBase/1001/30000
+=== RUN   TestRecordingEncoderRationalTimeBase/1001/60000
+=== RUN   TestRecordingEncoderRationalTimeBase/1001/24000
+=== RUN   TestRecordingEncoderRationalTimeBase/2/60
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=0/30
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=-1/30
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=1/0
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=1/-30
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=1
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=1/30/2
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=x/30
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=1/x
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=2147483648/30
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=1/2147483648
+=== RUN   TestRecordingEncoderRationalTimeBase/invalid=999999999999999999999/30
+--- PASS: TestRecordingEncoderRationalTimeBase (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/1/30 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/1001/30000 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/1001/60000 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/1001/24000 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/2/60 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid= (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=0/30 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=-1/30 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=1/0 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=1/-30 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=1 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=1/30/2 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=x/30 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=1/x (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=2147483648/30 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=1/2147483648 (0.00s)
+    --- PASS: TestRecordingEncoderRationalTimeBase/invalid=999999999999999999999/30 (0.00s)
+=== RUN   TestRecordingClockRationalFirstFrameAssociation
+=== RUN   TestRecordingClockRationalFirstFrameAssociation/0
+=== RUN   TestRecordingClockRationalFirstFrameAssociation/1
+--- PASS: TestRecordingClockRationalFirstFrameAssociation (0.00s)
+    --- PASS: TestRecordingClockRationalFirstFrameAssociation/0 (0.00s)
+    --- PASS: TestRecordingClockRationalFirstFrameAssociation/1 (0.00s)
+=== RUN   TestRecordingZoomRealNTSCLogFinalization
+--- PASS: TestRecordingZoomRealNTSCLogFinalization (0.00s)
+=== RUN   TestFoundationOfflinePTSAndMarkerPipeline
+--- PASS: TestFoundationOfflinePTSAndMarkerPipeline (0.45s)
+=== RUN   TestFoundationFirstPacketCannotBeReplacedByLaterEvidence
+--- PASS: TestFoundationFirstPacketCannotBeReplacedByLaterEvidence (0.01s)
+=== RUN   TestFoundationPhysicalCoordinates
+--- PASS: TestFoundationPhysicalCoordinates (0.00s)
+=== RUN   TestFoundationNativeTimeWrap
+--- PASS: TestFoundationNativeTimeWrap (0.00s)
+=== RUN   TestFoundationQueueOverflowNeverWaits
+--- PASS: TestFoundationQueueOverflowNeverWaits (0.00s)
+=== RUN   TestFoundationFixedPTSProtocol
+--- PASS: TestFoundationFixedPTSProtocol (0.00s)
+=== RUN   TestFoundationClockUsesPTSAndNativeEventTime
+--- PASS: TestFoundationClockUsesPTSAndNativeEventTime (0.00s)
+=== RUN   TestFoundationClockRejectsMissingAndUnmatchedFrames
+--- PASS: TestFoundationClockRejectsMissingAndUnmatchedFrames (0.00s)
+=== RUN   TestFoundationInputABIAndFiltering
+--- PASS: TestFoundationInputABIAndFiltering (0.00s)
+=== RUN   TestFoundationPartialInstallRollsBack
+--- PASS: TestFoundationPartialInstallRollsBack (0.00s)
+=== RUN   TestFoundationDedicatedThreadAndIdempotentStop
+--- PASS: TestFoundationDedicatedThreadAndIdempotentStop (0.00s)
+=== RUN   TestFoundationDPIAndReadFailuresAreVisible
+--- PASS: TestFoundationDPIAndReadFailuresAreVisible (0.00s)
+=== RUN   TestFoundationMarkerAndCaptureContract
+--- PASS: TestFoundationMarkerAndCaptureContract (0.00s)
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps30-audio0
+    recording_zoom_media_windows_test.go:162: audio=0 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1/30 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.600000"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps30-audio1
+    recording_zoom_media_windows_test.go:162: audio=1 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1/30 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                },
+                {
+                    "codec_type": "audio",
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.600000"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps30-audio2
+    recording_zoom_media_windows_test.go:162: audio=2 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1/30 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                },
+                {
+                    "codec_type": "audio",
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.600000"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps30000-1001-audio0
+    recording_zoom_media_windows_test.go:162: audio=0 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/30000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600600"
+                }
+            ],
+            "format": {
+                "duration": "0.600600"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps30000-1001-audio1
+    recording_zoom_media_windows_test.go:162: audio=1 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/30000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600600"
+                },
+                {
+                    "codec_type": "audio",
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.600600"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps30000-1001-audio2
+    recording_zoom_media_windows_test.go:162: audio=2 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/30000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600600"
+                },
+                {
+                    "codec_type": "audio",
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.600600"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps60000-1001-audio0
+    recording_zoom_media_windows_test.go:162: audio=0 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/60000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600600"
+                }
+            ],
+            "format": {
+                "duration": "0.600600"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps60000-1001-audio1
+    recording_zoom_media_windows_test.go:162: audio=1 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/60000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600600"
+                },
+                {
+                    "codec_type": "audio",
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.600600"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps60000-1001-audio2
+    recording_zoom_media_windows_test.go:162: audio=2 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/60000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.600600"
+                },
+                {
+                    "codec_type": "audio",
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.600600"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps24000-1001-audio0
+    recording_zoom_media_windows_test.go:162: audio=0 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/24000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.667333"
+                }
+            ],
+            "format": {
+                "duration": "0.667333"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps24000-1001-audio1
+    recording_zoom_media_windows_test.go:162: audio=1 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/24000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.667333"
+                },
+                {
+                    "codec_type": "audio",
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.667333"
+            }
+        }
+=== RUN   TestRecordingZoomProductionPTSWithAudioOffline/fps24000-1001-audio2
+    recording_zoom_media_windows_test.go:162: audio=2 firstRaw=1700000000000000/1000000 firstEncoderPTS=0 time_base=1001/24000 firstOutput=0.000000 streams={
+            "programs": [
+        
+            ],
+            "stream_groups": [
+        
+            ],
+            "streams": [
+                {
+                    "codec_type": "video",
+                    "has_b_frames": 0,
+                    "start_time": "0.000000",
+                    "duration": "0.667333"
+                },
+                {
+                    "codec_type": "audio",
+                    "start_time": "0.000000",
+                    "duration": "0.600000"
+                }
+            ],
+            "format": {
+                "duration": "0.667333"
+            }
+        }
+--- PASS: TestRecordingZoomProductionPTSWithAudioOffline (8.41s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps30-audio0 (0.59s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps30-audio1 (0.76s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps30-audio2 (0.74s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps30000-1001-audio0 (0.60s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps30000-1001-audio1 (0.72s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps30000-1001-audio2 (0.75s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps60000-1001-audio0 (0.58s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps60000-1001-audio1 (0.76s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps60000-1001-audio2 (0.75s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps24000-1001-audio0 (0.61s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps24000-1001-audio1 (0.78s)
+    --- PASS: TestRecordingZoomProductionPTSWithAudioOffline/fps24000-1001-audio2 (0.76s)
+=== RUN   TestRecordingZoomSessionF2PreservesDoubleClick
+--- PASS: TestRecordingZoomSessionF2PreservesDoubleClick (0.00s)
+=== RUN   TestRecordingZoomCaptureWaitsForFinalOwnerAndRejectsLateBind
+=== RUN   TestRecordingZoomCaptureWaitsForFinalOwnerAndRejectsLateBind/lateOwnerError=false
+=== RUN   TestRecordingZoomCaptureWaitsForFinalOwnerAndRejectsLateBind/lateOwnerError=true
+--- PASS: TestRecordingZoomCaptureWaitsForFinalOwnerAndRejectsLateBind (0.00s)
+    --- PASS: TestRecordingZoomCaptureWaitsForFinalOwnerAndRejectsLateBind/lateOwnerError=false (0.00s)
+    --- PASS: TestRecordingZoomCaptureWaitsForFinalOwnerAndRejectsLateBind/lateOwnerError=true (0.00s)
+=== RUN   TestRecordingZoomCollectorRepeatShortAndNewPoint
+--- PASS: TestRecordingZoomCollectorRepeatShortAndNewPoint (0.00s)
+=== RUN   TestRecordingZoomCollectorPhysicalBoundaryInjectionAndLostEpoch
+--- PASS: TestRecordingZoomCollectorPhysicalBoundaryInjectionAndLostEpoch (0.00s)
+=== RUN   TestRecordingZoomCollectorDelayStopAndBadNativeTime
+--- PASS: TestRecordingZoomCollectorDelayStopAndBadNativeTime (0.00s)
+=== RUN   TestRecordingZoomLogFirstInvalidIsStickyAndStorageBounded
+--- PASS: TestRecordingZoomLogFirstInvalidIsStickyAndStorageBounded (0.03s)
+=== RUN   TestRecordingZoomFinalMappingAndFailClosed
+--- PASS: TestRecordingZoomFinalMappingAndFailClosed (0.00s)
+=== RUN   TestRecordingZoomInputIntegrityFailsClosed
+=== RUN   TestRecordingZoomInputIntegrityFailsClosed/lost-initial-down
+=== RUN   TestRecordingZoomInputIntegrityFailsClosed/event-limit
+=== RUN   TestRecordingZoomInputIntegrityFailsClosed/input-owner-failure
+--- PASS: TestRecordingZoomInputIntegrityFailsClosed (0.09s)
+    --- PASS: TestRecordingZoomInputIntegrityFailsClosed/lost-initial-down (0.00s)
+    --- PASS: TestRecordingZoomInputIntegrityFailsClosed/event-limit (0.09s)
+    --- PASS: TestRecordingZoomInputIntegrityFailsClosed/input-owner-failure (0.00s)
+=== RUN   TestRecordingZoomSealDetectsUnconsumedQueueLoss
+--- PASS: TestRecordingZoomSealDetectsUnconsumedQueueLoss (0.00s)
+=== RUN   TestRecordingZoomWriterDoesNotBlockProducerAndFinalWins
+--- PASS: TestRecordingZoomWriterDoesNotBlockProducerAndFinalWins (0.00s)
+=== RUN   TestZoomExportGraphSourceTimeAndLegacy
+--- PASS: TestZoomExportGraphSourceTimeAndLegacy (0.00s)
+=== RUN   TestZoomExportIntegerBoundaryMapping
+--- PASS: TestZoomExportIntegerBoundaryMapping (0.00s)
+=== RUN   TestZoomExportExactIntegerRange
+--- PASS: TestZoomExportExactIntegerRange (0.00s)
+=== RUN   TestZoomExportBalancedTreeAndPruning
+--- PASS: TestZoomExportBalancedTreeAndPruning (0.04s)
+=== RUN   TestZoomExportWarningAndTemporaryFiles
+--- PASS: TestZoomExportWarningAndTemporaryFiles (0.06s)
+=== RUN   TestZoomModelOfflineChildProtocol
+--- PASS: TestZoomModelOfflineChildProtocol (0.61s)
+=== RUN   TestZoomJSONPreservesExactBinary64Transport
+--- PASS: TestZoomJSONPreservesExactBinary64Transport (0.00s)
+=== RUN   TestZoomModelGoldenHoldRelease
+--- PASS: TestZoomModelGoldenHoldRelease (0.00s)
+=== RUN   TestZoomModelShortPressAndReanchorContinuity
+--- PASS: TestZoomModelShortPressAndReanchorContinuity (0.00s)
+=== RUN   TestZoomModelRepeatOrphanCancelAndSourceCut
+--- PASS: TestZoomModelRepeatOrphanCancelAndSourceCut (0.00s)
+=== RUN   TestZoomModelQuantizedViewport
+--- PASS: TestZoomModelQuantizedViewport (0.00s)
+=== RUN   TestZoomModelRejectsInvalidInputAndRetainsPolicy
+--- PASS: TestZoomModelRejectsInvalidInputAndRetainsPolicy (0.00s)
+=== RUN   TestZoomCrossLanguageFixture
+--- PASS: TestZoomCrossLanguageFixture (0.01s)
+=== RUN   TestZoomSidecarRoundtripMissingAndSourceIdentity
+--- PASS: TestZoomSidecarRoundtripMissingAndSourceIdentity (0.08s)
+=== RUN   TestZoomSidecarRequiresZeroPresentationOrigin
+--- PASS: TestZoomSidecarRequiresZeroPresentationOrigin (0.28s)
+=== RUN   TestZoomSidecarCheckpointDisabledAndInterrupted
+--- PASS: TestZoomSidecarCheckpointDisabledAndInterrupted (0.10s)
+=== RUN   TestZoomSidecarAtomicReplaceFailurePreservesBytes
+--- PASS: TestZoomSidecarAtomicReplaceFailurePreservesBytes (0.08s)
+=== RUN   TestZoomSidecarRejectsCorruptAndOversizedFiles
+--- PASS: TestZoomSidecarRejectsCorruptAndOversizedFiles (0.21s)
+PASS
+ok  	cliprec	13.572s

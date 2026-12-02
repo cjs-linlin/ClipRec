@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "--zoom-model",
+    "exit": 0,
+    "outputExists": true,
+    "errorExists": false
+  },
+  {
+    "mode": "--wave",
+    "exit": 0,
+    "outputExists": true,
+    "errorExists": false
+  },
+  {
+    "mode": "--render",
+    "exit": 0,
+    "outputExists": true,
+    "errorExists": false
+  }
+]

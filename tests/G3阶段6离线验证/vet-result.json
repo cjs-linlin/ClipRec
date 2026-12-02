@@ -1,0 +1,5 @@
+{
+  "defaultExit": 1,
+  "withoutUnsafePtr": 0,
+  "unsafeWarnings": 8
+}

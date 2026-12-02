@@ -1,0 +1,13 @@
+﻿{
+    "suite":  "repeat",
+    "exitCode":  0,
+    "requested":  4,
+    "repetitions":  20,
+    "passed":  80,
+    "failed":  [
+
+               ],
+    "skipped":  [
+
+                ]
+}

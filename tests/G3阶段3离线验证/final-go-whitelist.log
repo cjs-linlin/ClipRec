@@ -1,0 +1,150 @@
+=== RUN   TestValidateSegments
+--- PASS: TestValidateSegments (0.00s)
+=== RUN   TestOfflineRender
+--- PASS: TestOfflineRender (0.21s)
+=== RUN   TestRenderSpeed
+--- PASS: TestRenderSpeed (0.38s)
+=== RUN   TestRenderOutputSettings
+--- PASS: TestRenderOutputSettings (0.21s)
+=== RUN   TestCropExport
+--- PASS: TestCropExport (0.22s)
+=== RUN   TestAudioExport
+--- PASS: TestAudioExport (0.53s)
+=== RUN   TestDelayedAudioKeepsOffset
+--- PASS: TestDelayedAudioKeepsOffset (0.47s)
+=== RUN   TestEditorMuteExport
+=== RUN   TestEditorMuteExport/legacy-missing
+=== RUN   TestEditorMuteExport/unmuted
+=== RUN   TestEditorMuteExport/muted
+=== RUN   TestEditorMuteExport/silent-unmuted
+=== RUN   TestEditorMuteExport/silent-muted
+--- PASS: TestEditorMuteExport (1.68s)
+    --- PASS: TestEditorMuteExport/legacy-missing (0.34s)
+    --- PASS: TestEditorMuteExport/unmuted (0.32s)
+    --- PASS: TestEditorMuteExport/muted (0.28s)
+    --- PASS: TestEditorMuteExport/silent-unmuted (0.27s)
+    --- PASS: TestEditorMuteExport/silent-muted (0.30s)
+=== RUN   TestClickOfflineAnimationMedia
+--- PASS: TestClickOfflineAnimationMedia (0.33s)
+=== RUN   TestClickImmediateSingleDoubleAndTriple
+--- PASS: TestClickImmediateSingleDoubleAndTriple (0.00s)
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping/max-time-left-edge
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping/right-exclusive
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping/past-time
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping/without-up
+--- PASS: TestClickDoubleSettingsReleaseAndWrapping (0.00s)
+    --- PASS: TestClickDoubleSettingsReleaseAndWrapping/max-time-left-edge (0.00s)
+    --- PASS: TestClickDoubleSettingsReleaseAndWrapping/right-exclusive (0.00s)
+    --- PASS: TestClickDoubleSettingsReleaseAndWrapping/past-time (0.00s)
+    --- PASS: TestClickDoubleSettingsReleaseAndWrapping/without-up (0.00s)
+=== RUN   TestClickFiltersResetEpochAndLongGaps
+--- PASS: TestClickFiltersResetEpochAndLongGaps (0.00s)
+=== RUN   TestClickRasterAlphaEdgesAndLifetime
+--- PASS: TestClickRasterAlphaEdgesAndLifetime (0.00s)
+=== RUN   TestClickPoolIsBounded
+--- PASS: TestClickPoolIsBounded (0.00s)
+=== RUN   TestClickNativeTrampolineHonorsDownstreamAndDisarm
+--- PASS: TestClickNativeTrampolineHonorsDownstreamAndDisarm (0.00s)
+=== RUN   TestClickStopDoesNotWaitOnUIAndClosesVisualsFirst
+--- PASS: TestClickStopDoesNotWaitOnUIAndClosesVisualsFirst (0.00s)
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership/cancel-before-open
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership/input-install
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership/paint
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership/quit-retry
+--- PASS: TestClickLifecycleFailureAndRetryKeepOwnership (0.03s)
+    --- PASS: TestClickLifecycleFailureAndRetryKeepOwnership/cancel-before-open (0.00s)
+    --- PASS: TestClickLifecycleFailureAndRetryKeepOwnership/input-install (0.00s)
+    --- PASS: TestClickLifecycleFailureAndRetryKeepOwnership/paint (0.00s)
+    --- PASS: TestClickLifecycleFailureAndRetryKeepOwnership/quit-retry (0.03s)
+=== RUN   TestClickOldCompletionCannotClearNewSession
+--- PASS: TestClickOldCompletionCannotClearNewSession (0.00s)
+=== RUN   TestClickManualProfileDoesNotUseDefaultFolders
+--- PASS: TestClickManualProfileDoesNotUseDefaultFolders (0.00s)
+=== RUN   TestClickConcurrentStopIsIdempotent
+--- PASS: TestClickConcurrentStopIsIdempotent (0.00s)
+=== RUN   TestHandCursorCopiesEveryConsumedHandleAndRestores
+--- PASS: TestHandCursorCopiesEveryConsumedHandleAndRestores (0.00s)
+=== RUN   TestCursorFailureRollsBackPartialReplacement
+--- PASS: TestCursorFailureRollsBackPartialReplacement (0.00s)
+=== RUN   TestCursorNeverChangesWithoutReadyGuard
+--- PASS: TestCursorNeverChangesWithoutReadyGuard (0.00s)
+=== RUN   TestFailedRestoreKeepsWatchdogArmedUntilRetry
+--- PASS: TestFailedRestoreKeepsWatchdogArmedUntilRetry (0.00s)
+=== RUN   TestMouseOnlySessionDoesNotResetUserCursors
+--- PASS: TestMouseOnlySessionDoesNotResetUserCursors (0.00s)
+=== RUN   TestActiveHandStillRequiresLiveGuard
+--- PASS: TestActiveHandStillRequiresLiveGuard (0.00s)
+=== RUN   TestFoundationOfflinePTSAndMarkerPipeline
+--- PASS: TestFoundationOfflinePTSAndMarkerPipeline (0.17s)
+=== RUN   TestFoundationFirstPacketCannotBeReplacedByLaterEvidence
+--- PASS: TestFoundationFirstPacketCannotBeReplacedByLaterEvidence (0.00s)
+=== RUN   TestFoundationPhysicalCoordinates
+--- PASS: TestFoundationPhysicalCoordinates (0.00s)
+=== RUN   TestFoundationNativeTimeWrap
+--- PASS: TestFoundationNativeTimeWrap (0.00s)
+=== RUN   TestFoundationQueueOverflowNeverWaits
+--- PASS: TestFoundationQueueOverflowNeverWaits (0.00s)
+=== RUN   TestFoundationFixedPTSProtocol
+--- PASS: TestFoundationFixedPTSProtocol (0.00s)
+=== RUN   TestFoundationClockUsesPTSAndNativeEventTime
+--- PASS: TestFoundationClockUsesPTSAndNativeEventTime (0.00s)
+=== RUN   TestFoundationClockRejectsMissingAndUnmatchedFrames
+--- PASS: TestFoundationClockRejectsMissingAndUnmatchedFrames (0.00s)
+=== RUN   TestGuardPreparationNeverBlocksToolThread
+--- PASS: TestGuardPreparationNeverBlocksToolThread (0.00s)
+=== RUN   TestLateGuardReadyCannotReenableHandAfterStop
+--- PASS: TestLateGuardReadyCannotReenableHandAfterStop (0.00s)
+=== RUN   TestGuardExitInvalidatesDeadSessionAfterRestoreFailure
+--- PASS: TestGuardExitInvalidatesDeadSessionAfterRestoreFailure (0.04s)
+=== RUN   TestGuardWaitRestoresOnlyForArmedParentExit
+=== RUN   TestGuardWaitRestoresOnlyForArmedParentExit/unarmed
+2026/12/01 21:54:23 cursor guard exited; retrying restore: 系统光标恢复失败；退出守护仍保持启用
+=== RUN   TestGuardWaitRestoresOnlyForArmedParentExit/armed
+--- PASS: TestGuardWaitRestoresOnlyForArmedParentExit (0.10s)
+    --- PASS: TestGuardWaitRestoresOnlyForArmedParentExit/unarmed (0.00s)
+    --- PASS: TestGuardWaitRestoresOnlyForArmedParentExit/armed (0.10s)
+=== RUN   TestGuardLoadFailureDoesNotArmWatchdog
+--- PASS: TestGuardLoadFailureDoesNotArmWatchdog (0.00s)
+=== RUN   TestLateArmedGuardIsDisarmedAfterRecoveryAlreadySucceeded
+--- PASS: TestLateArmedGuardIsDisarmedAfterRecoveryAlreadySucceeded (0.00s)
+=== RUN   TestGuardExecutableInheritedHandleHandshake
+--- PASS: TestGuardExecutableInheritedHandleHandshake (0.81s)
+=== RUN   TestFoundationInputABIAndFiltering
+--- PASS: TestFoundationInputABIAndFiltering (0.00s)
+=== RUN   TestFoundationPartialInstallRollsBack
+--- PASS: TestFoundationPartialInstallRollsBack (0.00s)
+=== RUN   TestFoundationDedicatedThreadAndIdempotentStop
+--- PASS: TestFoundationDedicatedThreadAndIdempotentStop (0.00s)
+=== RUN   TestFoundationDPIAndReadFailuresAreVisible
+--- PASS: TestFoundationDPIAndReadFailuresAreVisible (0.00s)
+=== RUN   TestFoundationMarkerAndCaptureContract
+--- PASS: TestFoundationMarkerAndCaptureContract (0.00s)
+=== RUN   TestCleanupRetainsConsumedInputUntilRelease
+--- PASS: TestCleanupRetainsConsumedInputUntilRelease (0.00s)
+=== RUN   TestToolbarNativeOffscreenRendering
+=== RUN   TestToolbarNativeOffscreenRendering/ready
+=== RUN   TestToolbarNativeOffscreenRendering/recording
+=== RUN   TestToolbarNativeOffscreenRendering/annotation
+--- PASS: TestToolbarNativeOffscreenRendering (0.01s)
+    --- PASS: TestToolbarNativeOffscreenRendering/ready (0.01s)
+    --- PASS: TestToolbarNativeOffscreenRendering/recording (0.00s)
+    --- PASS: TestToolbarNativeOffscreenRendering/annotation (0.00s)
+=== RUN   TestPNGConversionPremultipliesExactlyOnce
+--- PASS: TestPNGConversionPremultipliesExactlyOnce (0.00s)
+=== RUN   TestTransparentColorDoesNotBleedDuringResize
+--- PASS: TestTransparentColorDoesNotBleedDuringResize (0.00s)
+=== RUN   TestEmbeddedArrowHasValidPremultipliedAlpha
+--- PASS: TestEmbeddedArrowHasValidPremultipliedAlpha (0.00s)
+=== RUN   TestToolbarHitRequiresButtonAndBothCoordinates
+--- PASS: TestToolbarHitRequiresButtonAndBothCoordinates (0.00s)
+=== RUN   TestPlacementCancelAndReplacementPreservePointer
+--- PASS: TestPlacementCancelAndReplacementPreservePointer (0.00s)
+=== RUN   TestPlacementCancellationConsumesMatchedClickOnly
+--- PASS: TestPlacementCancellationConsumesMatchedClickOnly (0.00s)
+=== RUN   TestToolbarPositionStaysVisible
+--- PASS: TestToolbarPositionStaysVisible (0.00s)
+=== RUN   TestRecordingToolbarVisibleForFullScreenAndNegativeOrigin
+--- PASS: TestRecordingToolbarVisibleForFullScreenAndNegativeOrigin (0.00s)
+PASS

@@ -1,0 +1,22 @@
+=== RUN   TestReviewBSFRetainsBFramePayloadAndTimes
+    stage5_bsf_review_test.go:15: fps24-speed0.5 packets=116 reorder=55 tailChanges=0 presentationEnd-D=-0.006667000
+    stage5_bsf_review_test.go:15: fps24-speed0.75 packets=77 reorder=35 tailChanges=0 presentationEnd-D=-0.018333667
+    stage5_bsf_review_test.go:15: fps24-speed1 packets=58 reorder=27 tailChanges=0 presentationEnd-D=-0.003333000
+    stage5_bsf_review_test.go:15: fps24-speed1.25 packets=46 reorder=20 tailChanges=0 presentationEnd-D=-0.019333000
+    stage5_bsf_review_test.go:15: fps24-speed1.5 packets=39 reorder=16 tailChanges=1 presentationEnd-D=0.000000667
+    stage5_bsf_review_test.go:15: fps24-speed2 packets=29 reorder=12 tailChanges=0 presentationEnd-D=-0.001667000
+    stage5_bsf_review_test.go:15: fps30-speed0.5 packets=145 reorder=70 tailChanges=0 presentationEnd-D=-0.006667000
+    stage5_bsf_review_test.go:15: fps30-speed0.75 packets=97 reorder=46 tailChanges=1 presentationEnd-D=0.000000333
+    stage5_bsf_review_test.go:15: fps30-speed1 packets=73 reorder=35 tailChanges=1 presentationEnd-D=0.000000000
+    stage5_bsf_review_test.go:15: fps30-speed1.25 packets=58 reorder=27 tailChanges=0 presentationEnd-D=-0.002667000
+    stage5_bsf_review_test.go:15: fps30-speed1.5 packets=48 reorder=21 tailChanges=0 presentationEnd-D=-0.013333333
+    stage5_bsf_review_test.go:15: fps30-speed2 packets=36 reorder=15 tailChanges=0 presentationEnd-D=-0.010000000
+    stage5_bsf_review_test.go:15: fps60-speed0.5 packets=290 reorder=144 tailChanges=0 presentationEnd-D=-0.006667000
+    stage5_bsf_review_test.go:15: fps60-speed0.75 packets=194 reorder=94 tailChanges=1 presentationEnd-D=0.000000333
+    stage5_bsf_review_test.go:15: fps60-speed1 packets=145 reorder=70 tailChanges=0 presentationEnd-D=-0.003333000
+    stage5_bsf_review_test.go:15: fps60-speed1.25 packets=116 reorder=55 tailChanges=0 presentationEnd-D=-0.002667000
+    stage5_bsf_review_test.go:15: fps60-speed1.5 packets=97 reorder=46 tailChanges=1 presentationEnd-D=0.000000667
+    stage5_bsf_review_test.go:15: fps60-speed2 packets=73 reorder=35 tailChanges=1 presentationEnd-D=0.000000000
+--- PASS: TestReviewBSFRetainsBFramePayloadAndTimes (34.65s)
+PASS
+ok  	cliprec	38.126s

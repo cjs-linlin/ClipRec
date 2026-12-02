@@ -1,0 +1,30 @@
+[
+  {
+    "Path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage2-v1\\ClipRec-Stage2-Probe.exe",
+    "Hash": "9B7875F1F1C0CBC267CFDCBED17EAD6518FC35E6FE230EEDB112DAC294BEDABB"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_input.go",
+    "Hash": "EACE7646EB8C85343A02351221831F4E3492757AFF9877790CC298430FC02F7C"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_input_windows.go",
+    "Hash": "F1328AACA426D486C781EE7825B297842939FFA4391F155D8A1C88FB2EC09448"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_clock.go",
+    "Hash": "B693ED9E2CD561091FF2257F497723A9A302A4E1374732A9F4B080F5F032E507"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_probe_windows.go",
+    "Hash": "6DFD8FD2E35C2C89C2CA83415447F96A07A1F5AEFA05AC6CC6B45E60F644528D"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\windows_windows.go",
+    "Hash": "358B4E307EE05828FF5013D8660546EAEF88D7F962E759044ECCE585DB431260"
+  },
+  {
+    "Path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+    "Hash": "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A"
+  }
+]

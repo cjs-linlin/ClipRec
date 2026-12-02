@@ -14,6 +14,10 @@ trap {
   exit 1
 }
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
+if(-not ('ClipRecPlaybackPresenter' -as [type])) {
+  $references=@('System.dll','System.Core.dll',[Windows.FrameworkElement].Assembly.Location,[Windows.UIElement].Assembly.Location,[Windows.DependencyObject].Assembly.Location,[System.Xaml.XamlReader].Assembly.Location)
+  Add-Type -Path @((Join-Path $PSScriptRoot 'EditorPlayback.cs'),(Join-Path $PSScriptRoot 'EditorZoom.cs')) -ReferencedAssemblies $references
+}
 Add-Type -AssemblyName System.Windows.Forms
 try {
   $interopPath=Join-Path $PSScriptRoot 'ClipRec.Interop.dll'
@@ -24,6 +28,7 @@ try {
 . (Join-Path $PSScriptRoot 'CropModel.ps1')
 . (Join-Path $PSScriptRoot 'EditorSettings.ps1')
 . (Join-Path $PSScriptRoot 'EditorBehavior.ps1')
+. (Join-Path $PSScriptRoot 'EditorZoom.ps1')
 
 if (-not [System.IO.File]::Exists($VideoPath)) {
   [System.Windows.MessageBox]::Show('原视频不存在。','ClipRec') | Out-Null
@@ -49,10 +54,12 @@ if([IO.File]::Exists($iconPath)) {
   $decoder=[System.Windows.Media.Imaging.BitmapDecoder]::Create([Uri]::new($iconPath),[System.Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,[System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
   $script:window.Icon=$decoder.Frames | Sort-Object PixelWidth -Descending | Select-Object -First 1
 }
-$controlNames = @('RootGrid','TitleBar','MinimizeBtn','MaximizeBtn','CloseWindowBtn','PreviewCard','PreviewStage','TimelineRuler','PlayheadLayer','TimelineScrollbar','ClockTotal','RangeAllLabel','RangeSelectedLabel','RangeSelectedCheck','Header','PreviewPanel','PlaybackBar','TimelinePanel','Footer','BrandIcon','FileTitle','Media','NoVideo','CenterPlayBtn','StartBtn','PlayBtn','NextBtn','FullscreenBtn','Seek','Clock','Timeline','TimeLabel','SplitBtn','DeleteBtn','UndoBtn','RedoBtn','TrimStart','TrimEnd','CopyBtn','SaveBtn','FolderBtn','Status','OutputLabel','Speed','ExportRange','Resolution','FrameRate','ChooseFolderBtn','Volume','VideoInfo','ExportSummary','TimelineScroll','CropBtn','RangeAllBtn','RangeSelectedBtn','MergeBtn','VideoSurface','CropOverlay','CropOutline','CropMove','CropResize','CropTop','CropBottom','CropLeft','CropRight','CropTools','CropRatio','CropReset','CropDone','MuteBtn','SettingsBtn','SettingsOverlay','SettingsDialog','CloseSettingsBtn','CancelSettingsBtn','ApplySettingsBtn','OpenAfterSave','SettingsError')
+$controlNames = @('RootGrid','TitleBar','MinimizeBtn','MaximizeBtn','CloseWindowBtn','PreviewCard','PreviewStage','TimelineRuler','PlayheadLayer','TimelineScrollbar','ClockTotal','RangeAllLabel','RangeSelectedLabel','RangeSelectedCheck','Header','PreviewPanel','PlaybackBar','TimelinePanel','Footer','BrandIcon','FileTitle','Media','NoVideo','CenterPlayBtn','StartBtn','PlayBtn','NextBtn','FullscreenBtn','Seek','SeekHost','SeekTrack','SeekThumb','Clock','Timeline','TimeLabel','SplitBtn','DeleteBtn','UndoBtn','RedoBtn','TrimStart','TrimEnd','CopyBtn','SaveBtn','FolderBtn','Status','OutputLabel','Speed','ExportRange','Resolution','FrameRate','ChooseFolderBtn','Volume','VideoInfo','ExportSummary','TimelineScroll','CropBtn','RangeAllBtn','RangeSelectedBtn','MergeBtn','VideoSurface','CropOverlay','CropOutline','CropMove','CropResize','CropTop','CropBottom','CropLeft','CropRight','CropTools','CropRatio','CropReset','CropDone','MuteBtn','SettingsBtn','SettingsOverlay','SettingsDialog','CloseSettingsBtn','CancelSettingsBtn','ApplySettingsBtn','OpenAfterSave','SettingsError')
 foreach ($name in $controlNames) {
   Set-Variable -Name $name -Scope Script -Value $script:window.FindName($name)
 }
+$script:ZoomViewport=$script:window.FindName('ZoomViewport')
+$script:ZoomCanvas=$script:window.FindName('ZoomCanvas')
 $script:FileTitle.Text = [System.IO.Path]::GetFileName($VideoPath)
 $script:FileTitle.ToolTip = $VideoPath
 $logo=Join-Path $PSScriptRoot 'assets\editor-logo.png'
@@ -76,7 +83,6 @@ $script:exportPath = ''
 $script:exportCopy = $false
 $script:playhead = $null
 $script:playheadTransform = $null
-$script:positionRenderingHandler = $null
 $script:positionRenderingActive = $false
 $script:trimDrag = $null
 $script:OutputDir = $OutputDir
@@ -91,9 +97,12 @@ $script:draftRange='all'
 $script:fullScreen=$false
 $script:muted=$false
 $script:mediaReady=$false
-$script:thumbnailProcess=$null
-$script:thumbnailPath=''
-$script:thumbnail=$null
+$script:buffering=$false
+$script:zoomInitialized=$false
+$script:zoomWarning=''
+$script:positionPresenter=[ClipRecPlaybackPresenter]::new($script:Media,$script:Seek,$script:SeekHost,$script:SeekTrack,$script:SeekThumb.RenderTransform,$script:Clock,$script:ClockTotal)
+$script:tracePath=$env:CLIPREC_EDITOR_TRACE_PATH
+$script:traceWatch=[Diagnostics.Stopwatch]::StartNew()
 $script:Speed.SelectedIndex=2
 
 function Set-Status([string]$message,[bool]$isError=$false) {
@@ -110,17 +119,21 @@ function Update-PreviewState {
   Update-PositionRendering
 }
 function Stop-PositionRendering {
-  if($script:positionRenderingActive){
-    [Windows.Media.CompositionTarget]::remove_Rendering($script:positionRenderingHandler)
-    $script:positionRenderingActive=$false
-  }
+  $script:positionPresenter.Stop()
+  $script:positionRenderingActive=$false
 }
 function Update-PositionRendering {
-  $needed=$script:playing -and $script:mediaReady -and $script:window.IsVisible -and $script:window.WindowState -ne 'Minimized' -and -not $script:fullScreen
-  if($needed -and -not $script:positionRenderingActive -and $null -ne $script:positionRenderingHandler){
-    [Windows.Media.CompositionTarget]::add_Rendering($script:positionRenderingHandler)
-    $script:positionRenderingActive=$true
-  } elseif(-not $needed){Stop-PositionRendering}
+  $needed=$script:playing -and $script:mediaReady -and -not $script:buffering -and $script:window.IsVisible -and $script:window.WindowState -ne 'Minimized' -and (-not $script:fullScreen -or $script:positionPresenter.HasZoom)
+  if($needed){$script:positionPresenter.Start()}else{$script:positionPresenter.Stop()}
+  $script:positionRenderingActive=$script:positionPresenter.IsRunning
+}
+function Write-PlaybackDiagnostics {
+  if(-not $script:tracePath){return}
+  try {
+    $p=$script:positionPresenter;$seconds=$p.ActiveSeconds
+    $data=@{phase='G3-stage1';pid=$PID;frameCallbacks=$p.FrameCount;activeSeconds=$seconds;averageFrameRate=$(if($seconds -gt 0){$p.FrameCount/$seconds}else{0});meanUpdateMs=$p.MeanUpdateMilliseconds;maxUpdateMs=$p.MaxUpdateMilliseconds;maxFrameGapMs=$p.MaxFrameGapMilliseconds;rawPositionChanges=$p.RawPositionChanges;maxRawStaleMs=$p.MaxRawStaleMilliseconds;textUpdates=$p.TextUpdates;userSeekRequests=$p.UserSeekRequests;rendererActive=$p.IsRunning;error=$p.LastError}
+    [IO.File]::WriteAllText($script:tracePath,($data|ConvertTo-Json),[Text.UTF8Encoding]::new($false))
+  } catch {}
 }
 function Open-EditorSettings {
   if($script:fullScreen){return}
@@ -198,7 +211,8 @@ function Exit-EditorFullscreen {
   $script:VideoSurface.Width=700;$script:VideoSurface.Height=396;$script:VideoSurface.HorizontalAlignment='Center';$script:VideoSurface.VerticalAlignment='Center'
   Restore-EditorWindow $script:window $script:windowSnapshot
   $script:CropOverlay.Visibility=$script:cropOverlayBeforeFullscreen;$script:CropTools.Visibility=$script:cropToolsBeforeFullscreen
-  if($script:CropOverlay.Visibility -eq 'Visible'){$script:Media.Clip=$null;$script:Media.RenderTransform=[Windows.Media.Transform]::Identity;Refresh-CropOverlay}else{Refresh-CropPreview}
+  Refresh-CropPreview
+  if($script:CropOverlay.Visibility -eq 'Visible'){Refresh-CropOverlay}
   Update-PreviewState
   [void]$script:FullscreenBtn.Focus()
 }
@@ -232,9 +246,9 @@ function Source-To-Edit([double]$source) {
   return $elapsed
 }
 function Seek-Source([double]$seconds) {
-  try { $script:Media.Position = [TimeSpan]::FromSeconds([Math]::Max(0.0,[Math]::Min($script:duration,$seconds))) }
-  catch { Set-Status '定位视频失败。' $true }
-  Refresh-Position
+  $target=[Math]::Max(0.0,[Math]::Min([double]$script:duration,$seconds))
+  try {$script:positionPresenter.NotifySeek($target);$script:Media.Position=[TimeSpan]::FromSeconds($target)}
+  catch {$script:positionPresenter.CancelPendingSeek();Refresh-Position;Set-Status '定位视频失败。' $true}
 }
 function Snapshot {
   $items=@(foreach($c in $script:clips) { @{ Parts=@(foreach($p in (Get-ClipParts $c)){@{Start=[double]$p.Start;End=[double]$p.End}}) } })
@@ -287,6 +301,10 @@ function Render-Timeline {
   $script:playheadTransform=$null
   $script:timelineLayout=$null
   $total=Total-Duration
+  $starts=[Collections.Generic.List[double]]::new();$ends=[Collections.Generic.List[double]]::new();$offsets=[Collections.Generic.List[double]]::new();$elapsed=0.0
+  foreach($clip in $script:clips){foreach($part in (Get-ClipParts $clip)){$starts.Add([double]$part.Start);$ends.Add([double]$part.End);$offsets.Add($elapsed);$elapsed += [double]$part.End-[double]$part.Start}}
+  $script:positionPresenter.SetSegments($starts.ToArray(),$ends.ToArray(),$offsets.ToArray(),$total)
+  $script:positionPresenter.SetLayout([double[]]@(),[double[]]@(),[double[]]@(),[double[]]@(),$null,$null)
   $width=[double]$script:Timeline.ActualWidth
   if($total -le 0 -or $width -lt 80){return}
   $gap=[Math]::Min(4,$width/[Math]::Max(1,4*$script:clips.Count))
@@ -318,16 +336,6 @@ function Render-Timeline {
     $b=New-Object Windows.Controls.Border;$b.Width=$w;$b.Height=92;$b.Background=Brush $(if($selected){'#6C2E35'}else{'#57292E'});$b.CornerRadius=[Windows.CornerRadius]::new(5);$b.Tag=$i
     $b.ToolTip=('片段 {0}  {1}—{2}' -f ($i+1),(Format-Time $c.Start),(Format-Time $c.End))
     $content=New-Object Windows.Controls.Canvas;$content.Width=$w;$content.Height=92
-    if($null -ne $script:thumbnail -and $w -gt 160){
-      $image=New-Object Windows.Controls.Image;$image.Source=$script:thumbnail;$image.Width=98;$image.Height=52;$image.Stretch='UniformToFill'
-      $image.Clip=[Windows.Media.RectangleGeometry]::new([Windows.Rect]::new(0,0,98,52),3,3)
-      [Windows.Controls.Canvas]::SetLeft($image,8);[Windows.Controls.Canvas]::SetTop($image,8);[void]$content.Children.Add($image)
-    }
-    $textLeft=if($w -gt 160){119}else{8}
-    $file=New-Object Windows.Controls.TextBlock;$file.Text=[IO.Path]::GetFileName($VideoPath);$file.FontSize=12;$file.Height=17;$file.Width=[Math]::Max(1,$w-$textLeft-8);$file.Foreground=Brush '#F0DDE0';$file.TextTrimming='CharacterEllipsis'
-    [Windows.Controls.Canvas]::SetLeft($file,$textLeft);[Windows.Controls.Canvas]::SetTop($file,11);[void]$content.Children.Add($file)
-    $duration=New-Object Windows.Controls.TextBlock;$duration.Text=(Format-Time $len)+'.'+[Math]::Floor(($len-[Math]::Floor($len))*10);$duration.FontFamily=[Windows.Media.FontFamily]::new('JetBrains Mono, Consolas');$duration.FontSize=10;$duration.Height=13;$duration.Width=[Math]::Max(1,$w-$textLeft-8);$duration.Foreground=Brush '#CDA9AF';$duration.TextTrimming='CharacterEllipsis'
-    [Windows.Controls.Canvas]::SetLeft($duration,$textLeft);[Windows.Controls.Canvas]::SetTop($duration,32);[void]$content.Children.Add($duration)
     if($script:wave.Count -gt 0 -and $script:duration -gt 0){
       $count=[Math]::Max(1,[int](($w-16)/3.5))
       $waveParts=@(Get-ClipParts $c);$partIndex=0;$partOffset=0.0
@@ -400,6 +408,7 @@ $thumb.Add_DragStarted({param($sender,$e)
   $pointer=New-Object Windows.Shapes.Path;$pointer.Data=[Windows.Media.Geometry]::Parse('M0 0l12 0-6 8z');$pointer.Fill=Brush '#EC777E'
   [Windows.Controls.Canvas]::SetLeft($pointer,-5);[Windows.Controls.Canvas]::SetTop($pointer,23);[void]$head.Children.Add($pointer)
   [void]$script:PlayheadLayer.Children.Add($head);$script:playhead=$head;$script:playheadTransform=$head.RenderTransform;$script:playheadLabel=$timeText
+  $script:positionPresenter.SetLayout([double[]]@($script:timelineLayout|ForEach-Object{$_.start}),[double[]]@($script:timelineLayout|ForEach-Object{$_.duration}),[double[]]@($script:timelineLayout|ForEach-Object{$_.left}),[double[]]@($script:timelineLayout|ForEach-Object{$_.width}),$script:playheadTransform,$timeText)
   $script:TimelineScrollbar.Width=[Math]::Max(0,$width*(854.0/1244.0))
   Refresh-Position
   Update-PreviewState
@@ -407,21 +416,7 @@ $thumb.Add_DragStarted({param($sender,$e)
 function Refresh-Position([double]$SourceSeconds=[double]::NaN) {
   if ($script:duration -le 0 -or $script:clips.Count -eq 0) {return}
   $src=if([double]::IsNaN($SourceSeconds)){[double]$script:Media.Position.TotalSeconds}else{$SourceSeconds}
-  $total=Total-Duration
-  $edited=[Math]::Max(0.0,[Math]::Min($total,(Source-To-Edit $src)))
-  $text=Format-Time $edited;$totalText='/ '+(Format-Time $total)
-  if($script:Clock.Text -ne $text){$script:Clock.Text=$text}
-  if($script:ClockTotal.Text -ne $totalText){$script:ClockTotal.Text=$totalText}
-  $script:updatingSeek=$true
-  try {
-    $maximum=[Math]::Max($total,0.1)
-    if($script:Seek.Maximum -ne $maximum){$script:Seek.Maximum=$maximum}
-    if($script:Seek.Value -ne $edited){$script:Seek.Value=$edited}
-  } finally {$script:updatingSeek=$false}
-  if ($null -ne $script:playheadTransform) {
-    $script:playheadTransform.X=Get-EditorTimelineX $edited
-    if($script:playheadLabel.Text -ne $text){$script:playheadLabel.Text=$text}
-  }
+  $script:positionPresenter.UpdateSource($src)
 }
 function Sync-UI {
   if($script:clips.Count -eq 0){return}
@@ -564,41 +559,18 @@ function Begin-Export([bool]$copy) {
   }
 }
 
-$script:positionRenderingHandler=[EventHandler]{
-  param($sender,$e)
-  if($script:playing -and $script:mediaReady){Refresh-Position}
-}
 $script:timer=New-Object System.Windows.Threading.DispatcherTimer
 $script:timer.Interval=[TimeSpan]::FromMilliseconds(120)
 $script:timer.Add_Tick({
-  if($null -ne $script:thumbnailProcess -and $script:thumbnailProcess.HasExited){
-    try {
-      if($script:thumbnailProcess.ExitCode -eq 0 -and [IO.File]::Exists($script:thumbnailPath)){
-        $bitmap=New-Object Windows.Media.Imaging.BitmapImage;$bitmap.BeginInit();$bitmap.CacheOption='OnLoad';$bitmap.UriSource=[Uri]::new($script:thumbnailPath);$bitmap.EndInit();$bitmap.Freeze();$script:thumbnail=$bitmap;Render-Timeline
-      }
-    } catch {} finally {$script:thumbnailProcess.Dispose();$script:thumbnailProcess=$null;if([IO.File]::Exists($script:thumbnailPath)){try{[IO.File]::Delete($script:thumbnailPath)}catch{}}}
-  }
   if($script:duration -le 0){return}
-  if($script:playing) {
+  if($script:playing -and -not $script:buffering) {
     $t=[double]$script:Media.Position.TotalSeconds
-    $inside=$false
-    $playParts=@(foreach($clip in $script:clips){Get-ClipParts $clip})
-    for($i=0;$i -lt $playParts.Count;$i++){
-      $c=$playParts[$i]
-      if($t -lt ([double]$c.Start-0.02)){Seek-Source ([double]$c.Start);$inside=$true;break}
-      if($t -ge ([double]$c.Start-0.02) -and $t -lt ([double]$c.End-0.05)){$inside=$true;break}
-      if($t -ge ([double]$c.End-0.05) -and ($i -eq $playParts.Count-1 -or $t -lt [double]$playParts[$i+1].Start)) {
-        if($i -lt $playParts.Count-1) {Seek-Source ([double]$playParts[$i+1].Start)}
-        else {$script:Media.Pause();$script:playing=$false;Update-PreviewState}
-        $inside=$true;break
-      }
-    }
-    if(-not $inside -and $t -gt [double]$playParts[$playParts.Count-1].End) {
-      $script:Media.Pause();$script:playing=$false;Update-PreviewState
-    }
+    $target=0.0;$action=$script:positionPresenter.GetPlaybackBoundary($t,[ref]$target)
+    if($action -eq 1){Seek-Source $target}elseif($action -eq 2){$script:Media.Pause();$script:playing=$false;Update-PreviewState}
   }
   if(-not $script:positionRenderingActive){Refresh-Position}
   Update-PreviewState
+  if($script:tracePath -and $script:traceWatch.Elapsed.TotalSeconds -ge 2){Write-PlaybackDiagnostics;$script:traceWatch.Restart()}
 })
 $script:exportTimer=New-Object System.Windows.Threading.DispatcherTimer
 $script:exportTimer.Interval=[TimeSpan]::FromMilliseconds(220)
@@ -621,12 +593,14 @@ $script:exportTimer.Add_Tick({
       Set-Status ('✓ 已保存 MP4：'+$script:exportPath)
       if($action -eq 'openDirectory'){try{Start-Process -FilePath explorer.exe -ArgumentList ('"'+$script:exportSettings.outputDir+'"')}catch{Set-Status ('视频已保存，但无法打开目录：'+$_.Exception.Message) $true}}
     }
+    $zoomExportWarning=Read-EditorExportWarning $script:exportJob
+    if($zoomExportWarning){Set-Status ($script:Status.Text+'；'+$zoomExportWarning) $true}
   } else {
     $details='';$errorFile=$script:exportJob+'.error.txt'
     if([System.IO.File]::Exists($errorFile)){$details=[System.IO.File]::ReadAllText($errorFile)}
     Set-Status ('导出失败：'+$details) $true
   }
-  try{[System.IO.File]::Delete($script:exportJob);[System.IO.File]::Delete($script:exportJob+'.error.txt')}catch{}
+  foreach($path in @($script:exportJob,($script:exportJob+'.error.txt'),($script:exportJob+'.warning.txt'))){try{[System.IO.File]::Delete($path)}catch{}}
   $script:exportProcess.Dispose();$script:exportProcess=$null
 })
 $script:waveTimer=New-Object System.Windows.Threading.DispatcherTimer
@@ -647,6 +621,13 @@ $script:Media.Add_MediaOpened({
   if(-not $script:Media.NaturalDuration.HasTimeSpan) {Set-Status '无法读取视频时长。' $true;return}
   $script:duration=[double]$script:Media.NaturalDuration.TimeSpan.TotalSeconds
   if($script:duration -le 0) {Set-Status '视频长度无效。' $true;return}
+  if(-not $script:zoomInitialized){
+    $zoom=Read-EditorZoom $VideoPath $ClipRecExe
+    $script:zoomWarning=[string]$zoom.warning
+    $script:positionPresenter.SetZoom($zoom.model,$script:ZoomCanvas)
+    $script:zoomInitialized=$true
+  }
+  Refresh-CropPreview
   $size=[Math]::Round((Get-Item -LiteralPath $VideoPath).Length/1MB,1)
   $script:VideoInfo.Text=('文件：{0}`n分辨率：{1} × {2}`n原始时长：{3}`n大小：{4} MB' -f [IO.Path]::GetFileName($VideoPath),$script:Media.NaturalVideoWidth,$script:Media.NaturalVideoHeight,(Format-Time $script:duration),$size).Replace('`n',"`n")
   $script:clips.Clear()
@@ -655,16 +636,6 @@ $script:Media.Add_MediaOpened({
   $script:mediaReady=$true;$script:NoVideo.Visibility='Collapsed';Update-PreviewState
   Sync-UI
   $script:timer.Start()
-  try {
-    $ffmpeg=Join-Path (Split-Path $ClipRecExe) 'tools\ffmpeg.exe'
-    if([IO.File]::Exists($ffmpeg)){
-      $script:thumbnailPath=Join-Path ([IO.Path]::GetTempPath()) ('ClipRec-thumb-'+[Guid]::NewGuid().ToString('N')+'.png')
-      $thumbInfo=New-Object Diagnostics.ProcessStartInfo;$thumbInfo.FileName=$ffmpeg;$thumbInfo.UseShellExecute=$false;$thumbInfo.CreateNoWindow=$true
-      $thumbInfo.Arguments='-hide_banner -loglevel error -ss 0 -i "'+$VideoPath+'" -frames:v 1 -vf scale=180:-2 -y "'+$script:thumbnailPath+'"'
-      $script:thumbnailProcess=New-Object Diagnostics.Process;$script:thumbnailProcess.StartInfo=$thumbInfo
-      if(-not $script:thumbnailProcess.Start()){$script:thumbnailProcess.Dispose();$script:thumbnailProcess=$null}
-    }
-  } catch {if($null -ne $script:thumbnailProcess){$script:thumbnailProcess.Dispose();$script:thumbnailProcess=$null}}
   try {
     $script:waveJob=[IO.Path]::Combine([IO.Path]::GetTempPath(),('ClipRec-wave-'+[Guid]::NewGuid().ToString('N')+'.json'))
     $script:wavePath=$script:waveJob+'.result.json'
@@ -675,7 +646,8 @@ $script:Media.Add_MediaOpened({
     $script:waveProcess=New-Object System.Diagnostics.Process;$script:waveProcess.StartInfo=$info
     if($script:waveProcess.Start()){$script:waveTimer.Start()}
   } catch {Set-Status '波形提取无法启动，仍可继续剪辑。' $true}
-  if($script:initialWarning){Set-Status $script:initialWarning $true}else{Set-Status '就绪。单击时间轴定位；S 分割，Delete 删除片段，Ctrl+Z 撤销。'}
+  $warnings=@($script:initialWarning,$script:zoomWarning)|Where-Object{$_}
+  if($warnings){Set-Status ($warnings -join '；') $true}else{Set-Status '就绪。单击时间轴定位；S 分割，Delete 删除片段，Ctrl+Z 撤销。'}
 })
 $script:Media.Add_MediaFailed({param($sender,$e) $script:mediaReady=$false;$script:NoVideo.Text='无法加载视频';$script:NoVideo.Visibility='Visible';Update-PreviewState;Set-Status ('无法播放视频：'+$e.ErrorException.Message) $true})
 $script:MinimizeBtn.Add_Click({$script:window.WindowState='Minimized'})
@@ -687,7 +659,9 @@ $script:CenterPlayBtn.Add_Click({Toggle-Play})
 $script:StartBtn.Add_Click({Move-AdjacentClip -1})
 $script:NextBtn.Add_Click({Move-AdjacentClip 1})
 $script:FullscreenBtn.Add_Click({Enter-EditorFullscreen})
-$script:Seek.Add_ValueChanged({if(-not $script:updatingSeek -and $script:duration -gt 0 -and $script:clips.Count -gt 0){Seek-Source (Edit-To-Source ([double]$script:Seek.Value))}})
+$script:positionPresenter.Add_UserSeekRequested({param($sender,$e) if(-not $script:updatingSeek -and $script:duration -gt 0 -and $script:clips.Count -gt 0){Seek-Source (Edit-To-Source ([double]$e.Seconds))}})
+$script:Media.Add_BufferingStarted({$script:buffering=$true;Update-PositionRendering})
+$script:Media.Add_BufferingEnded({$script:buffering=$false;Update-PositionRendering})
 $script:Timeline.Add_SizeChanged({if($script:clips.Count -gt 0){Render-Timeline}})
 function Update-TimelineZoom {
   $script:Timeline.InvalidateMeasure()
@@ -707,13 +681,18 @@ function Refresh-CropOverlay {
   [Windows.Controls.Canvas]::SetLeft($script:CropRight,($x+$w-18));[Windows.Controls.Canvas]::SetTop($script:CropRight,($y+$h/2-9))
 }
 function Refresh-CropPreview {
-  if($null -eq $script:crop){$script:Media.Clip=$null;$script:Media.RenderTransform=[Windows.Media.Transform]::Identity;return}
+  if($null -eq $script:crop -or $script:CropOverlay.Visibility -eq 'Visible'){
+    $script:ZoomViewport.Clip=$null;$script:ZoomViewport.RenderTransform=[Windows.Media.Transform]::Identity
+    $script:positionPresenter.UpdateZoom($script:Media.Position.TotalSeconds)
+    return
+  }
   $r=Get-VideoDisplayRect $script:VideoSurface.ActualWidth $script:VideoSurface.ActualHeight $script:Media.NaturalVideoWidth $script:Media.NaturalVideoHeight
   if($null -eq $r){return}
   $t=Get-CropPreviewTransform $script:crop $r $script:VideoSurface.ActualWidth $script:VideoSurface.ActualHeight
-  $script:Media.Clip=New-Object Windows.Media.RectangleGeometry ([Windows.Rect]::new($t.ClipX,$t.ClipY,$t.ClipW,$t.ClipH))
+  $script:ZoomViewport.Clip=New-Object Windows.Media.RectangleGeometry ([Windows.Rect]::new($t.ClipX,$t.ClipY,$t.ClipW,$t.ClipH))
   $matrix=[Windows.Media.Matrix]::new($t.Scale,0,0,$t.Scale,$t.X,$t.Y)
-  $script:Media.RenderTransform=New-Object Windows.Media.MatrixTransform $matrix
+  $script:ZoomViewport.RenderTransform=New-Object Windows.Media.MatrixTransform $matrix
+  $script:positionPresenter.UpdateZoom($script:Media.Position.TotalSeconds)
 }
 function Reset-Crop {
   if($script:Media.NaturalVideoWidth -le 0 -or $script:Media.NaturalVideoHeight -le 0){return}
@@ -723,15 +702,15 @@ function Reset-Crop {
 }
 $script:CropBtn.Add_Click({
   if($script:duration -le 0){Set-Status '视频尚未加载，无法裁剪画面。' $true;return}
-  $script:Media.Clip=$null;$script:Media.RenderTransform=[Windows.Media.Transform]::Identity
   if($null -eq $script:crop){Reset-Crop}
   $script:CropOverlay.Visibility='Visible';$script:CropTools.Visibility='Visible';Refresh-CropOverlay
+  Refresh-CropPreview
   Set-Status '拖动框内移动，拖动上下左右或右下角调整画面大小。'
 })
 $script:CropRatio.Add_SelectionChanged({if($script:CropOverlay.Visibility -eq 'Visible'){Reset-Crop}})
 $script:CropReset.Add_Click({$script:CropRatio.SelectedIndex=0;Reset-Crop;Set-Status '已恢复完整画面。'})
 $script:CropDone.Add_Click({$script:CropOverlay.Visibility='Collapsed';$script:CropTools.Visibility='Collapsed';Refresh-CropPreview;Set-Status '预览和导出使用当前画面裁剪。'})
-$script:VideoSurface.Add_SizeChanged({if($script:CropOverlay.Visibility -eq 'Visible'){Refresh-CropOverlay}else{Refresh-CropPreview}})
+$script:VideoSurface.Add_SizeChanged({Refresh-CropPreview;if($script:CropOverlay.Visibility -eq 'Visible'){Refresh-CropOverlay}})
 $script:CropMove.Add_DragDelta({param($sender,$e)
   $r=Get-VideoDisplayRect $script:VideoSurface.ActualWidth $script:VideoSurface.ActualHeight $script:Media.NaturalVideoWidth $script:Media.NaturalVideoHeight
   if($null -eq $r -or $null -eq $script:crop){return}
@@ -846,7 +825,7 @@ $script:window.Add_Closed({
   if($null -ne $script:waveProcess){try{if(-not $script:waveProcess.HasExited){$script:waveProcess.Kill()};$script:waveProcess.Dispose()}catch{}}
   foreach($p in @($script:waveJob,$script:wavePath,($script:waveJob+'.error.txt'))){if($p -and [IO.File]::Exists($p)){try{[IO.File]::Delete($p)}catch{}}}
   $script:Media.Stop()
-  if($null -ne $script:thumbnailProcess){try{if(-not $script:thumbnailProcess.HasExited){$script:thumbnailProcess.Kill()};$script:thumbnailProcess.Dispose()}catch{}}
-  if($script:thumbnailPath -and [IO.File]::Exists($script:thumbnailPath)){try{[IO.File]::Delete($script:thumbnailPath)}catch{}}
+  $script:positionPresenter.Dispose()
+  Write-PlaybackDiagnostics
 })
 [void]$script:window.ShowDialog()

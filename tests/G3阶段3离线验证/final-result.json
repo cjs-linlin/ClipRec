@@ -1,0 +1,24 @@
+{
+  "CompileExit": 0,
+  "BuildExit": 0,
+  "GoExit": 0,
+  "GoPassed": 56,
+  "GoFailed": 0,
+  "GoSkipped": 0,
+  "Whitelisted": 56,
+  "Excluded": [
+    "TestSelectionCancelWithoutFocus",
+    "TestLauncherAndSelectionDismissal"
+  ],
+  "VetDefaultExit": 1,
+  "VetDefaultWarnings": 8,
+  "VetWithoutUnsafeptrExit": 0,
+  "PowerShellPassed": 11,
+  "PowerShellFailed": 0,
+  "SourceHashesStable": true,
+  "FrozenHashesStable": true,
+  "NoGUI": true,
+  "NoRealHooks": true,
+  "NoDesktopCapture": true,
+  "NoInputSimulation": true
+}

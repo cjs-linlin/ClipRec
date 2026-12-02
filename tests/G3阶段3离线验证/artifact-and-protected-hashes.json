@@ -1,0 +1,30 @@
+[
+  {
+    "Path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage3-v1\\ClipRec.exe",
+    "Hash": "916239CCEC6D953DA2952C84FDCD92C752E53C4B3A99F87B1E4A2679A14C2991"
+  },
+  {
+    "Path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+    "Hash": "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.exe",
+    "Hash": "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorLayout.xaml",
+    "Hash": "A91CBF1133EACBB487AF22003339BB2827A3BE462829E970330224612E404CAD"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\NativeEditor.ps1",
+    "Hash": "6312ED311ADEE736A051395ECC3A51D838332DA34858A16EC62A7F3A617B78D1"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorPlayback.cs",
+    "Hash": "DA94C783CB5FBBF46D8E66676202E0250BCDBDB28A2EE1DF6750DE8E26429C02"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\core.go",
+    "Hash": "648EFFC71858D1BDACEAAD90D3562BFFDA2DBD52D7FAC80962B7642F90850D19"
+  }
+]

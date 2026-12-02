@@ -1,0 +1,16 @@
+=== RUN   TestRecordingPreviewStopDoesNotBlockOnFrame
+--- PASS: TestRecordingPreviewStopDoesNotBlockOnFrame (0.00s)
+=== RUN   TestRecordingPreviewBoundarySuspendsUntilIdentity
+--- PASS: TestRecordingPreviewBoundarySuspendsUntilIdentity (0.01s)
+=== RUN   TestRecordingPreviewErrorsRestoreAndReport
+--- PASS: TestRecordingPreviewErrorsRestoreAndReport (0.00s)
+=== RUN   TestRecordingPreviewUsesForwardSourceCoordinates
+--- PASS: TestRecordingPreviewUsesForwardSourceCoordinates (0.00s)
+=== RUN   TestRecordingPreviewGuardianKeepsLateHideRecovery
+--- PASS: TestRecordingPreviewGuardianKeepsLateHideRecovery (0.00s)
+=== RUN   TestRecordingPreviewNativeABIAndNumericGuardian
+--- PASS: TestRecordingPreviewNativeABIAndNumericGuardian (0.00s)
+=== RUN   TestRecordingPreviewMemoryRasterScalesAndCropsOnce
+--- PASS: TestRecordingPreviewMemoryRasterScalesAndCropsOnce (0.01s)
+PASS
+ok  	cliprec	2.825s

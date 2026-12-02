@@ -1,0 +1,2 @@
+PASS: NTSC finalized sidecar -> packaged WPF zoom model.
+PASS: 81 existing controls + 2 zoom containers, settings integration and actual offline model child; no native window/playback/wave/export job. Offscreen images are layout-only.

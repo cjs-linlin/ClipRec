@@ -1,0 +1,4 @@
+=== RUN   TestFoundationOfflinePTSAndMarkerPipeline
+--- PASS: TestFoundationOfflinePTSAndMarkerPipeline (0.18s)
+PASS
+ok  	cliprec	2.613s

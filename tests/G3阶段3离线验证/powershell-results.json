@@ -1,0 +1,46 @@
+[
+  {
+    "Name": "test-json-array",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-merge",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-composite",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-crop",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-timeline-click",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-editor-settings",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-editor-behavior",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-editor-xaml",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-editor-timeline",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-editor-presentation",
+    "ExitCode": 0
+  },
+  {
+    "Name": "test-app-icon",
+    "ExitCode": 0
+  }
+]

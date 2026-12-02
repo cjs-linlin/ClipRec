@@ -1,0 +1,12 @@
+﻿{
+    "package":  "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage1-v1",
+    "stage":  "G3-stage1",
+    "base":  "ec55e89",
+    "branch":  "feat/g3-editor-experience",
+    "files":  19,
+    "normalIntegrity":  true,
+    "launch":  "Start-G3-Editor.cmd",
+    "sourceMatches":  true,
+    "guiLaunched":  false,
+    "officialReplaced":  false
+}

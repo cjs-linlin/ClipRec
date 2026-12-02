@@ -1,0 +1,9 @@
+=== RUN   TestReviewRationalTimelinePreservesFrames
+    stage5_rational_review_test.go:13: rate=actual60 checked 24 zoom/nil/cut/speed cases
+    stage5_rational_review_test.go:13: rate=60000/1001 checked 24 zoom/nil/cut/speed cases
+    stage5_rational_review_test.go:13: rate=30000/1001 checked 24 zoom/nil/cut/speed cases
+    stage5_rational_review_test.go:13: rate=24000/1001 checked 24 zoom/nil/cut/speed cases
+    stage5_rational_review_test.go:14: PASS 96 rational cases; exact frame counts and <=1us rational timestamp error
+--- PASS: TestReviewRationalTimelinePreservesFrames (34.25s)
+PASS
+ok  	cliprec	37.375s

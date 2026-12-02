@@ -199,6 +199,7 @@ var captureInput interface {
 	Close() error
 }
 var captureLog *os.File
+var captureZoom *recordingZoomCapture // UI-owned reference; pointed state is synchronized.
 var captureStopping bool
 var captureStarting bool
 var captureStopRequested bool
@@ -220,6 +221,9 @@ func keyboardHook(code int, wparam, lparam uintptr) uintptr {
 		key := *(*uint32)(unsafe.Pointer(lparam))
 		down := wparam == 0x100 || wparam == 0x104
 		up := wparam == 0x101 || wparam == 0x105
+		if key == 0x71 && drainRecordingF2(key, down, up, (*observedKeyboardInput)(unsafe.Pointer(lparam)).Flags) {
+			return 1
+		}
 		if recordingToolKey(key, down, up) {
 			return 1
 		}
@@ -250,6 +254,7 @@ func keyboardHook(code int, wparam, lparam uintptr) uintptr {
 
 func utf(s string) *uint16                              { return syscall.StringToUTF16Ptr(s) }
 func rgb(r, g, b uint32) uintptr                        { return uintptr(r | (g << 8) | (b << 16)) }
+//go:uintptrescapes
 func call(p *syscall.LazyProc, args ...uintptr) uintptr { r, _, _ := p.Call(args...); return r }
 func sysMetric(id int) int                              { return int(int32(call(pGetSystemMetrics, uintptr(id)))) }
 func msgbox(s string) {
@@ -266,6 +271,27 @@ func registerWndClass(class string, callback uintptr) {
 	}
 }
 func main() {
+    if len(os.Args) >= 2 && os.Args[1] == "--recording-preview-guard" {
+        runRecordingPreviewGuard(os.Args[2:])
+        return
+    }
+	if foundationProbeOnly == "1" && (len(os.Args) < 2 || os.Args[1] != "--foundation-probe") {
+		fmt.Fprintln(os.Stderr, "Stage 2 diagnostic only. Use Start-G3-Stage2.cmd.")
+		return
+	}
+	if len(os.Args) >= 2 && os.Args[1] == "--foundation-probe" {
+		if len(os.Args) != 3 { fmt.Fprintln(os.Stderr, "usage: --foundation-probe config.json"); os.Exit(1) }
+		if err := runRecordingFoundationProbe(os.Args[2]); err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
+		return
+	}
+	if len(os.Args) >= 2 && os.Args[1] == "--zoom-model" {
+		if len(os.Args) != 3 { fmt.Fprintln(os.Stderr, "usage: --zoom-model job.json"); os.Exit(1) }
+		if err := runZoomModelJob(os.Args[2]); err != nil {
+			_ = os.WriteFile(os.Args[2]+".error.txt", []byte(err.Error()), 0644)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) == 5 && os.Args[1] == "--cursor-guard" {
 		runCursorGuard(os.Args[2:])
 		return
@@ -287,6 +313,8 @@ func main() {
 	runtime.LockOSThread()
 	defer closeCursorGuardHandles()
 	defer cleanupRecordingTools()
+	defer stopRecordingClickFeedback()
+	if err:=configureRecordingManualBuild();err!=nil {fmt.Fprintln(os.Stderr,err);return}
 	if call(pDpiAwareness, ^uintptr(3)) == 0 {
 		call(pDpiAwareFallback)
 	}
@@ -296,14 +324,19 @@ func main() {
 		log.SetOutput(logFile)
 	}
 	var err error
-	app, err = newApp()
+	app, err = newRecordingDesktopApp()
 	if err != nil {
 		msgbox(err.Error())
 		return
 	}
-	mutex := call(pCreateMutex, 0, 0, uintptr(unsafe.Pointer(utf("Local\\ClipRec-V02-Desktop"))))
-	_ = mutex
-	if call(pGetLastError) == 183 {
+	mutex,_,mutexErr := pCreateMutex.Call(0,0,uintptr(unsafe.Pointer(utf("Local\\ClipRec-V02-Desktop"))))
+	if mutex==0 {msgbox(recordingNativeError("创建录制单实例",mutexErr).Error());return}
+	defer call(kernel32.NewProc("CloseHandle"),mutex)
+	if mutexErr == syscall.Errno(183) {
+		if os.Getenv("CLIPREC_MANUAL_ROOT")!="" {
+			msgbox("已有 ClipRec 正在运行。请先从托盘退出它，再启动本手测包。")
+			return
+		}
 		existing := call(pFindWindow, uintptr(unsafe.Pointer(syscall.StringToUTF16Ptr("ClipRecHostV02"))), 0)
 		if existing != 0 {
 			call(pPostMessage, existing, WM_LAUNCH, 0, 0)
@@ -364,7 +397,15 @@ func main() {
 	call(pUnregisterHotkey, hostWnd, 2)
 }
 func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
+	if closingForClickFeedback && (message==WM_SELECT || message==WM_OPEN || message==WM_LAUNCH || (message==WM_HOTKEY && wparam==1)) {return 0}
 	switch message {
+	case WM_CLICK_FEEDBACK_DONE:
+		finishRecordingClickFeedback(uint64(wparam))
+		return 0
+	case 0x0047: // WM_WINDOWPOSCHANGED: publish an immutable toolbar exclusion.
+		if hwnd==barWnd && currentClickFeedback!=nil {
+			currentClickFeedback.policy.Store(policyPointer(currentClickPolicy(currentClickFeedback.policy.Load().Region)))
+		}
 	case WM_RECORD_TOOLS:
 		refreshRecordingTools()
 		return 0
@@ -451,15 +492,39 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			if captureStopRequested {
 				captureStopRequested = false
 				stopCapture()
+			} else if !closingForClickFeedback {
+				app.mu.RLock();rec:=app.recording;region:=app.activeRect;app.mu.RUnlock()
+				if rec {startRecordingClickFeedback(region)}
 			}
 		}
 		return 0
 	case WM_FINISHED:
+		stopRecordingClickFeedback()
 		cleanupRecordingTools()
+		if closingForClickFeedback {
+			if clickFeedbackIdle() && !recordingZoomPending() {
+				call(pKillTimer, hostWnd, clickCloseTimer)
+				call(pDestroyWindow, hostWnd)
+			}
+			return 0
+		}
 		app.mu.RLock()
 		hasVideo := app.currentVideo != ""
 		app.mu.RUnlock()
 		if hasVideo {
+			if captureZoom != nil {
+				select {
+				case <-captureZoom.done:
+					if captureZoom.finalErr != nil && !captureZoom.warningShown {
+						captureZoom.warningShown = true
+						msgbox("视频已保留，放大事件未能完整保存或校准；本次放大效果已停用。\n" + captureZoom.finalErr.Error())
+					} else if previewErr := captureZoom.previewError(); previewErr != nil && !captureZoom.warningShown {
+						captureZoom.warningShown = true
+						msgbox("实时放大预览未能正常运行；原画视频和后期放大事件已保留。\n" + previewErr.Error())
+					}
+				default:
+				}
+			}
 			captureStopping = true
 			if barWnd != 0 {
 				call(pInvalidateRect, barWnd, 0, 0)
@@ -653,6 +718,14 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 	case WM_TIMER:
+		if hwnd==hostWnd && wparam==clickCloseTimer {
+			if currentClickFeedback!=nil {finishRecordingClickFeedback(currentClickFeedback.id)}
+			if closingForClickFeedback && clickFeedbackIdle() && !recordingZoomPending() {
+				call(pKillTimer, hostWnd, clickCloseTimer)
+				call(pDestroyWindow, hostWnd)
+			}
+			return 0
+		}
 		if hwnd == hostWnd && wparam == cursorRecoveryTimer {
 			pumpCursorRecovery()
 			return 0
@@ -668,6 +741,13 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		}
 	case WM_CLOSE:
 		if hwnd == hostWnd {
+			closingForClickFeedback=true
+			if app!=nil {app.mu.RLock();rec:=app.recording;app.mu.RUnlock();if rec {stopCapture()}}
+			stopRecordingClickFeedback()
+			if !clickFeedbackIdle() || recordingZoomPending() {
+				call(pSetTimer,hostWnd,clickCloseTimer,50,0)
+				return 0
+			}
 			call(pDestroyWindow, hwnd)
 		} else {
 			app.mu.RLock()
@@ -682,6 +762,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		return 0
 	case WM_DESTROY:
 		if hwnd == hostWnd {
+			stopRecordingClickFeedback()
 			cleanupRecordingTools()
 			if captureInput != nil {
 				captureInput.Write([]byte("q\n"))
@@ -968,6 +1049,9 @@ func textAt(hdc uintptr, x, y int, s string, color uintptr) {
 }
 
 func startCapture() {
+	if closingForClickFeedback {return}
+	if !clickFeedbackIdle() {msgbox("正在清理上一次点击反馈，请稍候再录制。");return}
+	if recordingZoomPending() {msgbox("正在保存上一次录制的放大事件，请稍候再录制。");return}
 	captureLaunchAt = time.Now()
 	// Dependencies may have been installed after the application started.
 	app.ffmpeg = findProgram("ffmpeg")
@@ -983,7 +1067,7 @@ func startCapture() {
 	}
 	clearOverlay() // remove the selection overlay completely before ffmpeg starts
 	filename := filepath.Join(app.recordings, "recording-"+time.Now().Format("20060102-150405.000000000")+".mp4")
-	args := []string{"-hide_banner", "-loglevel", "error", "-y", "-f", "gdigrab", "-draw_mouse", "1", "-framerate", "30", "-offset_x", fmt.Sprint(r.X), "-offset_y", fmt.Sprint(r.Y), "-video_size", fmt.Sprintf("%dx%d", r.W, r.H), "-i", "desktop"}
+	args := []string{"-hide_banner", "-loglevel", "info", "-debug_ts", "-y", "-f", "gdigrab", "-draw_mouse", "1", "-framerate", "30", "-offset_x", fmt.Sprint(r.X), "-offset_y", fmt.Sprint(r.Y), "-video_size", fmt.Sprintf("%dx%d", r.W, r.H), "-i", "desktop"}
 	var settings struct{ Mic, System string }
 	if b, e := os.ReadFile(audioConfigPath()); e == nil {
 		if e = json.Unmarshal(b, &settings); e != nil {
@@ -1023,12 +1107,6 @@ func startCapture() {
 		showReady()
 		return
 	}
-	logpath := filepath.Join(app.recordings, "last-recording.log")
-	f, _ := os.Create(logpath)
-	if f != nil {
-		cmd.Stderr = f
-		captureLog = f
-	}
 	captureCmd = cmd
 	captureStopping = false
 	captureStarting = true
@@ -1044,9 +1122,6 @@ func startCapture() {
 	createBar(true)
 	if err := beginRecordingTools(); err != nil {
 		_ = stdin.Close()
-		if f != nil {
-			_ = f.Close()
-		}
 		captureInput, captureCmd, captureLog = nil, nil, nil
 		captureStarting = false
 		app.mu.Lock()
@@ -1057,14 +1132,15 @@ func startCapture() {
 		msgbox(err.Error())
 		return
 	}
+	zoom := newRecordingZoomCapture(filename, r, time.Now())
+	captureZoom = zoom
+	cmd.Stderr = &zoom.stderr
 	// ffmpeg may terminate early (e.g. region moved outside supported display). Notify user.
 	go func() {
 		err := cmd.Start()
 		if err != nil {
 			stdin.Close()
-			if f != nil {
-				f.Close()
-			}
+			if zoomErr := zoom.finalize(app.ffprobe, time.Now(), true, false); zoomErr != nil { log.Printf("recording zoom: %v", zoomErr) }
 			captureStartResult <- err
 			call(pPostMessage, hostWnd, WM_CAPTURE_STARTED, 0, 0)
 			return
@@ -1073,13 +1149,12 @@ func startCapture() {
 		call(pPostMessage, hostWnd, WM_CAPTURE_STARTED, 0, 0)
 		err = cmd.Wait()
 		finishAt := time.Now()
-		if f != nil {
-			f.Close()
-		}
+		zoom.finishInput(finishAt)
 		valid := false
-		if st, e := os.Stat(filename); err == nil && e == nil && st.Size() > 0 {
+		if st, e := os.Stat(filename); e == nil && st.Size() > 0 {
 			valid = validVideo(app.ffprobe, filename)
 		}
+		if zoomErr := zoom.finalize(app.ffprobe, finishAt, err != nil, valid); zoomErr != nil { log.Printf("recording zoom: %v", zoomErr) }
 		log.Printf("timing: video verification %d ms", time.Since(finishAt).Milliseconds())
 		app.mu.Lock()
 		app.recording = false
@@ -1100,6 +1175,7 @@ func stopCapture() {
 	if !rec || captureStopping {
 		return
 	}
+	stopRecordingClickFeedback()
 	cleanupRecordingTools()
 	if captureStarting {
 		captureStopRequested = true
@@ -1121,6 +1197,11 @@ func stopCapture() {
 		call(pInvalidateRect, barWnd, 0, 0)
 	}
 	// Wait goroutine posts WM_FINISHED once the MP4 is finalized.
+}
+
+func recordingZoomPending() bool {
+	if captureZoom == nil { return false }
+	select { case <-captureZoom.done: return false; default: return true }
 }
 
 func openEditor() bool {
@@ -1265,7 +1346,9 @@ func addTray() {
 		icon = call(pLoadIcon, 0, 32512)
 	}
 	trayData = notifyData{CbSize: uint32(unsafe.Sizeof(notifyData{})), Hwnd: hostWnd, ID: 1, Flags: NIF_MESSAGE | NIF_ICON | NIF_TIP, Callback: WM_TRAY, Icon: icon}
-	copy(trayData.Tip[:], syscall.StringToUTF16("ClipRec · Space+A 框选"))
+	tip:="ClipRec · Space+A 框选"
+	if os.Getenv("CLIPREC_MANUAL_ROOT")!="" {tip="ClipRec 手测版 · Space+A 框选"}
+	copy(trayData.Tip[:], syscall.StringToUTF16(tip))
 	call(pShellNotifyIcon, NIM_ADD, uintptr(unsafe.Pointer(&trayData)))
 }
 func removeTray() {

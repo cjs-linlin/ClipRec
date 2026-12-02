@@ -1,0 +1,107 @@
+[
+    {
+        "path":  "AudioSettings.ps1",
+        "bytes":  3381,
+        "sha256":  "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058"
+    },
+    {
+        "path":  "ClipModel.ps1",
+        "bytes":  1170,
+        "sha256":  "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F"
+    },
+    {
+        "path":  "ClipRec.exe",
+        "bytes":  5806080,
+        "sha256":  "916239CCEC6D953DA2952C84FDCD92C752E53C4B3A99F87B1E4A2679A14C2991"
+    },
+    {
+        "path":  "ClipRec.ico",
+        "bytes":  372526,
+        "sha256":  "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928"
+    },
+    {
+        "path":  "ClipRec.Interop.dll",
+        "bytes":  3072,
+        "sha256":  "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D"
+    },
+    {
+        "path":  "CropModel.ps1",
+        "bytes":  3591,
+        "sha256":  "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8"
+    },
+    {
+        "path":  "EditorBehavior.ps1",
+        "bytes":  2146,
+        "sha256":  "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15"
+    },
+    {
+        "path":  "EditorLayout.xaml",
+        "bytes":  39533,
+        "sha256":  "A91CBF1133EACBB487AF22003339BB2827A3BE462829E970330224612E404CAD"
+    },
+    {
+        "path":  "EditorPlayback.cs",
+        "bytes":  12357,
+        "sha256":  "DA94C783CB5FBBF46D8E66676202E0250BCDBDB28A2EE1DF6750DE8E26429C02"
+    },
+    {
+        "path":  "EditorSettings.ps1",
+        "bytes":  3354,
+        "sha256":  "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057"
+    },
+    {
+        "path":  "JsonArray.ps1",
+        "bytes":  113,
+        "sha256":  "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327"
+    },
+    {
+        "path":  "NativeEditor.ps1",
+        "bytes":  55095,
+        "sha256":  "6312ED311ADEE736A051395ECC3A51D838332DA34858A16EC62A7F3A617B78D1"
+    },
+    {
+        "path":  "README-手动验收.txt",
+        "bytes":  2210,
+        "sha256":  "BC035F17BED69BC0B871A7E57116E3E21D5C57D7FE88B29CEC50019532DED4C9"
+    },
+    {
+        "path":  "Start-G3-Editor.cmd",
+        "bytes":  142,
+        "sha256":  "2D7F1925F2967CF66D287E8B87941AE1092439C7DF964ECF18258B3FE1DA7C33"
+    },
+    {
+        "path":  "Start-G3-Editor.ps1",
+        "bytes":  972,
+        "sha256":  "FD0B813B243D712BADEC371B73ED7DF1EC9DDF403C9C31A7B17D883BC09C667C"
+    },
+    {
+        "path":  "Start-G3-Recording.cmd",
+        "bytes":  128,
+        "sha256":  "F3900854A90FB89D27E68CFEC75195821350F8A213E234C31910EC242DCDCE3C"
+    },
+    {
+        "path":  "Start-G3-Recording.ps1",
+        "bytes":  1750,
+        "sha256":  "23F82BB7D272D19B94853C5753306A12EE80DE96A0CAD6ED071D3926427F21D7"
+    },
+    {
+        "path":  "assets\\demo.mp4",
+        "bytes":  5985669,
+        "sha256":  "D27456EE53C5E4E842B5E29EADF3F76012332265E1B73F203B20C909BC3FB693"
+    },
+    {
+        "path":  "assets\\editor-logo.png",
+        "bytes":  1103780,
+        "sha256":  "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458"
+    },
+    {
+        "path":  "tools\\ffmpeg.exe",
+        "bytes":  105423872,
+        "sha256":  "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC"
+    },
+    {
+        "path":  "tools\\ffprobe.exe",
+        "bytes":  105221120,
+        "sha256":  "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52"
+    }
+]

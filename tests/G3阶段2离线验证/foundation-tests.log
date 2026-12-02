@@ -1,0 +1,28 @@
+=== RUN   TestFoundationOfflinePTSAndMarkerPipeline
+--- PASS: TestFoundationOfflinePTSAndMarkerPipeline (0.18s)
+=== RUN   TestFoundationFirstPacketCannotBeReplacedByLaterEvidence
+--- PASS: TestFoundationFirstPacketCannotBeReplacedByLaterEvidence (0.04s)
+=== RUN   TestFoundationPhysicalCoordinates
+--- PASS: TestFoundationPhysicalCoordinates (0.00s)
+=== RUN   TestFoundationNativeTimeWrap
+--- PASS: TestFoundationNativeTimeWrap (0.00s)
+=== RUN   TestFoundationQueueOverflowNeverWaits
+--- PASS: TestFoundationQueueOverflowNeverWaits (0.00s)
+=== RUN   TestFoundationFixedPTSProtocol
+--- PASS: TestFoundationFixedPTSProtocol (0.00s)
+=== RUN   TestFoundationClockUsesPTSAndNativeEventTime
+--- PASS: TestFoundationClockUsesPTSAndNativeEventTime (0.00s)
+=== RUN   TestFoundationClockRejectsMissingAndUnmatchedFrames
+--- PASS: TestFoundationClockRejectsMissingAndUnmatchedFrames (0.00s)
+=== RUN   TestFoundationInputABIAndFiltering
+--- PASS: TestFoundationInputABIAndFiltering (0.00s)
+=== RUN   TestFoundationPartialInstallRollsBack
+--- PASS: TestFoundationPartialInstallRollsBack (0.00s)
+=== RUN   TestFoundationDedicatedThreadAndIdempotentStop
+--- PASS: TestFoundationDedicatedThreadAndIdempotentStop (0.00s)
+=== RUN   TestFoundationDPIAndReadFailuresAreVisible
+--- PASS: TestFoundationDPIAndReadFailuresAreVisible (0.00s)
+=== RUN   TestFoundationMarkerAndCaptureContract
+--- PASS: TestFoundationMarkerAndCaptureContract (0.00s)
+PASS
+ok  	cliprec	3.136s

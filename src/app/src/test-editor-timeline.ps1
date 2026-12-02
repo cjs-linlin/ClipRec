@@ -57,7 +57,7 @@ $script:window=[pscustomobject]@{IsVisible=$true;WindowState='Normal'}
 $script:mediaReady=$true;$script:playing=$true;Update-PositionRendering
 Assert $script:positionRenderingActive 'Playing must subscribe rendering'
 Update-PositionRendering;Assert $script:positionRenderingActive 'Repeated activation lost subscription'
-$script:Media.Position=[TimeSpan]::FromSeconds(1.25);$script:positionRenderingHandler.Invoke($null,[EventArgs]::Empty)
+$script:Media.Position=[TimeSpan]::FromSeconds(1.25);$script:positionPresenter.RenderFrame()
 Near $script:Seek.Value 1.25 'Rendering callback reads media clock'
 $script:playing=$false;Update-PositionRendering;Assert (-not $script:positionRenderingActive) 'Pause must unsubscribe rendering'
 $script:playing=$true;$script:window.WindowState='Minimized';Update-PositionRendering;Assert (-not $script:positionRenderingActive) 'Minimized renderer active'
@@ -66,7 +66,7 @@ $script:fullScreen=$false;$script:mediaReady=$false;Update-PositionRendering;Ass
 $script:mediaReady=$true;Update-PositionRendering;Assert $script:positionRenderingActive 'Resume must subscribe rendering'
 $script:window=$realWindow
 Assert ([Windows.Interop.WindowInteropHelper]::new($realWindow).Handle -eq [IntPtr]::Zero) 'Native desktop window created'
-Assert ($null -eq $script:exportProcess -and $null -eq $script:waveProcess -and $null -eq $script:thumbnailProcess) 'Media process started'
+Assert ($null -eq $script:exportProcess -and $null -eq $script:waveProcess) 'Media process started'
 $realWindow.Close()
 Assert (-not $script:positionRenderingActive) 'Close must remove static rendering handler'
 Write-Output ('PASS: '+$script:assertions+' assertions; 120 simulated 60-Hz movement intervals, composite-wave sampling, no clip rebuild per frame, rendering lifecycle, no native window/media process.')

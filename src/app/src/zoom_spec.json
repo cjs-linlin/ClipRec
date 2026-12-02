@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "scale": 1.5,
+  "transitionSeconds": 0.25,
+  "epsilon": 1e-9,
+  "easing": "smoothstep",
+  "coordinateSpace": "normalized-source",
+  "phaseTime": "source-seconds",
+  "dimensionQuantum": 2,
+  "dimensionRounding": "ceil",
+  "offsetRounding": "nearest-positive",
+  "maxEvents": 20000,
+  "maxSidecarBytes": 8388608
+}

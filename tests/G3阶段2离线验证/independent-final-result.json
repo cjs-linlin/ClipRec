@@ -1,0 +1,16 @@
+{
+  "BuildExitCode": 0,
+  "TestExitCode": 0,
+  "DefaultVetExitCode": 1,
+  "CompatibleVetExitCode": 0,
+  "TopLevelPassed": 43,
+  "FoundationPassed": 12,
+  "Skipped": 0,
+  "SourceFilesChecked": 24,
+  "SourceMismatchCount": 0,
+  "ExecutableSHA256": "27586E6684237E002941A2D5CCBA6DBB788298CC2FD90C1B5BFD675BC81C6859",
+  "FirstPacketTargetExitCode": 0,
+  "FinalSourceStillUnchanged": true,
+  "CombinedUniqueTopLevelPassed": 44,
+  "CombinedFoundationPassed": 13
+}

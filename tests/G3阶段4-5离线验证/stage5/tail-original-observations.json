@@ -1,0 +1,578 @@
+[
+  {
+    "name": "48000-20ms-speed0.5",
+    "rate": 48000,
+    "speed": 0.5,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 2.4,
+    "sourceTailRMS": 0.5654705673258492,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.0,
+    "decodedSamples": 115200,
+    "logicalSamples": 115200,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.308,
+      1.574,
+      2.34
+    ],
+    "headMidErrors": [
+      -0.01799999999999996,
+      -0.026000000000000467
+    ],
+    "passed": false
+  },
+  {
+    "name": "48000-20ms-speed0.75",
+    "rate": 48000,
+    "speed": 0.75,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 1.5999999999999999,
+    "sourceTailRMS": 0.5654705673258492,
+    "tailWindowSeconds": 0.008888888888888889,
+    "logicalTailRMS": 0.06263228387467026,
+    "decodedSamples": 76800,
+    "logicalSamples": 76800,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 2.220446049250313e-16,
+    "onsets": [
+      0.208,
+      1.058,
+      1.564
+    ],
+    "headMidErrors": [
+      -0.009333333333333305,
+      -0.008666666666667044
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-20ms-speed1",
+    "rate": 48000,
+    "speed": 1,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 1.2,
+    "sourceTailRMS": 0.5654705673258492,
+    "tailWindowSeconds": 0.006666666666666667,
+    "logicalTailRMS": 0.5632410034192815,
+    "decodedSamples": 57600,
+    "logicalSamples": 57600,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.163,
+      0.8,
+      1.18
+    ],
+    "headMidErrors": [
+      2.7755575615628914e-17,
+      -2.220446049250313e-16
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-20ms-speed1.25",
+    "rate": 48000,
+    "speed": 1.25,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 0.96,
+    "sourceTailRMS": 0.5654705673258492,
+    "tailWindowSeconds": 0.005333333333333333,
+    "logicalTailRMS": 0.5719925694444393,
+    "decodedSamples": 46080,
+    "logicalSamples": 46080,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.127,
+      0.638,
+      0.945
+    ],
+    "headMidErrors": [
+      -0.0033999999999999864,
+      -0.002000000000000224
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-20ms-speed1.5",
+    "rate": 48000,
+    "speed": 1.5,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 0.7999999999999999,
+    "sourceTailRMS": 0.5654705673258492,
+    "tailWindowSeconds": 0.0044444444444444444,
+    "logicalTailRMS": 0.5615088740948954,
+    "decodedSamples": 38400,
+    "logicalSamples": 38400,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 1.1102230246251565e-16,
+    "onsets": [
+      0.104,
+      0.532,
+      0.787
+    ],
+    "headMidErrors": [
+      -0.004666666666666652,
+      -0.0013333333333335196
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-20ms-speed2",
+    "rate": 48000,
+    "speed": 2,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 0.6,
+    "sourceTailRMS": 0.5654705673258492,
+    "tailWindowSeconds": 0.0033333333333333335,
+    "logicalTailRMS": 0.5519038383221129,
+    "decodedSamples": 28800,
+    "logicalSamples": 28800,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.077,
+      0.394,
+      0.585
+    ],
+    "headMidErrors": [
+      -0.00449999999999999,
+      -0.006000000000000116
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-40ms-speed0.5",
+    "rate": 48000,
+    "speed": 0.5,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 2.4,
+    "sourceTailRMS": 0.5653560603623845,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.06307935053468566,
+    "decodedSamples": 115200,
+    "logicalSamples": 115200,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.308,
+      1.574,
+      2.299
+    ],
+    "headMidErrors": [
+      -0.01799999999999996,
+      -0.026000000000000467
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-40ms-speed0.75",
+    "rate": 48000,
+    "speed": 0.75,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 1.5999999999999999,
+    "sourceTailRMS": 0.5653560603623845,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.3370152488625248,
+    "decodedSamples": 76800,
+    "logicalSamples": 76800,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 2.220446049250313e-16,
+    "onsets": [
+      0.208,
+      1.058,
+      1.535
+    ],
+    "headMidErrors": [
+      -0.009333333333333305,
+      -0.008666666666667044
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-40ms-speed1",
+    "rate": 48000,
+    "speed": 1,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 1.2,
+    "sourceTailRMS": 0.5653560603623845,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.5653557920713056,
+    "decodedSamples": 57600,
+    "logicalSamples": 57600,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.163,
+      0.8,
+      1.16
+    ],
+    "headMidErrors": [
+      2.7755575615628914e-17,
+      -2.220446049250313e-16
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-40ms-speed1.25",
+    "rate": 48000,
+    "speed": 1.25,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 0.96,
+    "sourceTailRMS": 0.5653560603623845,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.5646526427405387,
+    "decodedSamples": 46080,
+    "logicalSamples": 46080,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.127,
+      0.638,
+      0.93
+    ],
+    "headMidErrors": [
+      -0.0033999999999999864,
+      -0.002000000000000224
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-40ms-speed1.5",
+    "rate": 48000,
+    "speed": 1.5,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 0.7999999999999999,
+    "sourceTailRMS": 0.5653560603623845,
+    "tailWindowSeconds": 0.008888888888888889,
+    "logicalTailRMS": 0.47995572916622325,
+    "decodedSamples": 38400,
+    "logicalSamples": 38400,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 1.1102230246251565e-16,
+    "onsets": [
+      0.104,
+      0.532,
+      0.767
+    ],
+    "headMidErrors": [
+      -0.004666666666666652,
+      -0.0013333333333335196
+    ],
+    "passed": true
+  },
+  {
+    "name": "48000-40ms-speed2",
+    "rate": 48000,
+    "speed": 2,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 0.6,
+    "sourceTailRMS": 0.5653560603623845,
+    "tailWindowSeconds": 0.006666666666666667,
+    "logicalTailRMS": 0.43965467888219867,
+    "decodedSamples": 28800,
+    "logicalSamples": 28800,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.077,
+      0.394,
+      0.575
+    ],
+    "headMidErrors": [
+      -0.00449999999999999,
+      -0.006000000000000116
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-20ms-speed0.5",
+    "rate": 44100,
+    "speed": 0.5,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 2.4,
+    "sourceTailRMS": 0.5653817995083823,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.0,
+    "decodedSamples": 105840,
+    "logicalSamples": 105840,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.29931972789115646,
+      1.5754195011337868,
+      2.33968253968254
+    ],
+    "headMidErrors": [
+      -0.026680272108843495,
+      -0.024580498866213718
+    ],
+    "passed": false
+  },
+  {
+    "name": "44100-20ms-speed0.75",
+    "rate": 44100,
+    "speed": 0.75,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 1.5999999999999999,
+    "sourceTailRMS": 0.5653817995083823,
+    "tailWindowSeconds": 0.008888888888888889,
+    "logicalTailRMS": 0.08030476940385099,
+    "decodedSamples": 70560,
+    "logicalSamples": 70560,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 2.220446049250313e-16,
+    "onsets": [
+      0.20852607709750567,
+      1.0575963718820862,
+      1.567437641723356
+    ],
+    "headMidErrors": [
+      -0.00880725623582762,
+      -0.009070294784580879
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-20ms-speed1",
+    "rate": 44100,
+    "speed": 1,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 1.2,
+    "sourceTailRMS": 0.5653817995083823,
+    "tailWindowSeconds": 0.006666666666666667,
+    "logicalTailRMS": 0.5631828099158992,
+    "decodedSamples": 52920,
+    "logicalSamples": 52920,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.16263038548752834,
+      0.7991836734693878,
+      1.1793197278911565
+    ],
+    "headMidErrors": [
+      -0.0003696145124716388,
+      -0.0008163265306124767
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-20ms-speed1.25",
+    "rate": 44100,
+    "speed": 1.25,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 0.96,
+    "sourceTailRMS": 0.5653817995083823,
+    "tailWindowSeconds": 0.005333333333333333,
+    "logicalTailRMS": 0.5562557318027271,
+    "decodedSamples": 42336,
+    "logicalSamples": 42336,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.13569160997732427,
+      0.6445351473922902,
+      0.9468480725623583
+    ],
+    "headMidErrors": [
+      0.00529160997732428,
+      0.004535147392289995
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-20ms-speed1.5",
+    "rate": 44100,
+    "speed": 1.5,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 0.7999999999999999,
+    "sourceTailRMS": 0.5653817995083823,
+    "tailWindowSeconds": 0.0044444444444444444,
+    "logicalTailRMS": 0.5268487096482203,
+    "decodedSamples": 35280,
+    "logicalSamples": 35280,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 1.1102230246251565e-16,
+    "onsets": [
+      0.10775510204081633,
+      0.5317913832199547,
+      0.78421768707483
+    ],
+    "headMidErrors": [
+      -0.0009115646258503196,
+      -0.001541950113378876
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-20ms-speed2",
+    "rate": 44100,
+    "speed": 2,
+    "tailPulseMilliseconds": 20,
+    "logicalDuration": 0.6,
+    "sourceTailRMS": 0.5653817995083823,
+    "tailWindowSeconds": 0.0033333333333333335,
+    "logicalTailRMS": 0.49076400275960075,
+    "decodedSamples": 26460,
+    "logicalSamples": 26460,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.07582766439909297,
+      0.4010884353741497,
+      0.5866666666666667
+    ],
+    "headMidErrors": [
+      -0.005672335600907019,
+      0.0010884353741495434
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-40ms-speed0.5",
+    "rate": 44100,
+    "speed": 0.5,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 2.4,
+    "sourceTailRMS": 0.5618199640717124,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.0024831193587507754,
+    "decodedSamples": 105840,
+    "logicalSamples": 105840,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.29931972789115646,
+      1.5754195011337868,
+      2.2977777777777777
+    ],
+    "headMidErrors": [
+      -0.026680272108843495,
+      -0.024580498866213718
+    ],
+    "passed": false
+  },
+  {
+    "name": "44100-40ms-speed0.75",
+    "rate": 44100,
+    "speed": 0.75,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 1.5999999999999999,
+    "sourceTailRMS": 0.5618199640717124,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.19302872313282748,
+    "decodedSamples": 70560,
+    "logicalSamples": 70560,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 2.220446049250313e-16,
+    "onsets": [
+      0.20852607709750567,
+      1.0575963718820862,
+      1.5295238095238095
+    ],
+    "headMidErrors": [
+      -0.00880725623582762,
+      -0.009070294784580879
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-40ms-speed1",
+    "rate": 44100,
+    "speed": 1,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 1.2,
+    "sourceTailRMS": 0.5618199640717124,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.5645859273757088,
+    "decodedSamples": 52920,
+    "logicalSamples": 52920,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.16263038548752834,
+      0.7991836734693878,
+      1.1593650793650794
+    ],
+    "headMidErrors": [
+      -0.0003696145124716388,
+      -0.0008163265306124767
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-40ms-speed1.25",
+    "rate": 44100,
+    "speed": 1.25,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 0.96,
+    "sourceTailRMS": 0.5618199640717124,
+    "tailWindowSeconds": 0.01,
+    "logicalTailRMS": 0.5330377505495912,
+    "decodedSamples": 42336,
+    "logicalSamples": 42336,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.13569160997732427,
+      0.6445351473922902,
+      0.9229024943310657
+    ],
+    "headMidErrors": [
+      0.00529160997732428,
+      0.004535147392289995
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-40ms-speed1.5",
+    "rate": 44100,
+    "speed": 1.5,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 0.7999999999999999,
+    "sourceTailRMS": 0.5618199640717124,
+    "tailWindowSeconds": 0.008888888888888889,
+    "logicalTailRMS": 0.44869495040392127,
+    "decodedSamples": 35280,
+    "logicalSamples": 35280,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 1.1102230246251565e-16,
+    "onsets": [
+      0.10775510204081633,
+      0.5317913832199547,
+      0.7652607709750567
+    ],
+    "headMidErrors": [
+      -0.0009115646258503196,
+      -0.001541950113378876
+    ],
+    "passed": true
+  },
+  {
+    "name": "44100-40ms-speed2",
+    "rate": 44100,
+    "speed": 2,
+    "tailPulseMilliseconds": 40,
+    "logicalDuration": 0.6,
+    "sourceTailRMS": 0.5618199640717124,
+    "tailWindowSeconds": 0.006666666666666667,
+    "logicalTailRMS": 0.561441373426255,
+    "decodedSamples": 26460,
+    "logicalSamples": 26460,
+    "aacPaddingSamples": 0,
+    "audioDeclaredError": 0.0,
+    "onsets": [
+      0.07582766439909297,
+      0.4010884353741497,
+      0.5796825396825397
+    ],
+    "headMidErrors": [
+      -0.005672335600907019,
+      0.0010884353741495434
+    ],
+    "passed": true
+  }
+]

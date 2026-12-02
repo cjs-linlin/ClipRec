@@ -1,0 +1,16 @@
+{
+  "BuildExitCode": 0,
+  "TestExitCode": 0,
+  "DefaultVetExitCode": 1,
+  "CompatibleVetExitCode": 0,
+  "TopLevelPassed": 44,
+  "FoundationPassed": 13,
+  "Skipped": 0,
+  "SourceFilesChecked": 24,
+  "SourceMismatchCount": 0,
+  "FrozenFilesChecked": 5,
+  "FrozenMismatchCount": 0,
+  "CoreDiffHEADExitCode": 0,
+  "CoreSHA256": "648EFFC71858D1BDACEAAD90D3562BFFDA2DBD52D7FAC80962B7642F90850D19",
+  "ExecutableSHA256": "3A875AE8D129F4199158581EC367F907F37BF94F53FDD91111824A2717104086"
+}

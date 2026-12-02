@@ -1,0 +1,50 @@
+[
+  {
+    "file": "windows_windows.go",
+    "sha256": "271CD3D26BF71134B62F326264765C0E4675B0AC96274C116F24D91D5811525E"
+  },
+  {
+    "file": "recording_clicks_session.go",
+    "sha256": "D26FE71ABA158D7DE288779D96FB5A6CAE1524FFB31AF71C999D286BA8E5BA1F"
+  },
+  {
+    "file": "recording_zoom.go",
+    "sha256": "B15DAA4DEB3E9B69D8138F13936273E026F905E1012CBDD46CFADADB4688F65F"
+  },
+  {
+    "file": "recording_input_windows.go",
+    "sha256": "26E5C24DC14895D64A547A433B5E8B61E491D01C7767AD7D23F237E01B01703E"
+  },
+  {
+    "file": "recording_clicks_windows.go",
+    "sha256": "A558A065F72327FAD1B3A82C03343423E1CA6891A128337E475FF4EEBAC9AD76"
+  },
+  {
+    "file": "recording_overlay_windows.go",
+    "sha256": "EAF496ACD3DC091C797E2AF841EE921C74A827A2D8FCC4A858810B6A50C91212"
+  },
+  {
+    "file": "recording_preview.go",
+    "sha256": "81DCFE30D82C0653646EA35D0CC4FD800AE6E875E63B6F8DC4D54F0A7776283D"
+  },
+  {
+    "file": "recording_preview_windows.go",
+    "sha256": "A3E0779B4F987E703FC664CBEDA2DF3FA501FA8964A774AE85B00183A8C12678"
+  },
+  {
+    "file": "recording_input_windows_test.go",
+    "sha256": "1FE6A40F7A62068026E4A3D5B725193C96C7F3C557A48256EF18A34B2FC36416"
+  },
+  {
+    "file": "recording_zoom_test.go",
+    "sha256": "B46432CCED7F450CEAF6C229ECE13A16F2B13145BE8565C3CC854A55898FC1EA"
+  },
+  {
+    "file": "recording_preview_test.go",
+    "sha256": "1D61CE6F0BC94A3EFF443859AEFFD93C095D9D83EC3CDA4B8A58A53AB26E11D8"
+  },
+  {
+    "file": "recording_preview_windows_test.go",
+    "sha256": "664EBE35AC49E6F7F9A276D14B26B85C3A6E9C486A6DC2F59356F649BAFCD903"
+  }
+]

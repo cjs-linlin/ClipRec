@@ -1,0 +1,128 @@
+=== RUN   TestValidateSegments
+--- PASS: TestValidateSegments (0.00s)
+=== RUN   TestClickImmediateSingleDoubleAndTriple
+--- PASS: TestClickImmediateSingleDoubleAndTriple (0.00s)
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping/max-time-left-edge
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping/right-exclusive
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping/past-time
+=== RUN   TestClickDoubleSettingsReleaseAndWrapping/without-up
+--- PASS: TestClickDoubleSettingsReleaseAndWrapping (0.00s)
+    --- PASS: TestClickDoubleSettingsReleaseAndWrapping/max-time-left-edge (0.00s)
+    --- PASS: TestClickDoubleSettingsReleaseAndWrapping/right-exclusive (0.00s)
+    --- PASS: TestClickDoubleSettingsReleaseAndWrapping/past-time (0.00s)
+    --- PASS: TestClickDoubleSettingsReleaseAndWrapping/without-up (0.00s)
+=== RUN   TestClickFiltersResetEpochAndLongGaps
+--- PASS: TestClickFiltersResetEpochAndLongGaps (0.00s)
+=== RUN   TestClickRasterAlphaEdgesAndLifetime
+--- PASS: TestClickRasterAlphaEdgesAndLifetime (0.00s)
+=== RUN   TestClickPoolIsBounded
+--- PASS: TestClickPoolIsBounded (0.00s)
+=== RUN   TestClickNativeTrampolineHonorsDownstreamAndDisarm
+--- PASS: TestClickNativeTrampolineHonorsDownstreamAndDisarm (0.00s)
+=== RUN   TestClickStopDoesNotWaitOnUIAndClosesVisualsFirst
+--- PASS: TestClickStopDoesNotWaitOnUIAndClosesVisualsFirst (0.01s)
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership/cancel-before-open
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership/input-install
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership/paint
+=== RUN   TestClickLifecycleFailureAndRetryKeepOwnership/quit-retry
+--- PASS: TestClickLifecycleFailureAndRetryKeepOwnership (0.04s)
+    --- PASS: TestClickLifecycleFailureAndRetryKeepOwnership/cancel-before-open (0.00s)
+    --- PASS: TestClickLifecycleFailureAndRetryKeepOwnership/input-install (0.00s)
+    --- PASS: TestClickLifecycleFailureAndRetryKeepOwnership/paint (0.00s)
+    --- PASS: TestClickLifecycleFailureAndRetryKeepOwnership/quit-retry (0.03s)
+=== RUN   TestClickOldCompletionCannotClearNewSession
+--- PASS: TestClickOldCompletionCannotClearNewSession (0.00s)
+=== RUN   TestClickManualProfileDoesNotUseDefaultFolders
+--- PASS: TestClickManualProfileDoesNotUseDefaultFolders (0.01s)
+=== RUN   TestClickConcurrentStopIsIdempotent
+--- PASS: TestClickConcurrentStopIsIdempotent (0.00s)
+=== RUN   TestRecordingLiveF2OwnershipAndStopDrain
+--- PASS: TestRecordingLiveF2OwnershipAndStopDrain (0.00s)
+=== RUN   TestRecordingLiveKnownG1ConsumptionIsExactAndOneShot
+--- PASS: TestRecordingLiveKnownG1ConsumptionIsExactAndOneShot (0.00s)
+=== RUN   TestRecordingLivePreheldF2DoesNotEnterCollectorThroughForward
+--- PASS: TestRecordingLivePreheldF2DoesNotEnterCollectorThroughForward (0.00s)
+=== RUN   TestRecordingPreviewStopDoesNotBlockOnFrame
+--- PASS: TestRecordingPreviewStopDoesNotBlockOnFrame (0.00s)
+=== RUN   TestRecordingPreviewBoundarySuspendsUntilIdentity
+--- PASS: TestRecordingPreviewBoundarySuspendsUntilIdentity (0.01s)
+=== RUN   TestRecordingPreviewErrorsRestoreAndReport
+--- PASS: TestRecordingPreviewErrorsRestoreAndReport (0.00s)
+=== RUN   TestRecordingPreviewUsesForwardSourceCoordinates
+--- PASS: TestRecordingPreviewUsesForwardSourceCoordinates (0.00s)
+=== RUN   TestRecordingPreviewGuardianKeepsLateHideRecovery
+--- PASS: TestRecordingPreviewGuardianKeepsLateHideRecovery (0.00s)
+=== RUN   TestRecordingPreviewNativeABIAndNumericGuardian
+--- PASS: TestRecordingPreviewNativeABIAndNumericGuardian (0.00s)
+=== RUN   TestRecordingPreviewMemoryRasterScalesAndCropsOnce
+--- PASS: TestRecordingPreviewMemoryRasterScalesAndCropsOnce (0.00s)
+=== RUN   TestToolbarHitRequiresButtonAndBothCoordinates
+--- PASS: TestToolbarHitRequiresButtonAndBothCoordinates (0.00s)
+=== RUN   TestPlacementCancelAndReplacementPreservePointer
+--- PASS: TestPlacementCancelAndReplacementPreservePointer (0.00s)
+=== RUN   TestPlacementCancellationConsumesMatchedClickOnly
+--- PASS: TestPlacementCancellationConsumesMatchedClickOnly (0.00s)
+=== RUN   TestRecordingLivePreviewMatchesSharedCurveAndRelease
+--- PASS: TestRecordingLivePreviewMatchesSharedCurveAndRelease (0.00s)
+=== RUN   TestRecordingLivePreviewLongHoldAndBoundaryCancel
+--- PASS: TestRecordingLivePreviewLongHoldAndBoundaryCancel (0.00s)
+=== RUN   TestRecordingZoomCollectorRepeatShortAndNewPoint
+--- PASS: TestRecordingZoomCollectorRepeatShortAndNewPoint (0.00s)
+=== RUN   TestRecordingZoomCollectorPhysicalBoundaryInjectionAndLostEpoch
+--- PASS: TestRecordingZoomCollectorPhysicalBoundaryInjectionAndLostEpoch (0.00s)
+=== RUN   TestRecordingZoomCollectorDelayStopAndBadNativeTime
+--- PASS: TestRecordingZoomCollectorDelayStopAndBadNativeTime (0.00s)
+=== RUN   TestRecordingZoomLogFirstInvalidIsStickyAndStorageBounded
+--- PASS: TestRecordingZoomLogFirstInvalidIsStickyAndStorageBounded (0.03s)
+=== RUN   TestRecordingZoomFinalMappingAndFailClosed
+--- PASS: TestRecordingZoomFinalMappingAndFailClosed (0.00s)
+=== RUN   TestRecordingZoomInputIntegrityFailsClosed
+=== RUN   TestRecordingZoomInputIntegrityFailsClosed/lost-initial-down
+=== RUN   TestRecordingZoomInputIntegrityFailsClosed/event-limit
+=== RUN   TestRecordingZoomInputIntegrityFailsClosed/input-owner-failure
+--- PASS: TestRecordingZoomInputIntegrityFailsClosed (0.09s)
+    --- PASS: TestRecordingZoomInputIntegrityFailsClosed/lost-initial-down (0.00s)
+    --- PASS: TestRecordingZoomInputIntegrityFailsClosed/event-limit (0.09s)
+    --- PASS: TestRecordingZoomInputIntegrityFailsClosed/input-owner-failure (0.00s)
+=== RUN   TestRecordingZoomSealDetectsUnconsumedQueueLoss
+--- PASS: TestRecordingZoomSealDetectsUnconsumedQueueLoss (0.00s)
+=== RUN   TestRecordingZoomWriterDoesNotBlockProducerAndFinalWins
+--- PASS: TestRecordingZoomWriterDoesNotBlockProducerAndFinalWins (0.00s)
+=== RUN   TestZoomExportGraphSourceTimeAndLegacy
+--- PASS: TestZoomExportGraphSourceTimeAndLegacy (0.00s)
+=== RUN   TestZoomExportIntegerBoundaryMapping
+--- PASS: TestZoomExportIntegerBoundaryMapping (0.00s)
+=== RUN   TestZoomExportExactIntegerRange
+--- PASS: TestZoomExportExactIntegerRange (0.00s)
+=== RUN   TestZoomExportBalancedTreeAndPruning
+--- PASS: TestZoomExportBalancedTreeAndPruning (0.06s)
+=== RUN   TestZoomExportWarningAndTemporaryFiles
+--- PASS: TestZoomExportWarningAndTemporaryFiles (0.09s)
+=== RUN   TestZoomJSONPreservesExactBinary64Transport
+--- PASS: TestZoomJSONPreservesExactBinary64Transport (0.00s)
+=== RUN   TestZoomModelGoldenHoldRelease
+--- PASS: TestZoomModelGoldenHoldRelease (0.00s)
+=== RUN   TestZoomModelShortPressAndReanchorContinuity
+--- PASS: TestZoomModelShortPressAndReanchorContinuity (0.00s)
+=== RUN   TestZoomModelRepeatOrphanCancelAndSourceCut
+--- PASS: TestZoomModelRepeatOrphanCancelAndSourceCut (0.00s)
+=== RUN   TestZoomModelQuantizedViewport
+--- PASS: TestZoomModelQuantizedViewport (0.00s)
+=== RUN   TestZoomModelRejectsInvalidInputAndRetainsPolicy
+--- PASS: TestZoomModelRejectsInvalidInputAndRetainsPolicy (0.00s)
+=== RUN   TestZoomCrossLanguageFixture
+--- PASS: TestZoomCrossLanguageFixture (0.01s)
+=== RUN   TestZoomSidecarRoundtripMissingAndSourceIdentity
+--- PASS: TestZoomSidecarRoundtripMissingAndSourceIdentity (0.10s)
+=== RUN   TestZoomSidecarRequiresZeroPresentationOrigin
+--- PASS: TestZoomSidecarRequiresZeroPresentationOrigin (0.47s)
+=== RUN   TestZoomSidecarCheckpointDisabledAndInterrupted
+--- PASS: TestZoomSidecarCheckpointDisabledAndInterrupted (0.18s)
+=== RUN   TestZoomSidecarAtomicReplaceFailurePreservesBytes
+--- PASS: TestZoomSidecarAtomicReplaceFailurePreservesBytes (0.12s)
+=== RUN   TestZoomSidecarRejectsCorruptAndOversizedFiles
+--- PASS: TestZoomSidecarRejectsCorruptAndOversizedFiles (0.39s)
+PASS
+ok  	cliprec	7.444s

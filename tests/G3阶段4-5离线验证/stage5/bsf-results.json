@@ -1,0 +1,524 @@
+[
+  {
+    "name": "fps24-speed0.5",
+    "fps": 24,
+    "speed": 0.5,
+    "logicalDuration": 2.42,
+    "packetCount": 59,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 56,
+        "beforeDuration": 41667,
+        "afterDuration": 3333,
+        "pts": 2416667
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 2.42,
+    "streamDuration": 2.42,
+    "demuxMaxPacketPTSPlusDuration": 2.458334,
+    "traceEditLines": [
+      "[in#0 @ 0000024efa0423c0] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 0000024efa0423c0] duration=2420000 time=83333 rate=1.000000",
+      "[in#0 @ 0000024efa0423c0] Processing st: 0, edit list 0 - media time: 83333, duration: 2420000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps24-speed0.75",
+    "fps": 24,
+    "speed": 0.75,
+    "logicalDuration": 1.6133333333333333,
+    "packetCount": 39,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 37,
+        "beforeDuration": 41667,
+        "afterDuration": 30001,
+        "pts": 1583333
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 1.6133339999999998,
+    "streamDuration": 1.613334,
+    "demuxMaxPacketPTSPlusDuration": 1.625,
+    "traceEditLines": [
+      "[in#0 @ 00000207dc6b4fc0] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 00000207dc6b4fc0] duration=1613334 time=83333 rate=1.000000",
+      "[in#0 @ 00000207dc6b4fc0] Processing st: 0, edit list 0 - media time: 83333, duration: 1613334"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps24-speed1",
+    "fps": 24,
+    "speed": 1,
+    "logicalDuration": 1.21,
+    "packetCount": 30,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 26,
+        "beforeDuration": 41667,
+        "afterDuration": 1667,
+        "pts": 1208333
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 1.21,
+    "streamDuration": 1.21,
+    "demuxMaxPacketPTSPlusDuration": 1.25,
+    "traceEditLines": [
+      "[in#0 @ 000001b9e7be2300] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000001b9e7be2300] duration=1210000 time=83333 rate=1.000000",
+      "[in#0 @ 000001b9e7be2300] Processing st: 0, edit list 0 - media time: 83333, duration: 1210000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps24-speed1.25",
+    "fps": 24,
+    "speed": 1.25,
+    "logicalDuration": 0.968,
+    "packetCount": 24,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 20,
+        "beforeDuration": 41667,
+        "afterDuration": 9667,
+        "pts": 958333
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.968,
+    "streamDuration": 0.968,
+    "demuxMaxPacketPTSPlusDuration": 1.0,
+    "traceEditLines": [
+      "[in#0 @ 00000145af8423c0] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 00000145af8423c0] duration=968000 time=83333 rate=1.000000",
+      "[in#0 @ 00000145af8423c0] Processing st: 0, edit list 0 - media time: 83333, duration: 968000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps24-speed1.5",
+    "fps": 24,
+    "speed": 1.5,
+    "logicalDuration": 0.8066666666666666,
+    "packetCount": 20,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 16,
+        "beforeDuration": 41667,
+        "afterDuration": 15000,
+        "pts": 791667
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.8066669999999999,
+    "streamDuration": 0.806667,
+    "demuxMaxPacketPTSPlusDuration": 0.8333339999999999,
+    "traceEditLines": [
+      "[in#0 @ 0000014d2eea1800] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 0000014d2eea1800] duration=806667 time=83333 rate=1.000000",
+      "[in#0 @ 0000014d2eea1800] Processing st: 0, edit list 0 - media time: 83333, duration: 806667"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps24-speed2",
+    "fps": 24,
+    "speed": 2,
+    "logicalDuration": 0.605,
+    "packetCount": 15,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 12,
+        "beforeDuration": 41666,
+        "afterDuration": 21667,
+        "pts": 583333
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.605,
+    "streamDuration": 0.605,
+    "demuxMaxPacketPTSPlusDuration": 0.624999,
+    "traceEditLines": [
+      "[in#0 @ 000002393dad3200] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000002393dad3200] duration=605000 time=83333 rate=1.000000",
+      "[in#0 @ 000002393dad3200] Processing st: 0, edit list 0 - media time: 83333, duration: 605000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps30-speed0.5",
+    "fps": 30,
+    "speed": 0.5,
+    "logicalDuration": 2.42,
+    "packetCount": 73,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 71,
+        "beforeDuration": 33333,
+        "afterDuration": 20000,
+        "pts": 2400000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 2.42,
+    "streamDuration": 2.42,
+    "demuxMaxPacketPTSPlusDuration": 2.4333329999999997,
+    "traceEditLines": [
+      "[in#0 @ 00000202fcc72cc0] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 00000202fcc72cc0] duration=2420000 time=66667 rate=1.000000",
+      "[in#0 @ 00000202fcc72cc0] Processing st: 0, edit list 0 - media time: 66667, duration: 2420000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps30-speed0.75",
+    "fps": 30,
+    "speed": 0.75,
+    "logicalDuration": 1.6133333333333333,
+    "packetCount": 49,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 47,
+        "beforeDuration": 33333,
+        "afterDuration": 13334,
+        "pts": 1600000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 1.6133339999999998,
+    "streamDuration": 1.613334,
+    "demuxMaxPacketPTSPlusDuration": 1.633333,
+    "traceEditLines": [
+      "[in#0 @ 000001fc81c92f00] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000001fc81c92f00] duration=1613334 time=66667 rate=1.000000",
+      "[in#0 @ 000001fc81c92f00] Processing st: 0, edit list 0 - media time: 66667, duration: 1613334"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps30-speed1",
+    "fps": 30,
+    "speed": 1,
+    "logicalDuration": 1.21,
+    "packetCount": 37,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 36,
+        "beforeDuration": 33333,
+        "afterDuration": 10000,
+        "pts": 1200000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 1.21,
+    "streamDuration": 1.21,
+    "demuxMaxPacketPTSPlusDuration": 1.21,
+    "traceEditLines": [
+      "[in#0 @ 000001eda6601c00] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000001eda6601c00] duration=1210000 time=66667 rate=1.000000",
+      "[in#0 @ 000001eda6601c00] Processing st: 0, edit list 0 - media time: 66667, duration: 1210000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps30-speed1.25",
+    "fps": 30,
+    "speed": 1.25,
+    "logicalDuration": 0.968,
+    "packetCount": 30,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 29,
+        "beforeDuration": 33333,
+        "afterDuration": 1333,
+        "pts": 966667
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.968,
+    "streamDuration": 0.968,
+    "demuxMaxPacketPTSPlusDuration": 0.968,
+    "traceEditLines": [
+      "[in#0 @ 000002840ce72380] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000002840ce72380] duration=968000 time=66667 rate=1.000000",
+      "[in#0 @ 000002840ce72380] Processing st: 0, edit list 0 - media time: 66667, duration: 968000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps30-speed1.5",
+    "fps": 30,
+    "speed": 1.5,
+    "logicalDuration": 0.8066666666666666,
+    "packetCount": 25,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 21,
+        "beforeDuration": 33334,
+        "afterDuration": 6667,
+        "pts": 800000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.8066669999999999,
+    "streamDuration": 0.806667,
+    "demuxMaxPacketPTSPlusDuration": 0.8333339999999999,
+    "traceEditLines": [
+      "[in#0 @ 000001e4f6432580] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000001e4f6432580] duration=806667 time=66667 rate=1.000000",
+      "[in#0 @ 000001e4f6432580] Processing st: 0, edit list 0 - media time: 66667, duration: 806667"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps30-speed2",
+    "fps": 30,
+    "speed": 2,
+    "logicalDuration": 0.605,
+    "packetCount": 19,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 17,
+        "beforeDuration": 33333,
+        "afterDuration": 5000,
+        "pts": 600000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.605,
+    "streamDuration": 0.605,
+    "demuxMaxPacketPTSPlusDuration": 0.6333329999999999,
+    "traceEditLines": [
+      "[in#0 @ 0000016dd30b1cc0] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 0000016dd30b1cc0] duration=605000 time=66667 rate=1.000000",
+      "[in#0 @ 0000016dd30b1cc0] Processing st: 0, edit list 0 - media time: 66667, duration: 605000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps60-speed0.5",
+    "fps": 60,
+    "speed": 0.5,
+    "logicalDuration": 2.42,
+    "packetCount": 146,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 145,
+        "beforeDuration": 16667,
+        "afterDuration": 3333,
+        "pts": 2416667
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 2.42,
+    "streamDuration": 2.419999,
+    "demuxMaxPacketPTSPlusDuration": 2.42,
+    "traceEditLines": [
+      "[in#0 @ 000001e844712100] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000001e844712100] duration=2420000 time=33333 rate=1.000000",
+      "[in#0 @ 000001e844712100] Processing st: 0, edit list 0 - media time: 33333, duration: 2420000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps60-speed0.75",
+    "fps": 60,
+    "speed": 0.75,
+    "logicalDuration": 1.6133333333333333,
+    "packetCount": 97,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 95,
+        "beforeDuration": 16667,
+        "afterDuration": 13334,
+        "pts": 1600000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 1.6133339999999998,
+    "streamDuration": 1.613334,
+    "demuxMaxPacketPTSPlusDuration": 1.6166669999999999,
+    "traceEditLines": [
+      "[in#0 @ 0000019f75a531c0] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 0000019f75a531c0] duration=1613334 time=33333 rate=1.000000",
+      "[in#0 @ 0000019f75a531c0] Processing st: 0, edit list 0 - media time: 33333, duration: 1613334"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps60-speed1",
+    "fps": 60,
+    "speed": 1,
+    "logicalDuration": 1.21,
+    "packetCount": 73,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 70,
+        "beforeDuration": 16667,
+        "afterDuration": 10000,
+        "pts": 1200000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 1.21,
+    "streamDuration": 1.21,
+    "demuxMaxPacketPTSPlusDuration": 1.216667,
+    "traceEditLines": [
+      "[in#0 @ 000001d6f3e51fc0] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000001d6f3e51fc0] duration=1210000 time=33333 rate=1.000000",
+      "[in#0 @ 000001d6f3e51fc0] Processing st: 0, edit list 0 - media time: 33333, duration: 1210000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps60-speed1.25",
+    "fps": 60,
+    "speed": 1.25,
+    "logicalDuration": 0.968,
+    "packetCount": 59,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 56,
+        "beforeDuration": 16667,
+        "afterDuration": 1333,
+        "pts": 966667
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.968,
+    "streamDuration": 0.968,
+    "demuxMaxPacketPTSPlusDuration": 0.9833339999999999,
+    "traceEditLines": [
+      "[in#0 @ 0000025099123e00] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 0000025099123e00] duration=968000 time=33333 rate=1.000000",
+      "[in#0 @ 0000025099123e00] Processing st: 0, edit list 0 - media time: 33333, duration: 968000"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps60-speed1.5",
+    "fps": 60,
+    "speed": 1.5,
+    "logicalDuration": 0.8066666666666666,
+    "packetCount": 49,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 48,
+        "beforeDuration": 16667,
+        "afterDuration": 6667,
+        "pts": 800000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.8066669999999999,
+    "streamDuration": 0.806667,
+    "demuxMaxPacketPTSPlusDuration": 0.8066669999999999,
+    "traceEditLines": [
+      "[in#0 @ 000001fb56971fc0] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 000001fb56971fc0] duration=806667 time=33333 rate=1.000000",
+      "[in#0 @ 000001fb56971fc0] Processing st: 0, edit list 0 - media time: 33333, duration: 806667"
+    ],
+    "passed": true
+  },
+  {
+    "name": "fps60-speed2",
+    "fps": 60,
+    "speed": 2,
+    "logicalDuration": 0.605,
+    "packetCount": 37,
+    "frameCRCTimeBase": "1/1000000",
+    "frameCRCInvariant": true,
+    "mp4PacketInvariant": true,
+    "decodeHashesIdentical": true,
+    "changedDurations": [
+      {
+        "packet": 35,
+        "beforeDuration": 16667,
+        "afterDuration": 5000,
+        "pts": 600000
+      }
+    ],
+    "invalidPresentationPTS": 0,
+    "encodedRawEnd": 0.605,
+    "streamDuration": 0.605,
+    "demuxMaxPacketPTSPlusDuration": 0.616667,
+    "traceEditLines": [
+      "[in#0 @ 0000022f7d292040] type:'elst' parent:'edts' sz: 28 8 28",
+      "[in#0 @ 0000022f7d292040] duration=605000 time=33333 rate=1.000000",
+      "[in#0 @ 0000022f7d292040] Processing st: 0, edit list 0 - media time: 33333, duration: 605000"
+    ],
+    "passed": true
+  }
+]

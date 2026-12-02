@@ -1,0 +1,52 @@
+[
+  {
+    "suite": "test-json-array",
+    "exit": 0,
+    "summary": "JSON array regression passed"
+  },
+  {
+    "suite": "test-crop",
+    "exit": 0,
+    "summary": "Crop mapping and ratio passed"
+  },
+  {
+    "suite": "test-merge",
+    "exit": 0,
+    "summary": "Merge and undo regression passed"
+  },
+  {
+    "suite": "test-composite",
+    "exit": 0,
+    "summary": "Composite timeline and trim passed"
+  },
+  {
+    "suite": "test-timeline-click",
+    "exit": 0,
+    "summary": "Timeline click mapping passed"
+  },
+  {
+    "suite": "test-editor-settings",
+    "exit": 0,
+    "summary": "Editor settings: 14 assertions passed"
+  },
+  {
+    "suite": "test-editor-behavior",
+    "exit": 0,
+    "summary": "Editor behavior: 25 assertions passed"
+  },
+  {
+    "suite": "test-editor-xaml",
+    "exit": 0,
+    "summary": "XAML wiring and settings integration passed: 81 controls; no native window or media process created. Offscreen images are layout-only."
+  },
+  {
+    "suite": "test-editor-timeline",
+    "exit": 0,
+    "summary": "PASS: 1208 assertions; 120 simulated 60-Hz movement intervals, composite-wave sampling, no clip rebuild per frame, rendering lifecycle, no native window/media process."
+  },
+  {
+    "suite": "test-editor-presentation",
+    "exit": 0,
+    "summary": "PASS: 64 presentation assertions; no script seeks from frame writes, second-only text, subpixel/input alignment, drag ownership, pending seek, parts/boundaries, buffer/close lifecycle; no native window."
+  }
+]

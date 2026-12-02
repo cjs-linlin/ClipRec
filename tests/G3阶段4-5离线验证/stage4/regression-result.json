@@ -1,0 +1,13 @@
+﻿{
+    "suite":  "regression",
+    "exitCode":  0,
+    "requested":  56,
+    "repetitions":  1,
+    "passed":  56,
+    "failed":  [
+
+               ],
+    "skipped":  [
+
+                ]
+}

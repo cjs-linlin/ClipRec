@@ -1,0 +1,13 @@
+﻿{
+    "suite":  "model",
+    "exitCode":  0,
+    "requested":  13,
+    "repetitions":  1,
+    "passed":  13,
+    "failed":  [
+
+               ],
+    "skipped":  [
+
+                ]
+}

@@ -1,0 +1,47 @@
+{
+  "status": "passed necessary offline regression",
+  "source_freeze_sha256": "794F3AC01B50FC1CBCDCB183AA4FAE5B6853453597F2E7289E76EB2204CCD022",
+  "actual_package_sha256": "EDFE0E1C10164066FAD22CA5BAB182289E35EB0D45F6CB5CBA20DC222D58FB46",
+  "go_selected_passed": 52,
+  "preview_final_passed": 7,
+  "powershell_assertions": {
+    "timeline": 1208,
+    "presentation": 64,
+    "zoom": 2344
+  },
+  "actual_package_cli": {
+    "zoom_model_exit": 0,
+    "render_exit": 0
+  },
+  "export": {
+    "dimensions": [
+      576,
+      324
+    ],
+    "frames": 30,
+    "duration": 1.0,
+    "speed": 2,
+    "crop": {
+      "x": 0.125,
+      "y": 0.125,
+      "w": 0.75,
+      "h": 0.75
+    },
+    "single_zoom": true,
+    "sample_cyan_bbox": [
+      172,
+      68,
+      206,
+      101
+    ],
+    "distance_to_one_zoom": 0.3535533905932738,
+    "distance_to_double_zoom": 48.12516233738854
+  },
+  "source_and_binary_hashes_unchanged": true,
+  "not_run": [
+    "GUI/default/preview/guard",
+    "Foundation HWND or desktop media tests",
+    "actual recording or input"
+  ],
+  "blocking_failure": null
+}

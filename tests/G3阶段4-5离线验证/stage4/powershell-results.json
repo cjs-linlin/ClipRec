@@ -1,0 +1,62 @@
+﻿[
+    {
+        "suite":  "test-json-array",
+        "exitCode":  0,
+        "tail":  "JSON array regression passed"
+    },
+    {
+        "suite":  "test-composite",
+        "exitCode":  0,
+        "tail":  "Composite timeline and trim passed"
+    },
+    {
+        "suite":  "test-merge",
+        "exitCode":  0,
+        "tail":  "Merge and undo regression passed"
+    },
+    {
+        "suite":  "test-crop",
+        "exitCode":  0,
+        "tail":  "Crop mapping and ratio passed"
+    },
+    {
+        "suite":  "test-timeline-click",
+        "exitCode":  0,
+        "tail":  "Timeline click mapping passed"
+    },
+    {
+        "suite":  "test-editor-behavior",
+        "exitCode":  0,
+        "tail":  "Editor behavior: 25 assertions passed"
+    },
+    {
+        "suite":  "test-editor-settings",
+        "exitCode":  0,
+        "tail":  "Editor settings: 14 assertions passed"
+    },
+    {
+        "suite":  "test-editor-timeline",
+        "exitCode":  0,
+        "tail":  "PASS: 1208 assertions; 120 simulated 60-Hz movement intervals, composite-wave sampling, no clip rebuild per frame, rendering lifecycle, no native window/media process."
+    },
+    {
+        "suite":  "test-editor-presentation",
+        "exitCode":  0,
+        "tail":  "PASS: 64 presentation assertions; no script seeks from frame writes, second-only text, subpixel/input alignment, drag ownership, pending seek, parts/boundaries, buffer/close lifecycle; no native window."
+    },
+    {
+        "suite":  "test-editor-xaml",
+        "exitCode":  0,
+        "tail":  "XAML wiring and settings integration passed: 81 controls; no native window or media process created. Offscreen images are layout-only."
+    },
+    {
+        "suite":  "test-editor-zoom",
+        "exitCode":  0,
+        "tail":  "PASS: 2339 shared Go/C# zoom and WPF composition assertions; no native window, no input hooks, no desktop capture."
+    },
+    {
+        "suite":  "test-app-icon",
+        "exitCode":  0,
+        "tail":  "PASS: 7 ICO sizes/order and WPF decode; all RT_ICON bytes match ICO; RT_GROUP_ICON valid; original section bytes/code RVAs/entry unchanged and relocation/symbol pointers valid when baseline supplied. No EXE entry point or desktop window started."
+    }
+]

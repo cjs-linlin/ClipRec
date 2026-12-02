@@ -1,0 +1,36 @@
+{
+  "scope": "G3 stage5 owned export files",
+  "frozen": true,
+  "productionAlgorithm": "Q1e7 integer PTS mapping; final trim; identity PTS/DTS BSF; global tempo with independent 0.25s lookahead",
+  "files": [
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\core.go",
+      "sha256": "E31D555F2021BC4C4F0EDAF587498C1BD802A97886F1C1BC27B38FCDB1D69300"
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\zoom_export.go",
+      "sha256": "FC3CBF947308AB26D660DFA8D16772CB6AC2F13F41A89E02320F4D73426064CD"
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\zoom_export_test.go",
+      "sha256": "90D56EEDD9E0F8EA750CDE41F3F1A186C0016FE51445E71DA6EA0866D47D5E03"
+    },
+    {
+      "path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\zoom_export_media_windows_test.go",
+      "sha256": "B97D54A0371AE50542C2A7563312E6FE9FAECBCE6E5BC0684E3A1CF2D749BA37"
+    }
+  ],
+  "checks": [
+    "5 pure export tests PASS",
+    "12 zoom/nil six-speed frame/rational cases PASS:54 frames,max0.444444445us",
+    "18 fps/speed BSF/MP4/payload/decoded-pixel cases PASS",
+    "3 fps pre-mux framecrc pairs PASS",
+    "24 audio tail/AAC envelope cases PASS at48k/44.1k",
+    "8 legacy export tests including delayed audio/mute PASS",
+    "go vet -unsafeptr=false PASS"
+  ],
+  "limits": [
+    "Independent review/test signing and real desktop hand-test remain root-owned",
+    "No Git mutation or desktop control"
+  ]
+}

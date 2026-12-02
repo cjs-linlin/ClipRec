@@ -1,0 +1,242 @@
+[
+  {
+    "name": "dense-edge-half-tie",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\edge-1khz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\dense-edge-half-tie.mp4",
+    "speed": 1,
+    "segments": [
+      [
+        0,
+        0.9
+      ]
+    ],
+    "crop": null,
+    "width": 640,
+    "height": 360,
+    "duration": 0.9,
+    "frames": 900,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.25944078912331314,
+    "maxAnchorDriftRadialPx": 0.7106990630676124,
+    "fixedAnchor": true,
+    "passed": true
+  },
+  {
+    "name": "hold-cut-speed0.5",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\main-60hz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\hold-cut-speed0.5.mp4",
+    "speed": 0.5,
+    "segments": [
+      [
+        0.6,
+        1.1
+      ],
+      [
+        1.35,
+        1.75
+      ]
+    ],
+    "crop": null,
+    "width": 640,
+    "height": 360,
+    "duration": 1.783334,
+    "frames": 54,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.15289731051338765,
+    "maxAnchorDriftRadialPx": 0.6041244678118505,
+    "fixedAnchor": true,
+    "passed": true
+  },
+  {
+    "name": "hold-cut-speed0.75",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\main-60hz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\hold-cut-speed0.75.mp4",
+    "speed": 0.75,
+    "segments": [
+      [
+        0.6,
+        1.1
+      ],
+      [
+        1.35,
+        1.75
+      ]
+    ],
+    "crop": null,
+    "width": 640,
+    "height": 360,
+    "duration": 1.194444,
+    "frames": 54,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.27403718466144883,
+    "maxAnchorDriftRadialPx": 0.6244438323931034,
+    "fixedAnchor": true,
+    "passed": true
+  },
+  {
+    "name": "hold-cut-speed1",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\main-60hz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\hold-cut-speed1.mp4",
+    "speed": 1,
+    "segments": [
+      [
+        0.6,
+        1.1
+      ],
+      [
+        1.35,
+        1.75
+      ]
+    ],
+    "crop": null,
+    "width": 640,
+    "height": 360,
+    "duration": 0.9,
+    "frames": 54,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.3517057201271016,
+    "maxAnchorDriftRadialPx": 0.6572055134374819,
+    "fixedAnchor": true,
+    "passed": true
+  },
+  {
+    "name": "hold-cut-speed1.25",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\main-60hz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\hold-cut-speed1.25.mp4",
+    "speed": 1.25,
+    "segments": [
+      [
+        0.6,
+        1.1
+      ],
+      [
+        1.35,
+        1.75
+      ]
+    ],
+    "crop": null,
+    "width": 640,
+    "height": 360,
+    "duration": 0.72,
+    "frames": 54,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.33425011694937223,
+    "maxAnchorDriftRadialPx": 0.6359043184368182,
+    "fixedAnchor": true,
+    "passed": true
+  },
+  {
+    "name": "hold-cut-speed1.5",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\main-60hz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\hold-cut-speed1.5.mp4",
+    "speed": 1.5,
+    "segments": [
+      [
+        0.6,
+        1.1
+      ],
+      [
+        1.35,
+        1.75
+      ]
+    ],
+    "crop": null,
+    "width": 640,
+    "height": 360,
+    "duration": 0.6,
+    "frames": 54,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.36844023273690124,
+    "maxAnchorDriftRadialPx": 0.7169131473725748,
+    "fixedAnchor": true,
+    "passed": true
+  },
+  {
+    "name": "hold-cut-speed2",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\main-60hz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\hold-cut-speed2.mp4",
+    "speed": 2,
+    "segments": [
+      [
+        0.6,
+        1.1
+      ],
+      [
+        1.35,
+        1.75
+      ]
+    ],
+    "crop": null,
+    "width": 640,
+    "height": 360,
+    "duration": 0.450001,
+    "frames": 54,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.33512158020250604,
+    "maxAnchorDriftRadialPx": 0.6639925008434534,
+    "fixedAnchor": true,
+    "passed": true
+  },
+  {
+    "name": "hold-static-crop",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\main-60hz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\hold-static-crop.mp4",
+    "speed": 1,
+    "segments": [
+      [
+        0.6,
+        1.1
+      ],
+      [
+        1.35,
+        1.75
+      ]
+    ],
+    "crop": {
+      "x": 0.5,
+      "y": 0.25,
+      "w": 0.5,
+      "h": 0.75
+    },
+    "width": 320,
+    "height": 270,
+    "duration": 0.9,
+    "frames": 54,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.21023372800570547,
+    "maxAnchorDriftRadialPx": 0.6455637634648503,
+    "fixedAnchor": true,
+    "passed": true
+  },
+  {
+    "name": "short-reanchor",
+    "source": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\main-60hz.mp4",
+    "output": "D:\\AI-Workspace\\Projects\\\u5f55\u5c4f\u526a\u8f91\u5de5\u5177\\tests\\.cache\\g3-stage45-20261201\\independent-test\\stage5\\pixels-20261201-235221\\short-reanchor.mp4",
+    "speed": 1,
+    "segments": [
+      [
+        0,
+        1.8
+      ]
+    ],
+    "crop": null,
+    "width": 640,
+    "height": 360,
+    "duration": 1.8,
+    "frames": 108,
+    "missingMarkers": 0,
+    "expectedOutside": 0,
+    "maxModelErrorRadialPx": 0.2680294319661613,
+    "maxAnchorDriftRadialPx": 55.0862035991815,
+    "fixedAnchor": false,
+    "passed": true
+  }
+]

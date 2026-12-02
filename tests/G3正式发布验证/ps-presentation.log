@@ -1,0 +1,1 @@
+PASS: 64 presentation assertions; no script seeks from frame writes, second-only text, subpixel/input alignment, drag ownership, pending seek, parts/boundaries, buffer/close lifecycle; no native window.

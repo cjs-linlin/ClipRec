@@ -1,0 +1,87 @@
+{
+  "archive": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d",
+  "archivedItems": 20,
+  "items": [
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性诊断",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性诊断"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18实时预览诊断",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18实时预览诊断"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\manual-run-20261202-101634\\independent-review\\extract_evidence.py",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\manual-run-20261202-101634\\independent-review\\extract_evidence.py"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\manual-run-20261202-101634\\independent-test\\inspect_manual_run.py",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\manual-run-20261202-101634\\independent-test\\inspect_manual_run.py"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\round-1\\guard-race-schedule.ps1",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\round-1\\guard-race-schedule.ps1"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\round-2\\independent-test\\generate_fixtures.py",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\round-2\\independent-test\\generate_fixtures.py"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\round-2\\independent-test\\probe_preview_counterexamples.py",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\round-2\\independent-test\\probe_preview_counterexamples.py"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\round-2\\independent-test\\run_independent_tests.py",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\round-2\\independent-test\\run_independent_tests.py"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\round-2\\independent-test\\run_round2.py",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\round-2\\independent-test\\run_round2.py"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\round-3-final\\independent-review\\duplicate_position_check.py",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\round-3-final\\independent-review\\duplicate_position_check.py"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\R18光标一致性离线验证\\round-3-final\\independent-test\\run_r3.py",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\R18光标一致性离线验证\\round-3-final\\independent-test\\run_r3.py"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\r18-cursor-20261202",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\r18-cursor-20261202"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\r18-preview-20261202",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\r18-preview-20261202"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\r18-routing-analysis-20261202",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\r18-routing-analysis-20261202"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage1-20261201",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\g3-stage1-20261201"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage2-20261201",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\g3-stage2-20261201"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage3-20261201",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\g3-stage3-20261201"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage45-20261201",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\g3-stage45-20261201"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-stage6-20261202",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\g3-stage6-20261202"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\stage6-timebase-independent-review",
+      "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\stage6-timebase-independent-review"
+    }
+  ],
+  "acceptedPackageRetained": "tests/.cache/r18-mainline-20261202/package"
+}

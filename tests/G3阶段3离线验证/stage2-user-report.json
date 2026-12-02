@@ -1,0 +1,56 @@
+{
+  "clockMappingReason": "",
+  "clockMappingValid": true,
+  "dwmFlushSucceeded": true,
+  "encoderPTSFound": true,
+  "eventCounts": {},
+  "eventSamples": null,
+  "ffmpegPath": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage2-v1\\tools\\ffmpeg.exe",
+  "ffmpegSHA256": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec",
+  "ffmpegVersion": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers\r",
+  "firstEncoderPTS": {
+    "ticks": 0,
+    "timeBaseNum": 1,
+    "timeBaseDen": 30
+  },
+  "firstInputPTS": {
+    "ticks": 1796131914000462,
+    "timeBaseNum": 1,
+    "timeBaseDen": 1000000
+  },
+  "firstOutputPTS": 0,
+  "frameQuantizationMs": 33.333333333333336,
+  "fullManualAcceptance": false,
+  "inputPTSFound": true,
+  "inputThreadDPI": "per-monitor-v2",
+  "inputThreadID": 37756,
+  "inputThreadStopped": true,
+  "layeredMarkerCaptured": true,
+  "markerFirstChangedFrameSeconds": 1.933333,
+  "markerIntervalWidthMs": 8.082600000000001,
+  "markerPresentationIntervalSeconds": [
+    1.9487693,
+    1.9568518999999998
+  ],
+  "maxNativeDelayMs": 0,
+  "maxWallDriftMs": 0,
+  "nativeTickQuantizationMs": 1,
+  "observedResidualMs": 15.436299999999958,
+  "outputFrames": 300,
+  "outputTimeBase": "1/15360",
+  "phase": "G3-stage2",
+  "physicalDimensionsMatch": true,
+  "queueDropped": 0,
+  "rectPhysicalPixels": {
+    "x": 0,
+    "y": 0,
+    "w": 640,
+    "h": 360
+  },
+  "scope": "passive input and calibration probe; no click effects or zoom",
+  "timingLimit": "Diagnostic correspondence only: DWORD input quantization, hook-chain latency and compositor/capture latency remain. Mixed-DPI and G1 coexistence require human validation.",
+  "utcSample": "2026-12-01T13:31:53.9447963Z",
+  "video": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage2-v1\\manual-data\\probe-20261201-213153.879581200.mp4",
+  "windowThreadDPI": "per-monitor-v2",
+  "withinOneFrameTarget": true
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\core_test.go",
+    "Before": "97A11C6267563080CA1334B11251C2E67E8D093B4FF7A4D9CF2CB38EA41A2B34",
+    "After": "97A11C6267563080CA1334B11251C2E67E8D093B4FF7A4D9CF2CB38EA41A2B34",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\core.go",
+    "Before": "648EFFC71858D1BDACEAAD90D3562BFFDA2DBD52D7FAC80962B7642F90850D19",
+    "After": "648EFFC71858D1BDACEAAD90D3562BFFDA2DBD52D7FAC80962B7642F90850D19",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\editor_export_test.go",
+    "Before": "9C5515AA82887ECDCD5B2A17BB4E19429F97A8417FB5F5FE93756CE959B63E42",
+    "After": "9C5515AA82887ECDCD5B2A17BB4E19429F97A8417FB5F5FE93756CE959B63E42",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\platform_other.go",
+    "Before": "BD899D88E5AB6B517B3CC27F6D96D70001AD89006A77CD9D32EF92A6AA4D13A7",
+    "After": "BD899D88E5AB6B517B3CC27F6D96D70001AD89006A77CD9D32EF92A6AA4D13A7",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_clock.go",
+    "Before": "B693ED9E2CD561091FF2257F497723A9A302A4E1374732A9F4B080F5F032E507",
+    "After": "B693ED9E2CD561091FF2257F497723A9A302A4E1374732A9F4B080F5F032E507",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_cursor_test.go",
+    "Before": "B04C2ADA3CB1DFBD8BB3E54B6387F2DF67D782FA646E11836B32C9A06BC69E8A",
+    "After": "B04C2ADA3CB1DFBD8BB3E54B6387F2DF67D782FA646E11836B32C9A06BC69E8A",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_cursor_windows.go",
+    "Before": "B75DB434DBCF97516F4C754AB8103D0C1E774D61962480F307F70BCE841FB6BB",
+    "After": "B75DB434DBCF97516F4C754AB8103D0C1E774D61962480F307F70BCE841FB6BB",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_cursor.go",
+    "Before": "32C8BFC6E1A0777E462F8C2BF2939C5F194FF9CCBAFE30F370B3BF429F9BEB94",
+    "After": "32C8BFC6E1A0777E462F8C2BF2939C5F194FF9CCBAFE30F370B3BF429F9BEB94",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_foundation_media_windows_test.go",
+    "Before": "03F119A0E1EA7A30075D4237F3C333AFC1BE4B077B69C5429C850CF0B7821486",
+    "After": "03F119A0E1EA7A30075D4237F3C333AFC1BE4B077B69C5429C850CF0B7821486",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_foundation_test.go",
+    "Before": "EF4B857C9A30E108DE17D0A8E9D03C427B5E063A075E86C11BAC2A342AC448E8",
+    "After": "EF4B857C9A30E108DE17D0A8E9D03C427B5E063A075E86C11BAC2A342AC448E8",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_guard_windows_test.go",
+    "Before": "EEE7A6F0A0F67F15A7BBEB4E29744438B097975DB27653F6D808052FE195FC69",
+    "After": "EEE7A6F0A0F67F15A7BBEB4E29744438B097975DB27653F6D808052FE195FC69",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_input_windows_test.go",
+    "Before": "BA51B82151ACE2E5DA19EDA693C322B8BDB34D6971B67B7BE5CB680324BA51E9",
+    "After": "BA51B82151ACE2E5DA19EDA693C322B8BDB34D6971B67B7BE5CB680324BA51E9",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_input_windows.go",
+    "Before": "F1328AACA426D486C781EE7825B297842939FFA4391F155D8A1C88FB2EC09448",
+    "After": "F1328AACA426D486C781EE7825B297842939FFA4391F155D8A1C88FB2EC09448",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_input.go",
+    "Before": "EACE7646EB8C85343A02351221831F4E3492757AFF9877790CC298430FC02F7C",
+    "After": "EACE7646EB8C85343A02351221831F4E3492757AFF9877790CC298430FC02F7C",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_native_windows_test.go",
+    "Before": "FC47884BA09915EBE3E09396947B348223D80349F9F924B20A39C574B80A438C",
+    "After": "FC47884BA09915EBE3E09396947B348223D80349F9F924B20A39C574B80A438C",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_overlay_windows.go",
+    "Before": "BCF36B39F05734C8C02C650A9C856748094E6F1B0C13F1FAF8D9CEC7782E5346",
+    "After": "BCF36B39F05734C8C02C650A9C856748094E6F1B0C13F1FAF8D9CEC7782E5346",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_pixels_test.go",
+    "Before": "8EC292FC533D3D3C3643D650C2D728893ED54270C50A8E50515DBF3804D2B27C",
+    "After": "8EC292FC533D3D3C3643D650C2D728893ED54270C50A8E50515DBF3804D2B27C",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_pixels.go",
+    "Before": "731E626931A5D60272B7A06A9A0A86098CA635CEF82215222A5C89AC4319333A",
+    "After": "731E626931A5D60272B7A06A9A0A86098CA635CEF82215222A5C89AC4319333A",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_probe_windows.go",
+    "Before": "6DFD8FD2E35C2C89C2CA83415447F96A07A1F5AEFA05AC6CC6B45E60F644528D",
+    "After": "6DFD8FD2E35C2C89C2CA83415447F96A07A1F5AEFA05AC6CC6B45E60F644528D",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_toolbar_windows.go",
+    "Before": "9BCB0613D946A320C44B04612B0FC634D09BBF8156DB6668FBE7C839E914B3A0",
+    "After": "9BCB0613D946A320C44B04612B0FC634D09BBF8156DB6668FBE7C839E914B3A0",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_tools_test.go",
+    "Before": "378B8DA32DA7BD99742C416DDB7450C8C54C0A77427AA3813D94E82B340FD608",
+    "After": "378B8DA32DA7BD99742C416DDB7450C8C54C0A77427AA3813D94E82B340FD608",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_tools.go",
+    "Before": "D2843C377D38AAB71C86EACD367F2B4D8A865301B3D53E43CC324B3ED2FEA14E",
+    "After": "D2843C377D38AAB71C86EACD367F2B4D8A865301B3D53E43CC324B3ED2FEA14E",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\window_layout_test.go",
+    "Before": "2C0BEC3D42F59EFF0C69EBC83641BAD53617847CFC05731E1F351B24EADB8CCB",
+    "After": "2C0BEC3D42F59EFF0C69EBC83641BAD53617847CFC05731E1F351B24EADB8CCB",
+    "Matches": true
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\windows_windows.go",
+    "Before": "358B4E307EE05828FF5013D8660546EAEF88D7F962E759044ECCE585DB431260",
+    "After": "358B4E307EE05828FF5013D8660546EAEF88D7F962E759044ECCE585DB431260",
+    "Matches": true
+  }
+]

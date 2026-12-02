@@ -1,0 +1,210 @@
+﻿{
+    "utc":  "2026-12-01T15:59:22.3946554Z",
+    "aggregateSHA256":  "0FAF3F142F3AAEFEE43AA43E6638EBE522B7D89D589168ED4EA4E544516613C7",
+    "sources":  [
+                    {
+                        "path":  "src\\app\\AudioSettings.ps1",
+                        "sha256":  "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058",
+                        "length":  3381
+                    },
+                    {
+                        "path":  "src\\app\\ClipModel.ps1",
+                        "sha256":  "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F",
+                        "length":  1170
+                    },
+                    {
+                        "path":  "src\\app\\ClipRec.ico",
+                        "sha256":  "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928",
+                        "length":  372526
+                    },
+                    {
+                        "path":  "src\\app\\CropModel.ps1",
+                        "sha256":  "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8",
+                        "length":  3591
+                    },
+                    {
+                        "path":  "src\\app\\EditorBehavior.ps1",
+                        "sha256":  "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15",
+                        "length":  2146
+                    },
+                    {
+                        "path":  "src\\app\\EditorLayout.xaml",
+                        "sha256":  "B47CB79DE7E44FE9A4E55572FA6E3AE8A7736FE47BF96671AF9A43DC0ADB35DD",
+                        "length":  39601
+                    },
+                    {
+                        "path":  "src\\app\\EditorPlayback.cs",
+                        "sha256":  "D03268E4EEE64AFB90D29097207BC34E6BFA2212F19E2F1972A55E585105EF27",
+                        "length":  13624
+                    },
+                    {
+                        "path":  "src\\app\\EditorSettings.ps1",
+                        "sha256":  "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057",
+                        "length":  3354
+                    },
+                    {
+                        "path":  "src\\app\\EditorZoom.cs",
+                        "sha256":  "354CCBC645737A629569EA6F106D2BA738FE0204DD84F8383B9E6FD2E0A797F5",
+                        "length":  2964
+                    },
+                    {
+                        "path":  "src\\app\\EditorZoom.ps1",
+                        "sha256":  "377C8B86D757C609670D116A6183495C01A0BD4D26E20A7E63E274B2E69DF764",
+                        "length":  2067
+                    },
+                    {
+                        "path":  "src\\app\\Install-FFmpeg.ps1",
+                        "sha256":  "5264DDCEC16085100206D30496A26DC9CDE08964B4EF4A5CAF8746439F5DD7F4",
+                        "length":  1894
+                    },
+                    {
+                        "path":  "src\\app\\JsonArray.ps1",
+                        "sha256":  "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327",
+                        "length":  113
+                    },
+                    {
+                        "path":  "src\\app\\NativeEditor.ps1",
+                        "sha256":  "ACF17AA6580271EE86A99ECA8B087806F119DEF3881CC78D32FC377B2CBB2773",
+                        "length":  56012
+                    },
+                    {
+                        "path":  "src\\app\\src\\core.go",
+                        "sha256":  "E31D555F2021BC4C4F0EDAF587498C1BD802A97886F1C1BC27B38FCDB1D69300",
+                        "length":  8975
+                    },
+                    {
+                        "path":  "src\\app\\src\\go.mod",
+                        "sha256":  "25E0989D7B9D1B7106F36E866411B9BD2D5DA83503ED92C0BDA30C421D1E4B59",
+                        "length":  24
+                    },
+                    {
+                        "path":  "src\\app\\src\\platform_other.go",
+                        "sha256":  "BD899D88E5AB6B517B3CC27F6D96D70001AD89006A77CD9D32EF92A6AA4D13A7",
+                        "length":  281
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_clicks.go",
+                        "sha256":  "E24E223ED3B676C71CDFBDE9E05A08771A2B34D12189CCEEF228A20444614E24",
+                        "length":  5795
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_clicks_session.go",
+                        "sha256":  "526C466709A8512DE58BC825B798718F750AA6557E52455C94DE0E5AEE6B316F",
+                        "length":  5947
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_clicks_windows.go",
+                        "sha256":  "899916A9B066E056355F03EA175BAF7B2D5FB10A840E39E12AC0E3CA9A8CCC90",
+                        "length":  9534
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_clock.go",
+                        "sha256":  "B693ED9E2CD561091FF2257F497723A9A302A4E1374732A9F4B080F5F032E507",
+                        "length":  4289
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_cursor.go",
+                        "sha256":  "32C8BFC6E1A0777E462F8C2BF2939C5F194FF9CCBAFE30F370B3BF429F9BEB94",
+                        "length":  1748
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_cursor_windows.go",
+                        "sha256":  "B75DB434DBCF97516F4C754AB8103D0C1E774D61962480F307F70BCE841FB6BB",
+                        "length":  8826
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_input.go",
+                        "sha256":  "87F49CBCF95C3D6E0858139A6CC381026318247BA51C0A3A510D394E19439B3F",
+                        "length":  4139
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_input_windows.go",
+                        "sha256":  "92B42FABDCFDFED477F13844C48E77A33C1E51D0CF738CC9DC50C5795CBE792C",
+                        "length":  9176
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_overlay_windows.go",
+                        "sha256":  "BCF36B39F05734C8C02C650A9C856748094E6F1B0C13F1FAF8D9CEC7782E5346",
+                        "length":  9113
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_pixels.go",
+                        "sha256":  "731E626931A5D60272B7A06A9A0A86098CA635CEF82215222A5C89AC4319333A",
+                        "length":  1693
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_probe_windows.go",
+                        "sha256":  "6DFD8FD2E35C2C89C2CA83415447F96A07A1F5AEFA05AC6CC6B45E60F644528D",
+                        "length":  15672
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_toolbar_windows.go",
+                        "sha256":  "9BCB0613D946A320C44B04612B0FC634D09BBF8156DB6668FBE7C839E914B3A0",
+                        "length":  4547
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_tools.go",
+                        "sha256":  "D2843C377D38AAB71C86EACD367F2B4D8A865301B3D53E43CC324B3ED2FEA14E",
+                        "length":  2637
+                    },
+                    {
+                        "path":  "src\\app\\src\\recording_zoom.go",
+                        "sha256":  "EDD12916FF41CD028B639D97A3F98E4E2282D0C74C33C5A5A99A92BC92ACBB44",
+                        "length":  14505
+                    },
+                    {
+                        "path":  "src\\app\\src\\windows_windows.go",
+                        "sha256":  "5BC842391E97C3EBB114916EDC4A6ADB4E800E121A12310EA53FAB8CCD379B4F",
+                        "length":  44171
+                    },
+                    {
+                        "path":  "src\\app\\src\\zoom_export.go",
+                        "sha256":  "FC3CBF947308AB26D660DFA8D16772CB6AC2F13F41A89E02320F4D73426064CD",
+                        "length":  10650
+                    },
+                    {
+                        "path":  "src\\app\\src\\zoom_job.go",
+                        "sha256":  "902918953E386ECF8C3631CB8EA03D1F8F62C65C08741F25BFA5F47218AC9B37",
+                        "length":  3070
+                    },
+                    {
+                        "path":  "src\\app\\src\\zoom_model.go",
+                        "sha256":  "78800ECBF2AE5AB1D0CC0834B0AAE0009072C391118D1476FFB454C929D66820",
+                        "length":  10091
+                    },
+                    {
+                        "path":  "src\\app\\src\\zoom_sidecar.go",
+                        "sha256":  "83B3DAD70ADEDB95BD55E9DB92923CFF913BCCF120ADCC5960D4BCE587205F9F",
+                        "length":  6883
+                    },
+                    {
+                        "path":  "src\\app\\src\\zoom_spec.json",
+                        "sha256":  "172DC6443F34D16A5D5F60BDADE3EE5EC14EE6FF0021DE43F8C8C5F03C6A7000",
+                        "length":  332
+                    },
+                    {
+                        "path":  "src\\app\\Update-AppIcon.ps1",
+                        "sha256":  "6B0701FB7B69669EAB377CBAAC26F9392403E83AC773630EBA58FF24DC5E45ED",
+                        "length":  5762
+                    },
+                    {
+                        "path":  "src\\app\\构建.ps1",
+                        "sha256":  "027628A85B9D0CFAE00792FBCE231357243FB4885A89D3D3DE68877A8A9E4689",
+                        "length":  1052
+                    }
+                ],
+    "formal":  [
+                   {
+                       "path":  "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.exe",
+                       "sha256":  "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A"
+                   },
+                   {
+                       "path":  "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\build\\ClipRec.exe",
+                       "sha256":  "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A"
+                   },
+                   {
+                       "path":  "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+                       "sha256":  "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A"
+                   }
+               ]
+}

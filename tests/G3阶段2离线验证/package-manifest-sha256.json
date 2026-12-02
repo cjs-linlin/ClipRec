@@ -1,0 +1,42 @@
+[
+  {
+    "path": "ClipRec-Stage2-Probe.exe",
+    "bytes": 5711360,
+    "sha256": "9B7875F1F1C0CBC267CFDCBED17EAD6518FC35E6FE230EEDB112DAC294BEDABB"
+  },
+  {
+    "path": "ClipRec.ico",
+    "bytes": 372526,
+    "sha256": "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928"
+  },
+  {
+    "path": "README-手动诊断.txt",
+    "bytes": 2040,
+    "sha256": "5084487484612AB25AEE1C0B4530B44448787CFE43325D5598B1B8E5A70CBF83"
+  },
+  {
+    "path": "Start-G3-Stage2.cmd",
+    "bytes": 125,
+    "sha256": "7F36275D0B391371E38521B71F782BCFA785B121BFDB9FDBD8BACFB248F1D842"
+  },
+  {
+    "path": "Start-G3-Stage2.ps1",
+    "bytes": 1230,
+    "sha256": "731BDA9C55F83F4FFDBD5E239086FD6423669FF57796D7568365211D7D702129"
+  },
+  {
+    "path": "manual-data\\probe-config.json",
+    "bytes": 53,
+    "sha256": "4F6DA5A4F8D2D4A9C2911C5C0E9061A28A115DF65C9B78BB012E6EDEA103B6F3"
+  },
+  {
+    "path": "tools\\ffmpeg.exe",
+    "bytes": 105423872,
+    "sha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC"
+  },
+  {
+    "path": "tools\\ffprobe.exe",
+    "bytes": 105221120,
+    "sha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52"
+  }
+]

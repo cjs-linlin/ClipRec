@@ -1,0 +1,50 @@
+[
+  {
+    "name": "bad-sidecar",
+    "warning": "\u7f29\u653e\u65c1\u8def\u6587\u4ef6\u4e0d\u53ef\u7528\uff0c\u5df2\u7981\u7528\u653e\u5927\uff1ainvalid character 'b' looking for beginning of object key string",
+    "decodedAudioVideoIdenticalToLegacy": true
+  },
+  {
+    "name": "legacy-clears-stale-warning",
+    "passed": true
+  },
+  {
+    "name": "valid-zoom-output-settings",
+    "width": 1280,
+    "height": 720,
+    "fps": "24/1",
+    "audio": true
+  },
+  {
+    "name": "mute-disables-audio",
+    "passed": true
+  },
+  {
+    "name": "mute-preserves-video-PTS",
+    "frameCount": 39,
+    "passed": true
+  },
+  {
+    "name": "stale-sidecar",
+    "warning": "\u7f29\u653e\u65c1\u8def\u6587\u4ef6\u4e0d\u53ef\u7528\uff0c\u5df2\u7981\u7528\u653e\u5927\uff1asource video identity or metadata changed",
+    "decodedAudioVideoIdenticalToLegacy": true
+  },
+  {
+    "name": "warning-write-failure-aborts",
+    "exitCode": 1,
+    "noOutput": true
+  },
+  {
+    "name": "noaudio-source",
+    "passed": true
+  },
+  {
+    "name": "noaudio-preserves-video-PTS",
+    "frameCount": 39,
+    "passed": true
+  },
+  {
+    "name": "temporary-filter-cleanup",
+    "passed": true
+  }
+]

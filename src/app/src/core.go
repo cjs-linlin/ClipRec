@@ -215,52 +215,30 @@ func validCrop(c *CropRect) bool {
 	return c.X >= 0 && c.Y >= 0 && c.W > 0 && c.H > 0 && c.X+c.W <= 1.000001 && c.Y+c.H <= 1.000001
 }
 func runExport(ff, input, out string, s []Segment, speed float64, height, fps int, audio bool, crop *CropRect) error {
-	filters := make([]string, 0, len(s)+1)
-	parts := make([]string, 0, len(s))
-	var audioParts []string
-	for i, c := range s {
-		tag := fmt.Sprintf("v%d", i)
-		filters = append(filters, fmt.Sprintf("[0:v]trim=start=%.6f:end=%.6f,settb=AVTB,setpts=(PTS-STARTPTS)/%.6f[%s]", c.Start, c.End, speed, tag))
-		parts = append(parts, "["+tag+"]")
-		if audio {
-			atag := fmt.Sprintf("a%d", i)
-			filters = append(filters, fmt.Sprintf("[0:a:0]aresample=async=1:first_pts=0,apad,atrim=start=%.6f:end=%.6f,asetpts=PTS-STARTPTS,atempo=%.6f[%s]", c.Start, c.End, speed, atag))
-			audioParts = append(audioParts, "["+atag+"]")
-		}
+	return runExportWithZoom(ff, input, out, s, speed, height, fps, audio, crop, nil)
+}
+
+func runExportWithZoom(ff, input, out string, s []Segment, speed float64, height, fps int, audio bool, crop *CropRect, zoom *ZoomProgram) error {
+	duration, err := exportLogicalDuration(s, speed)
+	if err != nil {
+		return err
 	}
-	if len(s) > 1 {
-		filters = append(filters, strings.Join(parts, "")+fmt.Sprintf("concat=n=%d:v=1:a=0[joined]", len(s)))
-	} else {
-		filters = append(filters, "[v0]null[joined]")
+	graph, err := buildExportFilterGraph(s, speed, height, fps, audio, crop, zoom)
+	if err != nil {
+		return err
 	}
-	post := []string{}
-	if crop != nil {
-		post = append(post, fmt.Sprintf("crop=w='max(2,trunc(iw*%.8f/2)*2)':h='max(2,trunc(ih*%.8f/2)*2)':x='min(iw-ow,trunc(iw*%.8f/2)*2)':y='min(ih-oh,trunc(ih*%.8f/2)*2)'", crop.W, crop.H, crop.X, crop.Y))
+	filterPath, err := writeExportFilterGraph(out, graph)
+	if err != nil {
+		return err
 	}
-	if height > 0 {
-		post = append(post, fmt.Sprintf("scale=-2:%d", height))
-	}
-	if fps > 0 {
-		post = append(post, fmt.Sprintf("fps=%d", fps))
-	}
-	if len(post) == 0 {
-		post = append(post, "null")
-	}
-	filters = append(filters, "[joined]"+strings.Join(post, ",")+"[outv]")
-	if audio {
-		if len(audioParts) > 1 {
-			filters = append(filters, strings.Join(audioParts, "")+fmt.Sprintf("concat=n=%d:v=0:a=1[outa]", len(audioParts)))
-		} else {
-			filters = append(filters, "[a0]anull[outa]")
-		}
-	}
-	args := []string{"-hide_banner", "-loglevel", "error", "-y", "-i", input, "-filter_complex", strings.Join(filters, ";"), "-map", "[outv]"}
+	defer os.Remove(filterPath)
+	args := []string{"-hide_banner", "-loglevel", "error", "-y", "-i", input, "-/filter_complex", filterPath, "-map", "[outv]"}
 	if audio {
 		args = append(args, "-map", "[outa]", "-c:a", "aac", "-b:a", "192k")
 	} else {
 		args = append(args, "-an")
 	}
-	args = append(args, "-fps_mode", "vfr", "-enc_time_base", "1:1000000", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out)
+	args = append(args, "-fps_mode", "vfr", "-enc_time_base", "1:1000000", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-bsf:v", exportPacketDurationFilter(duration), "-movflags", "+faststart", out)
 	cmd := exec.Command(ff, args...)
 	hideCommandWindow(cmd)
 	b, err := cmd.CombinedOutput()
@@ -332,5 +310,9 @@ func renderJob(jobPath string) error {
 	if err != nil {
 		return err
 	}
-	return runExport(ff, job.Source, job.Output, job.Segments, job.Speed, job.Height, job.FPS, audio && !job.Mute, job.Crop)
+	zoom, warning := loadVideoZoom(job.Source, findProgram("ffprobe"))
+	if err := writeZoomExportWarning(jobPath, warning); err != nil {
+		return err
+	}
+	return runExportWithZoom(ff, job.Source, job.Output, job.Segments, job.Speed, job.Height, job.FPS, audio && !job.Mute, job.Crop, &zoom)
 }

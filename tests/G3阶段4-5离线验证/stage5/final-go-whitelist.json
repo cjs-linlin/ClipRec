@@ -1,0 +1,16 @@
+﻿[
+    "TestZoomExportGraphSourceTimeAndLegacy",
+    "TestZoomExportIntegerBoundaryMapping",
+    "TestZoomExportExactIntegerRange",
+    "TestZoomExportBalancedTreeAndPruning",
+    "TestZoomExportWarningAndTemporaryFiles",
+    "TestValidateSegments",
+    "TestOfflineRender",
+    "TestRenderSpeed",
+    "TestRenderOutputSettings",
+    "TestCropExport",
+    "TestAudioExport",
+    "TestDelayedAudioKeepsOffset",
+    "TestEditorMuteExport",
+    "TestIndependentStage5MaximumEvents"
+]

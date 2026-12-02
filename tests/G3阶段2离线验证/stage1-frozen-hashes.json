@@ -1,0 +1,22 @@
+[
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorPlayback.cs",
+    "Hash": "DA94C783CB5FBBF46D8E66676202E0250BCDBDB28A2EE1DF6750DE8E26429C02"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorLayout.xaml",
+    "Hash": "A91CBF1133EACBB487AF22003339BB2827A3BE462829E970330224612E404CAD"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\NativeEditor.ps1",
+    "Hash": "6312ED311ADEE736A051395ECC3A51D838332DA34858A16EC62A7F3A617B78D1"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\test-editor-timeline.ps1",
+    "Hash": "75B71D8EFD7E63605E559319530E1280461E7D4642269ACC98D4096391424566"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\test-editor-presentation.ps1",
+    "Hash": "F90D15AC174A3ECF6FF84D93608A87CECCAFD2E6695AB8BE2674EEA76AA82E0F"
+  }
+]

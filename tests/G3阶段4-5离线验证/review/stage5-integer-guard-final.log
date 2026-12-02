@@ -1,0 +1,4 @@
+=== RUN   TestZoomExportExactIntegerRange
+--- PASS: TestZoomExportExactIntegerRange (0.00s)
+PASS
+ok  	cliprec	3.072s

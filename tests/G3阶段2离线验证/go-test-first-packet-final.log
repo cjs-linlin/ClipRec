@@ -1,0 +1,4 @@
+=== RUN   TestFoundationFirstPacketCannotBeReplacedByLaterEvidence
+--- PASS: TestFoundationFirstPacketCannotBeReplacedByLaterEvidence (0.01s)
+PASS
+ok  	cliprec	2.678s

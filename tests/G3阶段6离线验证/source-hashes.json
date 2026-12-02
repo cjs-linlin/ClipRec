@@ -1,0 +1,26 @@
+[
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_clock.go",
+    "Hash": "764D1166DA400C2A96BC5EBBBB46D93B29B91F57928A724C9DED86894E825142"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_clock_test.go",
+    "Hash": "46FFBB7D6E6B7B43C1446F0F086F3DD1AFE29B7FD9A0E2D952A41F0091D56B72"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\recording_zoom_media_windows_test.go",
+    "Hash": "4732E202296C49CCA2DA207C03D43DF018CBA12003160A22953C23280984E98E"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\core.go",
+    "Hash": "E31D555F2021BC4C4F0EDAF587498C1BD802A97886F1C1BC27B38FCDB1D69300"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\windows_windows.go",
+    "Hash": "5BC842391E97C3EBB114916EDC4A6ADB4E800E121A12310EA53FAB8CCD379B4F"
+  },
+  {
+    "Path": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\src\\zoom_export.go",
+    "Hash": "FC3CBF947308AB26D660DFA8D16772CB6AC2F13F41A89E02320F4D73426064CD"
+  }
+]

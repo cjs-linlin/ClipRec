@@ -1,0 +1,13 @@
+﻿{
+    "suite":  "capture",
+    "exitCode":  0,
+    "requested":  11,
+    "repetitions":  1,
+    "passed":  11,
+    "failed":  [
+
+               ],
+    "skipped":  [
+
+                ]
+}
