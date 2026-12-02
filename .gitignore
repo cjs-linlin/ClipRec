@@ -15,3 +15,6 @@ Desktop.ini
 
 # Fixed local preview output; retain user test data when refreshing runtime files.
 /dist/preview/
+
+# Fixed release output (runtime files and ZIP are not source commits).
+/dist/release/

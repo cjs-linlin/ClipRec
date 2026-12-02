@@ -1,4 +1,18 @@
-# 录屏剪辑工具
+# ClipRec · 录屏剪辑工具
+
+## 当前验收版（2026-12-02）
+
+用户已确认任务栏图标、首次播放及当前录制/剪辑功能正常。当前以回滚后的G4补充版为基础，仅追加编辑器图标身份与首播兼容修正；F2默认1.5倍、250ms，保留点击反馈、拖拽标注、暂停/继续和取消。
+
+免安装运行包固定输出到 `dist/release/ClipRec/`，已解压，可直接运行 `ClipRec.exe`；同目录外提供 `dist/release/ClipRec-Windows-x64.zip` 和 `SHA256SUMS.txt`。运行包含已验收的FFmpeg依赖，不含个人录像、设置和测试缓存。当前默认导出路径需要可用D盘，完整说明见包内README。
+
+重新打包（使用现有已构建运行文件，不修改正式进程）：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\app\Package-Portable.ps1
+```
+
+源码备份仓库：https://github.com/cjs-linlin/ClipRec 。运行包、Go工具链、媒体EXE和缓存均被Git忽略。以下版本说明保留为历史记录。
 
 ## 本地版本管理（2026-12-01）
 
