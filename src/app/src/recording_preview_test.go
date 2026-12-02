@@ -136,6 +136,39 @@ func TestRecordingPreviewUsesForwardSourceCoordinates(t *testing.T) {
 		t.Fatal("negative physical coordinates rejected")
 	}
 }
+
+func TestAnnotationF2ViewRoundtripAndToolbarTemporaryHide(t *testing.T) {
+	r := PointRect{X: -1200, Y: -400, W: 1000, H: 800}
+	v := previewTestFrame().View
+	tr := recordingViewTransform{r, v}
+	for _, raw := range [][2]float64{{-700, 0}, {-650, -50}, {-800, 40}} {
+		vx, vy := tr.visible(raw[0], raw[1])
+		sx, sy := tr.source(vx, vy)
+		if math.Abs(sx-raw[0]) > 1e-9 || math.Abs(sy-raw[1]) > 1e-9 {
+			t.Fatal("source/view conversion drift")
+		}
+		// A native LL coordinate is already source space. Applying inverse
+		// directly to raw would separate the annotation and visible cursor.
+		if vx != raw[0] || vy != raw[1] {
+			ix, iy := tr.source(raw[0], raw[1])
+			if ix == sx && iy == sy {
+				t.Fatal("test did not distinguish coordinate provenance")
+			}
+		}
+	}
+	bar := PointRect{-750, -20, 100, 40}
+	if !recordingPreviewToolbarHit(r, bar, v, -700, 0) {
+		t.Fatal("toolbar must temporarily hide preview")
+	}
+	if recordingPreviewToolbarHit(r, PointRect{}, v, -700, 0) {
+		t.Fatal("empty toolbar hit")
+	}
+	// Leaving the toolbar remains a valid held viewport; the model/time and
+	// source endpoints never receive a synthetic cancel from toolbar hiding.
+	if validateRecordingPreviewView(r, v) != nil {
+		t.Fatal("held view invalidated")
+	}
+}
 func TestRecordingPreviewGuardianKeepsLateHideRecovery(t *testing.T) {
 	logFailure := errors.New("fake restore log disk failure")
 	finished, reported := recordingPreviewRecoveryFinished(true, true, recordingPreviewRestoreVerified(true, true, 0, 0), logFailure)

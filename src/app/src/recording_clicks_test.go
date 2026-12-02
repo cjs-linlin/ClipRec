@@ -187,8 +187,8 @@ func TestHighContrastClickColorFlashAndDoubleRings(t *testing.T) {
 			inside = lit
 			if lit {
 				a := float64(pixels[i+3])
-				if math.Abs(float64(pixels[i+2])/a-239.0/255) > .025 || math.Abs(float64(pixels[i+1])/a-68.0/255) > .025 || pixels[i] != pixels[i+1] {
-					t.Fatal("click ring is not #EF4444")
+				if math.Abs(float64(pixels[i+2])/a-220.0/255) > .025 || math.Abs(float64(pixels[i+1])/a-38.0/255) > .025 || pixels[i] != pixels[i+1] {
+					t.Fatal("click ring is not #DC2626 or was premultiplied twice")
 				}
 			}
 		}
@@ -202,5 +202,82 @@ func TestHighContrastClickColorFlashAndDoubleRings(t *testing.T) {
 		if !renderRecordingClick(p, region, now.Add(279*time.Millisecond), pixels) || renderRecordingClick(p, region, now.Add(280*time.Millisecond), pixels) {
 			t.Fatal("click lifetime is not exactly 280ms")
 		}
+	}
+}
+
+func TestClickLargeOpaqueRingRemainsHighContrastBeforeFade(t *testing.T) {
+	born := time.Unix(1700000000, 0)
+	p := recordingClickPulse{ID: 1, Born: born}
+	pixels := make([]byte, clickSurfaceSize*clickSurfaceSize*4)
+	region := PointRect{-100, -100, 200, 200}
+	for _, age := range []time.Duration{0, 90 * time.Millisecond, 150 * time.Millisecond} {
+		if !renderRecordingClick(p, region, born.Add(age), pixels) {
+			t.Fatal("visible ring missing")
+		}
+		maxAlpha, maxRed := byte(0), byte(0)
+		for x := clickSurfaceSize/2 + 6; x < clickSurfaceSize; x++ {
+			i := ((clickSurfaceSize/2)*clickSurfaceSize + x) * 4
+			if pixels[i+3] > maxAlpha {
+				maxAlpha, maxRed = pixels[i+3], pixels[i+2]
+			}
+		}
+		if maxAlpha < 242 || maxRed < 205 {
+			t.Fatalf("age=%v alpha=%d red=%d; initial ring is too faint", age, maxAlpha, maxRed)
+		}
+	}
+	for _, strong := range []bool{false, true} {
+		p.Strong = strong
+		renderRecordingClick(p, region, born.Add(150*time.Millisecond), pixels)
+		left, right := clickSurfaceSize, -1
+		for y := 0; y < clickSurfaceSize; y++ {
+			for x := 0; x < clickSurfaceSize; x++ {
+				if pixels[(y*clickSurfaceSize+x)*4+3] >= 200 {
+					left = min(left, x)
+					right = max(right, x)
+				}
+			}
+		}
+		if diameter := right - left + 1; diameter < 70 || diameter > 90 {
+			t.Fatalf("strong=%v diameter=%d", strong, diameter)
+		}
+		// The right outer ring's coverage is 4–5 physical pixels, independent
+		// of the inner ring and of the now-expired center flash.
+		lit := 0
+		for x := clickSurfaceSize/2 + 30; x < clickSurfaceSize; x++ {
+			if pixels[((clickSurfaceSize/2)*clickSurfaceSize+x)*4+3] > 100 {
+				lit++
+			}
+		}
+		if lit < 4 || lit > 5 {
+			t.Fatalf("outer ring width=%d", lit)
+		}
+	}
+	renderRecordingClick(p, region, born.Add(240*time.Millisecond), pixels)
+	maxAlpha := byte(0)
+	for i := 3; i < len(pixels); i += 4 {
+		maxAlpha = max(maxAlpha, pixels[i])
+	}
+	if maxAlpha == 0 || maxAlpha >= 242 {
+		t.Fatal("tail does not fade smoothly")
+	}
+}
+
+func TestClickFadingPixelsArePremultipliedOnlyOnce(t *testing.T) {
+	born := time.Unix(1700000000, 0)
+	pixels := make([]byte, clickSurfaceSize*clickSurfaceSize*4)
+	renderRecordingClick(recordingClickPulse{ID: 1, Born: born, Strong: true}, PointRect{-100, -100, 200, 200}, born.Add(230*time.Millisecond), pixels)
+	checked := 0
+	for i := 0; i < len(pixels); i += 4 {
+		a := float64(pixels[i+3])
+		if a < 32 || a > 150 {
+			continue
+		}
+		if math.Abs(float64(pixels[i+2])/a-220.0/255) > .025 || math.Abs(float64(pixels[i+1])/a-38.0/255) > .025 || pixels[i] != pixels[i+1] {
+			t.Fatal("fading red has an extra alpha multiplication")
+		}
+		checked++
+	}
+	if checked < 50 {
+		t.Fatal("insufficient low-alpha ring samples")
 	}
 }

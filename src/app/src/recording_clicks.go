@@ -168,11 +168,12 @@ func renderRecordingClick(p recordingClickPulse, region PointRect, now time.Time
 		return false
 	}
 	t := float64(age) / float64(duration)
-	radius := 6 + 18*(1-math.Pow(1-t, 3))
-	opacity := .90 * (1 - t) * (1 - t)
-	if p.Strong {
-		radius = 7 + 23*(1-math.Pow(1-t, 3))
-	}
+	// The native surface already uses AC_SRC_ALPHA with constant alpha 255.
+	// Keep the first half visibly opaque; only premultiply RGB once below.
+	// A 42px radius plus the 4.5px stroke stays inside the 96px surface.
+	radius := 8 + 34*(1-math.Pow(1-t, 3))
+	fade := clampClick((t - .55) / .45)
+	opacity := .99 * (1 - fade*fade*(3-2*fade))
 	for y := 0; y < clickSurfaceSize; y++ {
 		for x := 0; x < clickSurfaceSize; x++ {
 			sx, sy := int64(p.X)+int64(x-clickSurfaceSize/2), int64(p.Y)+int64(y-clickSurfaceSize/2)
@@ -180,16 +181,17 @@ func renderRecordingClick(p recordingClickPulse, region PointRect, now time.Time
 				continue
 			}
 			distance := math.Hypot(float64(x-clickSurfaceSize/2)+.5, float64(y-clickSurfaceSize/2)+.5)
-			coverage := clampClick(2.25 - math.Abs(distance-radius)) // 3.5px plus antialiasing.
+			coverage := clampClick(2.75 - math.Abs(distance-radius)) // 4.5px plus antialiasing.
 			if p.Strong {
-				coverage = math.Max(coverage, clampClick(2.25-math.Abs(distance-radius*.58)))
+				coverage = math.Max(coverage, clampClick(2.75-math.Abs(distance-radius*.58)))
 			}
 			alpha := opacity * coverage
 			i := (y*clickSurfaceSize + x) * 4
-			recordingPixelOver(pixels, i, 239, 68, 68, alpha)
+			recordingPixelOver(pixels, i, 220, 38, 38, alpha)
 			if age < 65*time.Millisecond {
-				flash := .90 * (1 - float64(age)/float64(65*time.Millisecond))
-				recordingPixelOver(pixels, i, 255, 245, 245, flash*clampClick(3-distance))
+				flash := .99 * (1 - float64(age)/float64(65*time.Millisecond))
+				recordingPixelOver(pixels, i, 220, 38, 38, flash*clampClick(5.5-distance))
+				recordingPixelOver(pixels, i, 255, 245, 245, flash*clampClick(2.5-distance))
 			}
 		}
 	}

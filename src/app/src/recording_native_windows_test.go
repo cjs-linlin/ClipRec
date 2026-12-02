@@ -13,6 +13,35 @@ import (
 	"unsafe"
 )
 
+func TestAnnotationThresholdTracksCurrentPresentedF2View(t *testing.T) {
+	oldState, oldRegion, oldView := toolbarState, selected, presentedRecordingView.Load()
+	defer func() { toolbarState, selected = oldState, oldRegion; presentedRecordingView.Store(oldView) }()
+	selected = PointRect{-100, -100, 400, 400}
+	for _, zoomAtRelease := range []bool{true, false} {
+		toolbarState = recordingToolState{placing: true, annotation: annotationArrow}
+		presentedRecordingView.Store(nil)
+		if !zoomAtRelease {
+			presentedRecordingView.Store(&recordingViewTransform{selected, ZoomViewport{Width: 600, Height: 600, SX: 1.5, SY: 1.5}})
+		}
+		syncRecordingAnnotationScale()
+		toolbarState.input(inputLeftDown, selected, 0, 0)
+		toolbarState.input(inputMove, selected, 11, 0)
+		if zoomAtRelease {
+			presentedRecordingView.Store(&recordingViewTransform{selected, ZoomViewport{Width: 600, Height: 600, SX: 1.5, SY: 1.5}})
+		} else {
+			presentedRecordingView.Store(nil)
+		}
+		syncRecordingAnnotationScale()
+		toolbarState.input(inputLeftUp, selected, 11, 0)
+		if (toolbarState.sticker != nil) != zoomAtRelease {
+			t.Fatal("16px threshold used the start scale instead of current visible scale")
+		}
+		if zoomAtRelease && toolbarState.stickerArrow != (recordingArrow{0, 0, 11, 0}) {
+			t.Fatal("F2 threshold rewrote source endpoints")
+		}
+	}
+}
+
 func TestCleanupRetainsConsumedInputUntilRelease(t *testing.T) {
 	previousTools, previousState, previousCursor := recordTools, toolbarState, recordCursor
 	defer func() { recordTools, toolbarState, recordCursor = previousTools, previousState, previousCursor }()
@@ -83,7 +112,7 @@ func TestToolbarNativeOffscreenRendering(t *testing.T) {
 			}
 			buttonX := 12
 			if state.recording {
-				buttonX = 252
+				buttonX = 424
 			}
 			if got := output.NRGBAAt(buttonX, 20); got != (color.NRGBA{197, 61, 76, 255}) {
 				t.Fatalf("primary button=%v", got)

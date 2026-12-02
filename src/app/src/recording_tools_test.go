@@ -14,9 +14,10 @@ func TestToolbarHitRequiresButtonAndBothCoordinates(t *testing.T) {
 		{false, 20, 20, toolStart}, {false, 180, 20, toolCancel},
 		{false, 155, 20, toolNone}, {false, 20, 0, toolNone},
 		{true, 120, 20, toolMouse}, {true, 160, 20, toolAnnotate},
-		{true, 200, 20, toolFrame}, {true, 260, 20, toolStop},
+		{true, 200, 20, toolFrame}, {true, 260, 20, toolPause},
+		{true, 350, 20, toolDiscard}, {true, 430, 20, toolStop},
 		{true, 20, 20, toolNone}, {true, 240, 20, toolNone},
-		{true, 260, 55, toolNone}, {true, 346, 20, toolNone},
+		{true, 260, 55, toolNone}, {true, 410, 20, toolNone},
 	} {
 		if got := toolbarHit(tc.recording, tc.x, tc.y); got != tc.want {
 			t.Errorf("hit(%v, %d, %d)=%v, want %v", tc.recording, tc.x, tc.y, got, tc.want)
@@ -90,41 +91,38 @@ func TestAnnotationLifecycleDoesNotReviveExpiredSticker(t *testing.T) {
 	}
 	s := recordingToolState{placing: true}
 	r := PointRect{0, 0, 200, 200}
-	s.place(r, 100, 100, 96, 96)
+	s.input(inputLeftDown, r, 50, 50)
+	s.input(inputLeftUp, r, 110, 90)
 	first := s.revision
 	s.placing = true
-	s.place(r, 100, 100, 96, 96)
+	s.input(inputLeftDown, r, 50, 50)
+	s.input(inputLeftUp, r, 110, 90)
 	if s.revision != first+1 {
 		t.Fatal("same-position replacement did not restart lifecycle")
 	}
 }
 
-func TestPlacementCancelAndReplacementPreservePointer(t *testing.T) {
+func TestDraggedArrowAllDirectionsAndSourceEndpoints(t *testing.T) {
 	r := PointRect{-1200, -200, 800, 600}
-	s := recordingToolState{placing: true}
-	if !s.place(r, -1199, -199, 96, 96) || s.placing {
-		t.Fatalf("one-shot placement lost previous mode: %+v", s)
-	}
-	first := *s.sticker
-	if first.X < r.X || first.Y < r.Y {
-		t.Fatal("sticker escaped region")
-	}
-	s.placing = true
-	if !s.place(r, -401, 399, 96, 96) || *s.sticker == first {
-		t.Fatal("did not replace sticker")
-	}
-	if s.sticker.X+s.sticker.W > r.X+r.W || s.sticker.Y+s.sticker.H > r.Y+r.H {
-		t.Fatal("sticker escaped bottom/right edge")
-	}
-	retained := *s.sticker
-	s.placing = true
-	if s.place(r, -400, 399, 96, 96) || s.placing || *s.sticker != retained {
-		t.Fatal("outside click must cancel without replacing sticker")
-	}
-	s.placing = true
-	s.cancelPlacement()
-	if s.placing || *s.sticker != retained {
-		t.Fatal("cancel changed pointer or old sticker")
+	for _, offset := range [][2]int{{100, 0}, {-100, 0}, {0, 100}, {0, -100}, {70, 70}, {-70, 70}, {70, -70}, {-70, -70}} {
+		s := recordingToolState{placing: true, annotation: annotationArrow}
+		s.input(inputLeftDown, r, -800, 100)
+		if s.sticker != nil || !s.dragging {
+			t.Fatal("single down placed a fixed arrow")
+		}
+		x, y := -800+offset[0], 100+offset[1]
+		if consumed, _ := s.input(inputMove, r, x, y); consumed {
+			t.Fatal("cursor froze during drawing")
+		}
+		s.input(inputLeftUp, r, x, y)
+		if s.sticker == nil || s.stickerKind != annotationArrow || s.stickerArrow != (recordingArrow{-800, 100, x, y}) || s.placing {
+			t.Fatalf("drag endpoints lost: %+v", s)
+		}
+		before := s.stickerArrow
+		s.dragScaleX, s.dragScaleY = 1.5, 1.5 // switching F2 must not rewrite saved endpoints.
+		if s.stickerArrow != before {
+			t.Fatal("F2 moved committed arrow")
+		}
 	}
 }
 
@@ -135,13 +133,16 @@ func TestPlacementCancellationConsumesMatchedClickOnly(t *testing.T) {
 		x, y        int
 		wantSticker bool
 	}{
-		{inputLeftDown, 200, 200, true},
+		{inputLeftDown, 200, 200, false},
 		{inputLeftDown, 99, 200, false},
 		{inputRightDown, 200, 200, false},
 		{inputEscape, 0, 0, false},
 	} {
 		s := recordingToolState{placing: true}
 		consumed, changed := s.input(tc.kind, r, tc.x, tc.y)
+		if s.dragging {
+			s.input(inputEscape, r, tc.x, tc.y)
+		}
 		if !consumed || !changed || s.placing || (s.sticker != nil) != tc.wantSticker {
 			t.Fatalf("invalid placement exit: %+v", s)
 		}
@@ -156,6 +157,37 @@ func TestPlacementCancellationConsumesMatchedClickOnly(t *testing.T) {
 		}
 		if consumed, _ := s.input(inputLeftDown, r, 200, 200); consumed {
 			t.Fatal("normal click swallowed after placement ended")
+		}
+	}
+}
+
+func TestArrowShortDragAndF2ThresholdCancellation(t *testing.T) {
+	r := PointRect{-100, -100, 400, 400}
+	for _, sample := range []struct {
+		x, y   int
+		sx, sy float64
+		valid  bool
+	}{{0, 0, 1, 1, false}, {15, 0, 1, 1, false}, {16, 0, 1, 1, true}, {11, 11, 1, 1, false}, {12, 12, 1, 1, true}, {11, 0, 1.5, 1.5, true}} {
+		s := recordingToolState{placing: true, annotation: annotationArrow, dragScaleX: sample.sx, dragScaleY: sample.sy}
+		s.input(inputLeftDown, r, 0, 0)
+		s.input(inputMove, r, sample.x, sample.y)
+		s.input(inputLeftUp, r, sample.x, sample.y)
+		if (s.sticker != nil) != sample.valid {
+			t.Fatalf("short drag validation %+v -> %+v", sample, s)
+		}
+	}
+	for _, cancel := range []toolInput{inputEscape, inputRightDown} {
+		s := recordingToolState{placing: true, annotation: annotationArrow}
+		s.input(inputLeftDown, r, 0, 0)
+		s.input(inputMove, r, 50, 40)
+		s.input(cancel, r, 50, 40)
+		if consumed, _ := s.input(inputLeftUp, r, 80, 70); !consumed || s.sticker != nil || s.dragging || s.placing {
+			t.Fatal("canceled arrow leaked or committed")
+		}
+		if cancel == inputRightDown {
+			if consumed, _ := s.input(inputRightUp, r, 80, 70); !consumed {
+				t.Fatal("right cancellation leaked up")
+			}
 		}
 	}
 }

@@ -5,11 +5,47 @@ import (
 	"image/color"
 	"image/draw"
 	"image/png"
+	"math"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 )
+
+func TestDraggedArrowRasterFollowsEndpointInEveryDirection(t *testing.T) {
+	for _, delta := range [][2]int{{100, 0}, {-100, 0}, {0, 100}, {0, -100}, {80, 80}, {-80, 80}, {80, -80}, {-80, -80}} {
+		line := recordingArrow{-700, 100, -700 + delta[0], 100 + delta[1]}
+		bounds := line.bounds()
+		pixels, err := draggedArrowPixels(bounds, line)
+		if err != nil {
+			t.Fatal(err)
+		}
+		nearStart, nearEnd := 0, 0
+		for y := 0; y < bounds.H; y++ {
+			for x := 0; x < bounds.W; x++ {
+				i := (y*bounds.W + x) * 4
+				a := pixels[i+3]
+				if pixels[i] > a || pixels[i+1] > a || pixels[i+2] > a {
+					t.Fatal("arrow not premultiplied")
+				}
+				if a < 127 || int(pixels[i+2]) < 2*int(pixels[i+1]) {
+					continue
+				}
+				px, py := float64(bounds.X+x)+.5, float64(bounds.Y+y)+.5
+				d0, d1 := math.Hypot(px-float64(line.X1), py-float64(line.Y1)), math.Hypot(px-float64(line.X2), py-float64(line.Y2))
+				if d0 >= 7 && d0 <= 25 {
+					nearStart++
+				}
+				if d1 >= 7 && d1 <= 25 {
+					nearEnd++
+				}
+			}
+		}
+		if nearEnd*10 < nearStart*13 {
+			t.Fatalf("head does not follow drag end %v: start=%d end=%d", delta, nearStart, nearEnd)
+		}
+	}
+}
 
 func TestPNGConversionPremultipliesExactlyOnce(t *testing.T) {
 	nonPremultiplied := image.NewNRGBA(image.Rect(0, 0, 2, 1))

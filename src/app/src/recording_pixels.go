@@ -58,6 +58,60 @@ func arrowPixels(width, height int) ([]byte, error) {
 	return pixels, nil
 }
 
+// Rasterize the actual drag endpoints in source-screen coordinates. Work on
+// narrow row spans near the shaft/head, not the whole bounding-box interior;
+// a long diagonal arrow must not stall the native hook's message pump.
+func draggedArrowPixels(bounds PointRect, arrow recordingArrow) ([]byte, error) {
+	w, h := bounds.W, bounds.H
+	if w <= 0 || h <= 0 || w > 32768 || h > 32768 || int64(w)*int64(h) > 64000000 {
+		return nil, fmt.Errorf("箭头画布尺寸无效")
+	}
+	a := recordingVectorPoint{float64(arrow.X1 - bounds.X), float64(arrow.Y1 - bounds.Y)}
+	b := recordingVectorPoint{float64(arrow.X2 - bounds.X), float64(arrow.Y2 - bounds.Y)}
+	dx, dy := b.x-a.x, b.y-a.y
+	length := math.Hypot(dx, dy)
+	pixels := make([]byte, w*h*4)
+	if length < .001 {
+		return pixels, nil
+	}
+	ux, uy := dx/length, dy/length
+	head := math.Min(24, math.Max(12, length*.22))
+	c := recordingVectorPoint{b.x - head*(ux*.866-uy*.5), b.y - head*(uy*.866+ux*.5)}
+	d := recordingVectorPoint{b.x - head*(ux*.866+uy*.5), b.y - head*(uy*.866-ux*.5)}
+	segments := [3][2]recordingVectorPoint{{a, b}, {c, b}, {d, b}}
+	distance := func(x, y float64) float64 {
+		return math.Min(recordingSegmentDistance(x, y, a, b), math.Min(recordingSegmentDistance(x, y, c, b), recordingSegmentDistance(x, y, d, b))) - 3
+	}
+	for y := 0; y < h; y++ {
+		lo, hi := w, -1
+		for _, s := range segments {
+			p, q := s[0], s[1]
+			py := float64(y) + .5
+			if py < math.Min(p.y, q.y)-14 || py > math.Max(p.y, q.y)+14 {
+				continue
+			}
+			x0, x1 := p.x, q.x
+			if math.Abs(q.y-p.y) > .001 {
+				t0 := math.Max(0, math.Min(1, (py-14-p.y)/(q.y-p.y)))
+				t1 := math.Max(0, math.Min(1, (py+14-p.y)/(q.y-p.y)))
+				x0, x1 = p.x+t0*(q.x-p.x), p.x+t1*(q.x-p.x)
+			}
+			lo = min(lo, max(0, int(math.Floor(math.Min(x0, x1)-14))))
+			hi = max(hi, min(w-1, int(math.Ceil(math.Max(x0, x1)+14))))
+		}
+		for x := lo; x <= hi; x++ {
+			px, py := float64(x)+.5, float64(y)+.5
+			i := (y*w + x) * 4
+			shadow := math.Max(0, distance(px, py-2))
+			if shadow < 9 {
+				recordingPixelOver(pixels, i, 0, 0, 0, .22*math.Exp(-shadow*shadow/10))
+			}
+			recordingPixelOver(pixels, i, 239, 68, 68, recordingCoverage(distance(px, py)))
+		}
+	}
+	return pixels, nil
+}
+
 // The logical rectangle lies six pixels inside the native layer. The caller
 // expands its bounds by recordingFramePadding, keeping the stroke on the exact
 // drag rectangle while leaving room for the shadow. Interior pixels stay zero.

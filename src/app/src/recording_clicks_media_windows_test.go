@@ -17,6 +17,10 @@ import (
 )
 
 func clickRasterImage(p recordingClickPulse, at time.Time) *image.RGBA {
+	return clickRasterImageOn(p, at, color.RGBA{20, 25, 30, 255})
+}
+
+func clickRasterImageOn(p recordingClickPulse, at time.Time, background color.RGBA) *image.RGBA {
 	pixels := make([]byte, clickSurfaceSize*clickSurfaceSize*4)
 	renderRecordingClick(p, PointRect{0, 0, 160, 120}, at, pixels)
 	layer := image.NewRGBA(image.Rect(0, 0, clickSurfaceSize, clickSurfaceSize))
@@ -24,7 +28,7 @@ func clickRasterImage(p recordingClickPulse, at time.Time) *image.RGBA {
 		layer.Pix[i], layer.Pix[i+1], layer.Pix[i+2], layer.Pix[i+3] = pixels[i+2], pixels[i+1], pixels[i], pixels[i+3]
 	}
 	output := image.NewRGBA(image.Rect(0, 0, 160, 120))
-	draw.Draw(output, output.Bounds(), image.NewUniform(color.RGBA{20, 25, 30, 255}), image.Point{}, draw.Src)
+	draw.Draw(output, output.Bounds(), image.NewUniform(background), image.Point{}, draw.Src)
 	draw.Draw(output, image.Rect(32, 12, 128, 108), layer, image.Point{}, draw.Over)
 	return output
 }
@@ -39,9 +43,14 @@ func TestClickOfflineAnimationMedia(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	strip := image.NewRGBA(image.Rect(0, 0, 160*6, 120*2))
+	strip := image.NewRGBA(image.Rect(0, 0, 160*6, 120*4))
 	born := time.Unix(1700000000, 0)
-	for variant, strong := range []bool{false, true} {
+	for variant := 0; variant < 4; variant++ {
+		strong := variant%2 != 0
+		background := color.RGBA{20, 25, 30, 255}
+		if variant >= 2 {
+			background = color.RGBA{255, 255, 255, 255}
+		}
 		dir := t.TempDir()
 		p := recordingClickPulse{ID: 1, X: 80, Y: 60, Born: born, Strong: strong}
 		for frame := 0; frame < 30; frame++ {
@@ -49,7 +58,7 @@ func TestClickOfflineAnimationMedia(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = png.Encode(file, clickRasterImage(p, born.Add(time.Duration(frame)*time.Second/60)))
+			err = png.Encode(file, clickRasterImageOn(p, born.Add(time.Duration(frame)*time.Second/60), background))
 			file.Close()
 			if err != nil {
 				t.Fatal(err)
@@ -66,21 +75,28 @@ func TestClickOfflineAnimationMedia(t *testing.T) {
 		if err != nil || len(frames) != 30 || math.Abs(frames[len(frames)-1]-29.0/60) > .002 {
 			t.Fatalf("60fps animation PTS: %v %v", frames, err)
 		}
-		pixels, err := foundationProbePixels(ffmpeg, video, 95, 60)
+		// 38px off center is crossed by the expanded outer ring near 150ms,
+		// while alpha is still held near one; inspect decoded H264 pixels.
+		pixels, err := foundationProbePixels(ffmpeg, video, 118, 60)
 		if err != nil || len(pixels) != 90 {
 			t.Fatalf("decoded pixel stream: %d %v", len(pixels), err)
 		}
-		maxRed := byte(0)
-		for i := 0; i < 54; i += 3 {
-			if pixels[i] > maxRed {
-				maxRed = pixels[i]
+		maxContrast := 0
+		for frame := 5; frame < 13; frame++ {
+			i := frame * 3
+			contrast := int(pixels[i]) - max(int(pixels[i+1]), int(pixels[i+2]))
+			maxContrast = max(maxContrast, contrast)
+		}
+		if maxContrast < 115 {
+			t.Fatalf("variant=%d expanded ring lost encoded contrast: %d", variant, maxContrast)
+		}
+		for channel, want := range []byte{background.R, background.G, background.B} {
+			if abs := math.Abs(float64(pixels[87+channel]) - float64(want)); abs > 8 {
+				t.Fatalf("variant=%d feedback did not fade: final pixel=%v", variant, pixels[87:90])
 			}
 		}
-		if maxRed < 65 || pixels[87] > 35 {
-			t.Fatal("feedback did not appear and fade in encoded video")
-		}
 		for index, millis := range []int{0, 50, 100, 180, 240, 300} {
-			frame := clickRasterImage(p, born.Add(time.Duration(millis)*time.Millisecond))
+			frame := clickRasterImageOn(p, born.Add(time.Duration(millis)*time.Millisecond), background)
 			draw.Draw(strip, image.Rect(index*160, variant*120, (index+1)*160, (variant+1)*120), frame, image.Point{}, draw.Src)
 		}
 		if artifact != "" {

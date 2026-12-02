@@ -30,6 +30,7 @@ type recordingToolRuntime struct {
 	born           time.Time
 	kind           annotationKind
 	alpha          byte
+	arrow          recordingArrow
 	surface        rpDIB
 }
 
@@ -115,6 +116,9 @@ func recordingToolbarAction(action toolbarAction) {
 // Low-level hooks run on the installing UI thread. They only update small
 // state and post a message: PNG decoding/window allocation never block a hook.
 func recordingMouseHook(code int, wparam, lparam uintptr) uintptr {
+	if recordTools.active {
+		syncRecordingAnnotationScale()
+	}
 	if code >= 0 {
 		kind, release := inputLeftUp, uint32(wparam) == WM_LBUTTONUP
 		if uint32(wparam) == WM_RBUTTONUP {
@@ -161,6 +165,11 @@ func recordingMouseHook(code int, wparam, lparam uintptr) uintptr {
 			}
 			return call(pCallNextHookEx, 0, uintptr(code), wparam, lparam)
 		}
+		if kind == inputLeftDown && toolbarState.placing {
+			// POINT is source-screen input, not the already-scaled visible
+			// cursor position. Store source endpoints once, then let the live
+			// layer apply the same forward transform to cursor and annotation.
+		}
 		consumed, changed := toolbarState.input(kind, selected, int(point.X), int(point.Y))
 		if changed && kind != inputMove {
 			call(pPostMessage, hostWnd, WM_RECORD_TOOLS, 0, 0)
@@ -171,6 +180,13 @@ func recordingMouseHook(code int, wparam, lparam uintptr) uintptr {
 		}
 	}
 	return call(pCallNextHookEx, 0, uintptr(code), wparam, lparam)
+}
+
+func syncRecordingAnnotationScale() {
+	toolbarState.dragScaleX, toolbarState.dragScaleY = 1, 1
+	if view := presentedRecordingView.Load(); view != nil && view.Region == selected {
+		toolbarState.dragScaleX, toolbarState.dragScaleY = view.View.SX, view.View.SY
+	}
 }
 
 func recordingToolKey(key uint32, down, up bool) bool {
@@ -206,26 +222,27 @@ func refreshRecordingTools() {
 }
 
 func animateRecordingAnnotations(now time.Time) {
+	syncRecordingAnnotationScale()
 	if toolbarState.revision != recordTools.revision {
 		recordTools.revision, recordTools.born = toolbarState.revision, now
 	}
 	var bounds PointRect
+	arrow := toolbarState.stickerArrow
 	kind, alpha, visible := toolbarState.stickerKind, byte(255), false
 	if toolbarState.sticker != nil {
-		scale, a, alive := recordingAnnotationVisual(now.Sub(recordTools.born))
+		_, a, alive := recordingAnnotationVisual(now.Sub(recordTools.born))
 		if !alive {
 			toolbarState.sticker = nil
 		} else {
 			bounds, alpha, visible = *toolbarState.sticker, a, true
-			if kind == annotationArrow {
-				w, h := int(float64(bounds.W)*scale+.5), int(float64(bounds.H)*scale+.5)
-				bounds = PointRect{bounds.X + (bounds.W-w)/2, bounds.Y + (bounds.H-h)/2, w, h}
-			}
 		}
 	}
 	if toolbarState.dragging {
-		bounds, kind, alpha = toolbarState.dragRect, annotationFrame, 255
-		visible = bounds.W >= minimumAnnotationFrame && bounds.H >= minimumAnnotationFrame
+		bounds, kind, alpha, arrow = toolbarState.dragRect, toolbarState.annotation, 255, toolbarState.dragArrow
+		if kind == annotationArrow {
+			bounds = arrow.bounds()
+		}
+		visible = toolbarState.validDrag()
 	}
 	visible = visible && recordTools.active
 	if visible {
@@ -233,10 +250,11 @@ func animateRecordingAnnotations(now time.Time) {
 			bounds = PointRect{bounds.X - recordingFramePadding, bounds.Y - recordingFramePadding, bounds.W + 2*recordingFramePadding, bounds.H + 2*recordingFramePadding}
 		}
 		var err error
-		if recordTools.displayed == nil || *recordTools.displayed != bounds || recordTools.kind != kind {
-			err = showRecordingAnnotation(bounds, kind, alpha)
+		if recordTools.displayed == nil || *recordTools.displayed != bounds || recordTools.kind != kind || (kind == annotationArrow && recordTools.arrow != arrow) {
+			err = showRecordingAnnotation(bounds, kind, arrow, alpha)
 			if err == nil {
 				recordTools.displayed, recordTools.kind, recordTools.alpha = &bounds, kind, alpha
+				recordTools.arrow = arrow
 			}
 		} else if recordTools.alpha != alpha {
 			err = setRecordingStickerOpacity(recordTools.stickerWnd, alpha)
@@ -288,13 +306,13 @@ type bitmapInfoHeader struct {
 	ClrUsed, ClrImportant        uint32
 }
 
-func showRecordingAnnotation(bounds PointRect, kind annotationKind, alpha byte) error {
+func showRecordingAnnotation(bounds PointRect, kind annotationKind, arrow recordingArrow, alpha byte) error {
 	var pixels []byte
 	var err error
 	if kind == annotationFrame {
 		pixels = recordingFramePixels(bounds.W, bounds.H)
 	} else {
-		pixels, err = arrowPixels(bounds.W, bounds.H)
+		pixels, err = draggedArrowPixels(bounds, arrow)
 	}
 	if err != nil {
 		return err

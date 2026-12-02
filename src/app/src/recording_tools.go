@@ -1,6 +1,9 @@
 package main
 
-import "time"
+import (
+	"math"
+	"time"
+)
 
 // Tools and annotations are local to one recording, never persisted.
 type toolbarAction uint8
@@ -12,6 +15,8 @@ const (
 	toolMouse
 	toolAnnotate
 	toolFrame
+	toolPause
+	toolDiscard
 	toolStop
 )
 
@@ -29,6 +34,20 @@ type toolButton struct {
 
 const toolbarHeight = 56
 const minimumAnnotationFrame = 12
+const minimumAnnotationArrow = 16
+const recordingArrowPadding = 24
+
+type recordingArrow struct{ X1, Y1, X2, Y2 int }
+
+func (a recordingArrow) bounds() PointRect {
+	return PointRect{min(a.X1, a.X2) - recordingArrowPadding, min(a.Y1, a.Y2) - recordingArrowPadding, absRecordingInt(a.X2-a.X1) + 2*recordingArrowPadding, absRecordingInt(a.Y2-a.Y1) + 2*recordingArrowPadding}
+}
+func absRecordingInt(n int) int {
+	if n < 0 {
+		return -n
+	}
+	return n
+}
 
 const annotationHold = 2 * time.Second
 const annotationFade = 250 * time.Millisecond
@@ -55,11 +74,13 @@ func toolbarLayout(recording bool) (int, []toolButton) {
 	if !recording {
 		return 240, []toolButton{{toolStart, PointRect{8, 8, 144, 40}}, {toolCancel, PointRect{160, 8, 72, 40}}}
 	}
-	return 354, []toolButton{
+	return 526, []toolButton{
 		{toolMouse, PointRect{112, 8, 36, 40}},
 		{toolAnnotate, PointRect{152, 8, 36, 40}},
 		{toolFrame, PointRect{192, 8, 36, 40}},
-		{toolStop, PointRect{248, 8, 98, 40}},
+		{toolPause, PointRect{244, 8, 76, 40}},
+		{toolDiscard, PointRect{328, 8, 76, 40}},
+		{toolStop, PointRect{420, 8, 98, 40}},
 	}
 }
 
@@ -82,6 +103,8 @@ type recordingToolState struct {
 	annotation, stickerKind   annotationKind
 	anchorX, anchorY          int
 	dragRect                  PointRect
+	dragArrow, stickerArrow   recordingArrow
+	dragScaleX, dragScaleY    float64
 	sticker                   *PointRect
 	revision                  uint64
 	swallowLeft, swallowRight bool
@@ -89,24 +112,24 @@ type recordingToolState struct {
 
 func (s *recordingToolState) cancelPlacement() { s.placing, s.dragging = false, false }
 
-func (s *recordingToolState) place(r PointRect, x, y, width, height int) bool {
-	if !s.placing {
-		return false
-	}
-	s.cancelPlacement()
-	if !containsPoint(r, x, y) {
-		return false
-	}
-	width, height = min(width, r.W), min(height, r.H)
-	bounds := PointRect{max(r.X, min(x-width/2, r.X+r.W-width)), max(r.Y, min(y-height/2, r.Y+r.H-height)), width, height}
-	s.sticker, s.stickerKind = &bounds, annotationArrow
-	s.revision++
-	return true
-}
-
 func (s *recordingToolState) updateDrag(r PointRect, x, y int) {
 	x, y = max(r.X, min(x, r.X+r.W)), max(r.Y, min(y, r.Y+r.H))
 	s.dragRect = PointRect{min(s.anchorX, x), min(s.anchorY, y), max(s.anchorX, x) - min(s.anchorX, x), max(s.anchorY, y) - min(s.anchorY, y)}
+	s.dragArrow = recordingArrow{s.anchorX, s.anchorY, x, y}
+}
+
+func (s *recordingToolState) validDrag() bool {
+	sx, sy := s.dragScaleX, s.dragScaleY
+	if sx <= 0 {
+		sx = 1
+	}
+	if sy <= 0 {
+		sy = 1
+	}
+	if s.annotation == annotationArrow {
+		return math.Hypot(float64(s.dragArrow.X2-s.dragArrow.X1)*sx, float64(s.dragArrow.Y2-s.dragArrow.Y1)*sy) >= minimumAnnotationArrow
+	}
+	return float64(s.dragRect.W)*sx >= minimumAnnotationFrame && float64(s.dragRect.H)*sy >= minimumAnnotationFrame
 }
 
 type toolInput uint8
@@ -127,9 +150,12 @@ func (s *recordingToolState) input(kind toolInput, r PointRect, x, y int) (consu
 		if s.dragging {
 			s.updateDrag(r, x, y)
 			s.cancelPlacement()
-			if s.dragRect.W >= minimumAnnotationFrame && s.dragRect.H >= minimumAnnotationFrame {
+			if s.validDrag() {
 				bounds := s.dragRect
-				s.sticker, s.stickerKind = &bounds, annotationFrame
+				if s.annotation == annotationArrow {
+					bounds = s.dragArrow.bounds()
+				}
+				s.sticker, s.stickerKind, s.stickerArrow = &bounds, s.annotation, s.dragArrow
 				s.revision++
 			}
 			return true, true
@@ -154,13 +180,11 @@ func (s *recordingToolState) input(kind toolInput, r PointRect, x, y int) (consu
 		}
 	case inputLeftDown:
 		s.swallowLeft = true
-		if s.annotation == annotationFrame && containsPoint(r, x, y) {
+		if containsPoint(r, x, y) {
 			s.anchorX, s.anchorY, s.dragging = x, y, true
 			s.updateDrag(r, x, y)
-		} else if s.annotation == annotationFrame {
-			s.cancelPlacement()
 		} else {
-			s.place(r, x, y, 96, 96)
+			s.cancelPlacement()
 		}
 		return true, true
 	case inputRightDown:

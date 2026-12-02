@@ -6,6 +6,7 @@ import (
 	"math"
 	"runtime"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -14,6 +15,34 @@ type recordingPreviewFrame struct {
 	Active  bool
 	Toolbar PointRect
 }
+
+// The LL hook supplies source-screen coordinates. The visible F2 cursor is
+// forward(source), since cursor and source pixels are scaled together. Only
+// coordinates originating in a visible view are inverted; inverting LL raw
+// input again would move an annotation away from its visible cursor.
+type recordingViewTransform struct {
+	Region PointRect
+	View   ZoomViewport
+}
+
+var presentedRecordingView atomic.Pointer[recordingViewTransform]
+
+func (t recordingViewTransform) visible(x, y float64) (float64, float64) {
+	return float64(t.Region.X) + (x-float64(t.Region.X))*t.View.SX - float64(t.View.X), float64(t.Region.Y) + (y-float64(t.Region.Y))*t.View.SY - float64(t.View.Y)
+}
+func (t recordingViewTransform) source(x, y float64) (float64, float64) {
+	return float64(t.Region.X) + (x-float64(t.Region.X)+float64(t.View.X))/t.View.SX, float64(t.Region.Y) + (y-float64(t.Region.Y)+float64(t.View.Y))/t.View.SY
+}
+
+func recordingPreviewToolbarHit(r, toolbar PointRect, v ZoomViewport, x, y int32) bool {
+	t := recordingViewTransform{r, v}
+	vx, vy := t.visible(float64(x), float64(y))
+	inside := func(px, py float64) bool {
+		return toolbar.W > 0 && toolbar.H > 0 && px >= float64(toolbar.X) && px < float64(toolbar.X+toolbar.W) && py >= float64(toolbar.Y) && py < float64(toolbar.Y+toolbar.H)
+	}
+	return inside(float64(x), float64(y)) || inside(vx, vy)
+}
+
 type recordingPreview struct {
 	stop, done chan struct{}
 	once       sync.Once

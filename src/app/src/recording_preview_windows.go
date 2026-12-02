@@ -352,6 +352,7 @@ func (b *recordingPreviewWindows) hideSystem() error {
 	return nil
 }
 func (b *recordingPreviewWindows) hide() error {
+	presentedRecordingView.Store(nil)
 	if b.window != 0 {
 		rpU("ShowWindow", b.window, 0)
 		rpVisibleWindow.CompareAndSwap(b.window, 0)
@@ -505,11 +506,18 @@ func (b *recordingPreviewWindows) step(f recordingPreviewFrame) (bool, error) {
 		return false, e
 	}
 	boundary := recordingPreviewBoundary(b.region, f.Toolbar, f.View, before.point.X, before.point.Y)
+	toolbarHit := recordingPreviewToolbarHit(b.region, f.Toolbar, f.View, before.point.X, before.point.Y)
 	if before.handle != 0 {
 		rpU("DestroyCursor", before.handle)
 	}
+	if toolbarHit {
+		return false, b.hide()
+	}
 	if boundary {
-		return true, nil
+		// Cursor travel through the gap to the toolbar (or a clipped visible
+		// cursor at an edge) temporarily restores the native view. Keep the
+		// physical F2 owner and its fixed anchor so returning can draw at once.
+		return false, b.hide()
 	}
 	if before.present {
 		e = b.hideSystem()
@@ -530,8 +538,11 @@ func (b *recordingPreviewWindows) step(f recordingPreviewFrame) (bool, error) {
 	if c.handle != 0 {
 		defer func() { rpG("GdiFlush"); rpU("DestroyCursor", c.handle) }()
 	}
+	if recordingPreviewToolbarHit(b.region, f.Toolbar, f.View, c.point.X, c.point.Y) {
+		return false, b.hide()
+	}
 	if recordingPreviewBoundary(b.region, f.Toolbar, f.View, c.point.X, c.point.Y) {
-		return true, nil
+		return false, b.hide()
 	}
 	x, y := int(c.point.X)-b.region.X-c.hotX, int(c.point.Y)-b.region.Y-c.hotY
 	if c.present {
@@ -557,6 +568,7 @@ func (b *recordingPreviewWindows) step(f recordingPreviewFrame) (bool, error) {
 		return false, errors.New("R18: show preview without activation failed")
 	}
 	rpVisibleWindow.Store(b.window)
+	presentedRecordingView.Store(&recordingViewTransform{b.region, f.View})
 	rpKeepToolbarAbove(f.Toolbar, b.window)
 	var message winMSG
 	for i := 0; i < 32 && rpU("PeekMessageW", uintptr(unsafe.Pointer(&message)), b.window, 0, 0, 1) != 0; i++ {

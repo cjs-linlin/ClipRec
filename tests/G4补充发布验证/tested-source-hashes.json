@@ -1,0 +1,106 @@
+[
+  {
+    "path": "src/app/src/core.go",
+    "sha256": "E31D555F2021BC4C4F0EDAF587498C1BD802A97886F1C1BC27B38FCDB1D69300"
+  },
+  {
+    "path": "src/app/src/platform_other.go",
+    "sha256": "BD899D88E5AB6B517B3CC27F6D96D70001AD89006A77CD9D32EF92A6AA4D13A7"
+  },
+  {
+    "path": "src/app/src/recording_clicks_session.go",
+    "sha256": "D26FE71ABA158D7DE288779D96FB5A6CAE1524FFB31AF71C999D286BA8E5BA1F"
+  },
+  {
+    "path": "src/app/src/recording_clicks_windows.go",
+    "sha256": "9DF382BF3043AB606CC10659D798E3BFDB0BFADB6572DA568DD1F0263853E4BF"
+  },
+  {
+    "path": "src/app/src/recording_clicks.go",
+    "sha256": "380895331D38DEB1C014E5F5DB9616CF8ECFD4ADBDEC88D0BEB0B02D91351224"
+  },
+  {
+    "path": "src/app/src/recording_clock.go",
+    "sha256": "764D1166DA400C2A96BC5EBBBB46D93B29B91F57928A724C9DED86894E825142"
+  },
+  {
+    "path": "src/app/src/recording_cursor_windows.go",
+    "sha256": "790D569BF1D0D570F27C5E3BB030FDD1DAC0C47F40C3F7CF60D6C7C9CA4D8656"
+  },
+  {
+    "path": "src/app/src/recording_cursor.go",
+    "sha256": "88BDCC116301746B4A26DEE3974B91DD6B7455F78DADB51B0F35E5B5856B3F02"
+  },
+  {
+    "path": "src/app/src/recording_input_windows.go",
+    "sha256": "26E5C24DC14895D64A547A433B5E8B61E491D01C7767AD7D23F237E01B01703E"
+  },
+  {
+    "path": "src/app/src/recording_input.go",
+    "sha256": "87F49CBCF95C3D6E0858139A6CC381026318247BA51C0A3A510D394E19439B3F"
+  },
+  {
+    "path": "src/app/src/recording_join.go",
+    "sha256": "0C8EFEE9D3CF9572A10AFE63D2736CB4548178A35933EF08569A7CE91A5C17D3"
+  },
+  {
+    "path": "src/app/src/recording_overlay_windows.go",
+    "sha256": "BA72BB91A35432BCCE263BE342D9D75BF27ED1CDB625F26480A5F9D1A6696BFF"
+  },
+  {
+    "path": "src/app/src/recording_pixels.go",
+    "sha256": "2BA8BDB92DD930BE449CADF81B810F91058E192C7F5CA86833A83EE87DBE4E4F"
+  },
+  {
+    "path": "src/app/src/recording_preview_windows.go",
+    "sha256": "00F84F55A4B8CE3FEAED1B43B73C7EE14EC71E6BD0EEBAA991183DD78FFCE4FD"
+  },
+  {
+    "path": "src/app/src/recording_preview.go",
+    "sha256": "6D15837F31116D7A142C9A2539AE399BEC833F63E915008FD60725F98D5CBEA5"
+  },
+  {
+    "path": "src/app/src/recording_probe_windows.go",
+    "sha256": "6DFD8FD2E35C2C89C2CA83415447F96A07A1F5AEFA05AC6CC6B45E60F644528D"
+  },
+  {
+    "path": "src/app/src/recording_session_windows.go",
+    "sha256": "691BCE92798AC3FF6F3F803ECC43A30FB1BD773420C1795D008DC17F96E8823C"
+  },
+  {
+    "path": "src/app/src/recording_session.go",
+    "sha256": "FB0BA75062AD5428EFA86A1F0C8C077F3D5C87EAF589D144B50F0E7BBEB0A006"
+  },
+  {
+    "path": "src/app/src/recording_toolbar_windows.go",
+    "sha256": "1E083DA7F186C38F80D6F0D7D37572FEBC73B025C43ECD7BF79FBD7C7B97D4BA"
+  },
+  {
+    "path": "src/app/src/recording_tools.go",
+    "sha256": "4E4102C4CD2041F54139800245969E721941D9053F1BBB4C1E8602535A88558C"
+  },
+  {
+    "path": "src/app/src/recording_zoom.go",
+    "sha256": "B15DAA4DEB3E9B69D8138F13936273E026F905E1012CBDD46CFADADB4688F65F"
+  },
+  {
+    "path": "src/app/src/windows_windows.go",
+    "sha256": "0C0F377D36BA60207FFFE73CCC8B09F7E02F8237D04B33D33FBF192A5CFFDC2F"
+  },
+  {
+    "path": "src/app/src/zoom_export.go",
+    "sha256": "FC3CBF947308AB26D660DFA8D16772CB6AC2F13F41A89E02320F4D73426064CD"
+  },
+  {
+    "path": "src/app/src/zoom_job.go",
+    "sha256": "902918953E386ECF8C3631CB8EA03D1F8F62C65C08741F25BFA5F47218AC9B37"
+  },
+  {
+    "path": "src/app/src/zoom_model.go",
+    "sha256": "78800ECBF2AE5AB1D0CC0834B0AAE0009072C391118D1476FFB454C929D66820"
+  },
+  {
+    "path": "src/app/src/zoom_sidecar.go",
+    "sha256": "83B3DAD70ADEDB95BD55E9DB92923CFF913BCCF120ADCC5960D4BCE587205F9F"
+  }
+]

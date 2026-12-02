@@ -14,6 +14,23 @@ import (
 	"unsafe"
 )
 
+func TestPausedFeedbackOwnerCanRetireBeforeLateNotification(t *testing.T) {
+	previous := currentClickFeedback
+	defer func() { currentClickFeedback = previous }()
+	old := newRecordingClickSession(10, recordingClickPolicy{})
+	close(old.done)
+	currentClickFeedback = old
+	if !clickFeedbackIdle() || currentClickFeedback != nil {
+		t.Fatal("completed paused owner still occupies the session slot")
+	}
+	next := newRecordingClickSession(11, recordingClickPolicy{})
+	currentClickFeedback = next
+	finishRecordingClickFeedback(10)
+	if currentClickFeedback != next || clickFeedbackIdle() {
+		t.Fatal("late prior completion cleared the resumed owner")
+	}
+}
+
 // Invoke only our own ABI trampoline with a fake downstream function.
 // This never installs a hook, enters the system chain or sends OS input.
 func TestClickNativeTrampolineHonorsDownstreamAndDisarm(t *testing.T) {

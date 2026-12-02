@@ -1,0 +1,40 @@
+{
+  "baseline": "feat/g4-recording-visuals@14409fe + current working tree",
+  "toolchain": "go1.27.4 windows/amd64 CGO_ENABLED=0 offline",
+  "tests": {
+    "skipped": 0,
+    "passed": 128.0,
+    "including_subtests": 176.0,
+    "failed": 0
+  },
+  "cli": {
+    "source_unchanged": true,
+    "height": 324,
+    "render_exit": 0,
+    "exe_sha256": "182DEBC6A9084E632CA326ACE9CF2BF3169D898667D382DE3B509651F166A671",
+    "model_exit": 0,
+    "warning": "",
+    "speed": 2,
+    "decoded_frame_differences": 0,
+    "max_pts_error_seconds": 3.33333333379926E-07,
+    "phases": 4,
+    "crop": {
+      "h": 0.75,
+      "w": 0.75,
+      "x": 0.125,
+      "y": 0.125
+    },
+    "duration": 1,
+    "width": 576,
+    "frames": 30
+  },
+  "vet": {
+    "default_exit": 1,
+    "origin_changes": 0,
+    "without_unsafeptr_exit": 0,
+    "existing_unsafe_pointer_warnings": 13
+  },
+  "source_drift": [],
+  "scope": "fake session/input/cursor/preview, own-memory GDI, synthetic media, CLI only; no desktop recording/GUI/system cursor or hooks",
+  "artifacts": "tests/.cache/g4b-20261202/independent-test"
+}

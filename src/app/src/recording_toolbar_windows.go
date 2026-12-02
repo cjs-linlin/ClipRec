@@ -4,7 +4,6 @@ package main
 
 import (
 	"fmt"
-	"time"
 	"unsafe"
 )
 
@@ -58,9 +57,16 @@ func toolbarIcon(hdc uintptr, action toolbarAction, x, y int, color uintptr) {
 	case toolAnnotate:
 		iconLine(hdc, x, y, []winPoint{{5, 19}, {19, 5}}, color)
 		iconLine(hdc, x, y, []winPoint{{8, 5}, {19, 5}, {19, 16}}, color)
-	case toolCancel:
+	case toolCancel, toolDiscard:
 		iconLine(hdc, x, y, []winPoint{{5, 6}, {17, 18}}, color)
 		iconLine(hdc, x, y, []winPoint{{17, 6}, {5, 18}}, color)
+	case toolPause:
+		if recordingCapturePaused() && !recordingCaptureBusy() {
+			iconLine(hdc, x, y, []winPoint{{6, 4}, {19, 12}, {6, 20}, {6, 4}}, color)
+		} else {
+			fill(hdc, winRect{int32(x + 5), int32(y + 5), int32(x + 9), int32(y + 20)}, color)
+			fill(hdc, winRect{int32(x + 15), int32(y + 5), int32(x + 19), int32(y + 20)}, color)
+		}
 	case toolStart:
 		pen := call(pCreatePen, 0, 2, color)
 		old := call(pSelectObject, hdc, pen)
@@ -85,25 +91,26 @@ func paintRecordingToolbar(hdc uintptr, recording bool) {
 		defer func() { call(pSelectObject, hdc, old); call(pDeleteObject, font) }()
 	}
 	foreground := rgb(235, 239, 245)
-	if captureStopping {
-		textAt(hdc, 16, 18, "正在处理并打开剪辑…", foreground)
-		return
-	}
 	if recording {
-		if captureStarting {
+		if captureStopping {
+			textAt(hdc, 12, 18, "处理中…", foreground)
+		} else if captureStarting {
 			textAt(hdc, 12, 18, "启动中…", foreground)
 		} else {
 			roundedFill(hdc, PointRect{14, 25, 6, 6}, rgb(242, 98, 115))
-			seconds := int(time.Since(startedAt).Seconds())
+			seconds := int(recordingElapsed().Seconds())
 			textAt(hdc, 28, 18, fmt.Sprintf("%02d:%02d", seconds/60, seconds%60), foreground)
 		}
 		fill(hdc, winRect{103, 14, 104, 42}, rgb(64, 71, 82))
 		fill(hdc, winRect{237, 14, 238, 42}, rgb(64, 71, 82))
+		fill(hdc, winRect{411, 14, 412, 42}, rgb(64, 71, 82))
 	}
 	for _, b := range buttons {
 		color := rgb(48, 53, 62)
 		if b.action == toolStart || b.action == toolStop {
 			color = rgb(197, 61, 76)
+		} else if b.action == toolPause && recordingCapturePaused() {
+			color = rgb(112, 83, 32)
 		} else if (b.action == toolMouse && !toolbarState.placing) ||
 			(b.action == toolAnnotate && toolbarState.placing && toolbarState.annotation == annotationArrow) ||
 			(b.action == toolFrame && toolbarState.placing && toolbarState.annotation == annotationFrame) {
@@ -118,8 +125,14 @@ func paintRecordingToolbar(hdc uintptr, recording bool) {
 		switch b.action {
 		case toolStart:
 			textAt(hdc, b.rect.X+40, 18, "开始录制", foreground)
-		case toolCancel:
+		case toolCancel, toolDiscard:
 			textAt(hdc, b.rect.X+31, 18, "取消", foreground)
+		case toolPause:
+			label := "暂停"
+			if recordingCapturePaused() && !recordingCaptureBusy() {
+				label = "继续"
+			}
+			textAt(hdc, b.rect.X+33, 18, label, foreground)
 		case toolStop:
 			label := "停止"
 			if captureStopRequested {

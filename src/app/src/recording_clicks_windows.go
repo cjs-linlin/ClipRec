@@ -216,7 +216,10 @@ func currentClickPolicy(region PointRect) recordingClickPolicy {
 }
 func policyPointer(policy recordingClickPolicy) *recordingClickPolicy { return &policy }
 func startRecordingClickFeedback(region PointRect) {
-	if currentClickFeedback != nil {
+	// A paused part waits for done, not for its queued UI notification. Retire
+	// that completed owner before binding the resumed part; an old generation's
+	// late notification must never clear the new session.
+	if !clickFeedbackIdle() {
 		return
 	}
 	clickFeedbackGeneration++
