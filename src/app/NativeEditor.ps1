@@ -21,8 +21,11 @@ if(-not ('ClipRecPlaybackPresenter' -as [type])) {
 Add-Type -AssemblyName System.Windows.Forms
 try {
   $interopPath=Join-Path $PSScriptRoot 'ClipRec.Interop.dll'
-  if([IO.File]::Exists($interopPath)){Add-Type -Path $interopPath;[void][ClipRecTaskbarIdentity]::SetCurrentProcessExplicitAppUserModelID('ClipRec.Editor.v02')}
-} catch {}
+  if([IO.File]::Exists($interopPath)){
+    if(-not ('ClipRecTaskbarIdentity' -as [type])){[void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($interopPath))}
+    [void][ClipRecTaskbarIdentity]::SetCurrentProcessExplicitAppUserModelID('ClipRec.Editor.v02')
+  }
+} catch {Write-Warning ('ClipRec taskbar assembly: '+$_.Exception.Message)}
 . (Join-Path $PSScriptRoot 'JsonArray.ps1')
 . (Join-Path $PSScriptRoot 'ClipModel.ps1')
 . (Join-Path $PSScriptRoot 'CropModel.ps1')
@@ -54,6 +57,17 @@ if([IO.File]::Exists($iconPath)) {
   $decoder=[System.Windows.Media.Imaging.BitmapDecoder]::Create([Uri]::new($iconPath),[System.Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,[System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
   $script:window.Icon=$decoder.Frames | Sort-Object PixelWidth -Descending | Select-Object -First 1
 }
+$script:taskbarIdentity=$null
+$script:window.Add_SourceInitialized({
+  $handle=[Windows.Interop.WindowInteropHelper]::new($script:window).Handle
+  # Keep the hosted MediaElement off the hardware composition path that can
+  # expose stale/black video tiles on the first decoder surface allocation.
+  $windowSource=[Windows.Interop.HwndSource]::FromHwnd($handle)
+  $windowSource.CompositionTarget.RenderMode=[Windows.Interop.RenderMode]::SoftwareOnly
+  try {
+    $script:taskbarIdentity=[ClipRecTaskbarIdentity]::SetWindowIdentity($handle,$ClipRecExe,$iconPath)
+  } catch { Write-Warning ('ClipRec taskbar identity: '+$_.Exception.Message) }
+})
 $controlNames = @('RootGrid','TitleBar','MinimizeBtn','MaximizeBtn','CloseWindowBtn','PreviewCard','PreviewStage','TimelineRuler','PlayheadLayer','TimelineScrollbar','ClockTotal','RangeAllLabel','RangeSelectedLabel','RangeSelectedCheck','Header','PreviewPanel','PlaybackBar','TimelinePanel','Footer','BrandIcon','FileTitle','Media','NoVideo','CenterPlayBtn','StartBtn','PlayBtn','NextBtn','FullscreenBtn','Seek','SeekHost','SeekTrack','SeekThumb','Clock','Timeline','TimeLabel','SplitBtn','DeleteBtn','UndoBtn','RedoBtn','TrimStart','TrimEnd','CopyBtn','SaveBtn','FolderBtn','Status','OutputLabel','Speed','ExportRange','Resolution','FrameRate','ChooseFolderBtn','Volume','VideoInfo','ExportSummary','TimelineScroll','CropBtn','RangeAllBtn','RangeSelectedBtn','MergeBtn','VideoSurface','CropOverlay','CropOutline','CropMove','CropResize','CropTop','CropBottom','CropLeft','CropRight','CropTools','CropRatio','CropReset','CropDone','MuteBtn','SettingsBtn','SettingsOverlay','SettingsDialog','CloseSettingsBtn','CancelSettingsBtn','ApplySettingsBtn','OpenAfterSave','SettingsError')
 foreach ($name in $controlNames) {
   Set-Variable -Name $name -Scope Script -Value $script:window.FindName($name)
@@ -804,7 +818,7 @@ $script:window.Add_Loaded({
   try {
     Update-TimelineZoom
     $script:Media.Source=[Uri]::new([System.IO.Path]::GetFullPath($VideoPath))
-    $script:Media.Play() # force asynchronous open; MediaOpened pauses at first frame
+    $script:Media.Pause() # Open/preroll in pause; first Play belongs to the user.
   }
   catch{Set-Status ('无法加载视频：'+$_.Exception.Message) $true}
 })
@@ -818,6 +832,7 @@ if($ReadySignal){
 }
 $script:window.Add_Closing({param($sender,$e)
   if($null -ne $script:exportProcess){$e.Cancel=$true;Set-Status '视频正在导出，请等待完成后再关闭。' $true}
+  elseif($null -ne $script:taskbarIdentity){try{$script:taskbarIdentity.Dispose()}catch{Write-Warning $_.Exception.Message};$script:taskbarIdentity=$null}
 })
 $script:window.Add_Closed({
   Stop-PositionRendering
