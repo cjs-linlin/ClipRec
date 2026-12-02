@@ -1,0 +1,194 @@
+{
+  "normalBuild": true,
+  "audioConfigurationUpdated": true,
+  "oldGuardianIds": [],
+  "backupRoot": "D:\\AI-Workspace\\.archive\\录剪器-默认麦克风启用前-20261203-bd3976f2",
+  "pid": 33336,
+  "restoredEditorVideo": "C:\\Users\\陈俊森\\AppData\\Local\\ClipRec\\Recordings\\recording-20261203-002838.501791200.mp4",
+  "uniqueMain": true,
+  "editorConfigurationPreserved": true,
+  "push": false,
+  "oldEditorIds": [
+    32592
+  ],
+  "vcsModified": false,
+  "goExecutableUnchanged": false,
+  "branch": "main",
+  "validation": {
+    "independentOfflineTopLevel": 54,
+    "failures": 0,
+    "skipped": 0,
+    "independentSeconds": 37.035,
+    "finalGatedPeerStop": "passed independently; production/audio signatures unchanged",
+    "codeReview": "passed",
+    "settingsSTA": "4 typed save round trips and cancel; 520x380, no visible window",
+    "nativeFormatNoStart": "48kHz,2ch,float32 both sources",
+    "safeVet": "passed;13 existing unsafe-pointer warnings,0 new",
+    "finalAggregateSha256": "CF83A76BD843E77C4A17CF676788B70D46C77B4EA660715E0699E2E8E19B7C70",
+    "live": {
+      "authorization": "explicit single root-only5s verification; consumed; never repeat automatically",
+      "seconds": 5.02,
+      "system": {
+        "packets": 118,
+        "frames": 56640,
+        "nonzeroSamples": 79828,
+        "peak": 0.06983602
+      },
+      "microphone": {
+        "packets": 478,
+        "frames": 229440,
+        "nonzeroSamples": 420480,
+        "peak": 0.01422693
+      },
+      "audioDeleted": true,
+      "temporaryDirectoriesAbsent": true,
+      "screenRecorded": false,
+      "uploaded": false
+    },
+    "finalExecutableExport": "H264/AAC 2x=1.000s passed; direct no-window process; vcs.modified=false",
+    "uiSixChecks": {
+      "windowButtonsMenuIcon": "preserved;ICO embedded,Interop unchanged",
+      "workspaceHeightScroll": "same520x380 audio settings,existing editor unchanged",
+      "themeFocusLayers": "typed selection validated;visible native focus/dropdowns not retested",
+      "formsModalShortcuts": "save/cancel and four modes verified without visible HWND",
+      "copyFeedbackPrimary": "existing inline export button feedback retained;no new dialog",
+      "offlineRuntimeDelivery": "offline+independent+one authorized live passed;formal update and user-specific source enable under explicit continuing authorization;no separate preview requested"
+    },
+    "notClaimed": [
+      "human speech semantic/listening acceptance",
+      "long recording synchronization",
+      "actual device unplug/switch",
+      "full visible application recording manual acceptance"
+    ]
+  },
+  "desktopTestPackage": false,
+  "executablePath": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+  "manualProfile": false,
+  "sourceCommit": "4d327623d96be3efdfe4f5b535ade6459c0984ac",
+  "audioConfiguration": {
+    "sha256": "7BC9300921B5802BFE67BA5114471B17DA23FA40704BAAEF12C76677196B597D",
+    "systemMode": "loopback",
+    "micMode": "default",
+    "path": "C:\\Users\\陈俊森\\AppData\\Local\\ClipRec\\audio-settings.json",
+    "explicitUserChoice": true,
+    "previouslyExisted": false,
+    "backup": null
+  },
+  "oldMainIds": [
+    2616
+  ],
+  "configurationHashes": [],
+  "date": "2026-12-03",
+  "recordingsPreserved": true,
+  "sha256": "E530D6EFEB7253FF2C800EED474489E4CD5A0DDCEAF4D4FB5F25BEDA9A2DB009",
+  "files": [
+    {
+      "changed": true,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\AudioSettings.ps1",
+      "sha256": "EF281B2673BA5D302E688BFAA8BFDB1C03F4A616FB04AE0E06E0E30A8503F9CB",
+      "previousSha256": "13B13586BC75ED16BC100C47320E7D4D2864D1D5F215A125025EEBE9FFF99CC3"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipModel.ps1",
+      "sha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F",
+      "previousSha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.ico",
+      "sha256": "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928",
+      "previousSha256": "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.Interop.dll",
+      "sha256": "041390596B56FE6BF51BC1E0EC656E15117B35ED3BC298D2668167F4DB0FB4C9",
+      "previousSha256": "041390596B56FE6BF51BC1E0EC656E15117B35ED3BC298D2668167F4DB0FB4C9"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\CropModel.ps1",
+      "sha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8",
+      "previousSha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorBehavior.ps1",
+      "sha256": "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15",
+      "previousSha256": "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorLayout.xaml",
+      "sha256": "F67476F5581AEA1B4005764720188C6D43452D5BDCAA57834CDDDFA501FC8EDF",
+      "previousSha256": "F67476F5581AEA1B4005764720188C6D43452D5BDCAA57834CDDDFA501FC8EDF"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorPlayback.cs",
+      "sha256": "20379F75D7D109C85AF4E5913CBED7D40A3299CFFFAEFC54BD98A79A8A5069E7",
+      "previousSha256": "20379F75D7D109C85AF4E5913CBED7D40A3299CFFFAEFC54BD98A79A8A5069E7"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorSettings.ps1",
+      "sha256": "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057",
+      "previousSha256": "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorZoom.cs",
+      "sha256": "354CCBC645737A629569EA6F106D2BA738FE0204DD84F8383B9E6FD2E0A797F5",
+      "previousSha256": "354CCBC645737A629569EA6F106D2BA738FE0204DD84F8383B9E6FD2E0A797F5"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorZoom.ps1",
+      "sha256": "377C8B86D757C609670D116A6183495C01A0BD4D26E20A7E63E274B2E69DF764",
+      "previousSha256": "377C8B86D757C609670D116A6183495C01A0BD4D26E20A7E63E274B2E69DF764"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\JsonArray.ps1",
+      "sha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327",
+      "previousSha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\NativeEditor.ps1",
+      "sha256": "0E30623398B10876E34AEE83DBF38DFC8E4D21BEAF4BB2A56A661D68C0D7921D",
+      "previousSha256": "0E30623398B10876E34AEE83DBF38DFC8E4D21BEAF4BB2A56A661D68C0D7921D"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\assets\\demo.mp4",
+      "sha256": "A31B4809996644A1517688954810960C2150D005E25F898A2CF1F6905D06B998",
+      "previousSha256": "A31B4809996644A1517688954810960C2150D005E25F898A2CF1F6905D06B998"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\assets\\editor-logo.png",
+      "sha256": "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458",
+      "previousSha256": "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\tools\\ffmpeg.exe",
+      "sha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC",
+      "previousSha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\tools\\ffprobe.exe",
+      "sha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52",
+      "previousSha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52"
+    },
+    {
+      "changed": true,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+      "sha256": "E530D6EFEB7253FF2C800EED474489E4CD5A0DDCEAF4D4FB5F25BEDA9A2DB009",
+      "previousSha256": "BA1F0CEAD0AB577F7519E34B378DC4C1F6D8EB0659A395F3CE8D3C40D2B630BA"
+    }
+  ]
+}
