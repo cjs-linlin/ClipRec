@@ -74,6 +74,11 @@ foreach ($name in $controlNames) {
 }
 $script:ZoomViewport=$script:window.FindName('ZoomViewport')
 $script:ZoomCanvas=$script:window.FindName('ZoomCanvas')
+foreach($prefix in @('Copy','Save')) {
+  foreach($suffix in @('DefaultIcon','BusyIcon','DoneIcon','ButtonLabel')) {
+    $name=$prefix+$suffix;Set-Variable -Name $name -Scope Script -Value $script:window.FindName($name)
+  }
+}
 $script:FileTitle.Text = [System.IO.Path]::GetFileName($VideoPath)
 $script:FileTitle.ToolTip = $VideoPath
 $logo=Join-Path $PSScriptRoot 'assets\editor-logo.png'
@@ -501,17 +506,54 @@ function Toggle-Play {
   if(-not $inside){Seek-Source ([double]$script:clips[0].Start)}
   $script:Media.Play();$script:playing=$true;Update-PreviewState
 }
+function Set-ExportButtonFeedback([string]$state,[bool]$copy) {
+  if($null -ne $script:exportFeedbackTimer){$script:exportFeedbackTimer.Stop()}
+  foreach($prefix in @('Copy','Save')) {
+    $button=Get-Variable -Name ($prefix+'Btn') -Scope Script -ValueOnly
+    $icon=Get-Variable -Name ($prefix+'BusyIcon') -Scope Script -ValueOnly
+    $icon.RenderTransform.BeginAnimation([Windows.Media.RotateTransform]::AngleProperty,$null)
+    $icon.Visibility='Collapsed'
+    (Get-Variable -Name ($prefix+'DoneIcon') -Scope Script -ValueOnly).Visibility='Collapsed'
+    (Get-Variable -Name ($prefix+'DefaultIcon') -Scope Script -ValueOnly).Visibility='Visible'
+    (Get-Variable -Name ($prefix+'ButtonLabel') -Scope Script -ValueOnly).Text=if($prefix -eq 'Copy'){'复制视频'}else{'保存视频'}
+    $button.Tag='';$button.IsEnabled=$state -ne 'busy'
+  }
+  if($state -eq 'idle'){return}
+  $prefix=if($copy){'Copy'}else{'Save'}
+  $button=Get-Variable -Name ($prefix+'Btn') -Scope Script -ValueOnly
+  (Get-Variable -Name ($prefix+'DefaultIcon') -Scope Script -ValueOnly).Visibility='Collapsed'
+  if($state -eq 'busy') {
+    $button.Tag='busy'
+    $icon=Get-Variable -Name ($prefix+'BusyIcon') -Scope Script -ValueOnly
+    $icon.Visibility='Visible'
+    (Get-Variable -Name ($prefix+'ButtonLabel') -Scope Script -ValueOnly).Text=if($copy){'复制中…'}else{'保存中…'}
+    if([Windows.SystemParameters]::ClientAreaAnimation) {
+      $rotation=[Windows.Media.Animation.DoubleAnimation]::new(0,360,[Windows.Duration]::new([TimeSpan]::FromSeconds(1.1)))
+      $rotation.RepeatBehavior=[Windows.Media.Animation.RepeatBehavior]::Forever
+      $icon.RenderTransform.BeginAnimation([Windows.Media.RotateTransform]::AngleProperty,$rotation)
+    }
+  } else {
+    (Get-Variable -Name ($prefix+'DoneIcon') -Scope Script -ValueOnly).Visibility='Visible'
+    (Get-Variable -Name ($prefix+'ButtonLabel') -Scope Script -ValueOnly).Text=if($copy){'已复制'}else{'已保存'}
+    $script:exportFeedbackTimer.Start()
+  }
+}
+function Copy-ExportedVideo([string]$path) {
+  $collection=New-Object System.Collections.Specialized.StringCollection
+  [void]$collection.Add($path)
+  [System.Windows.Clipboard]::SetFileDropList($collection)
+}
 function Begin-Export([bool]$copy) {
   if($script:duration -le 0){Set-Status '视频还未加载完成。' $true;return}
-  if($script:exportProcess -ne $null -and -not $script:exportProcess.HasExited){Set-Status '正在生成 MP4，请勿重复点击。';return}
+  if($null -ne $script:exportProcess){return}
   $directory=Resolve-EditorDirectory $script:appliedSettings.outputDir $script:defaultOutputDir
   if(-not $directory.path){Set-Status $directory.warning $true;return}
   if($directory.warning){Set-Status $directory.warning $true}
   $script:appliedSettings.outputDir=$directory.path;$script:OutputDir=$directory.path
   $script:exportSettings=Copy-EditorSettings $script:appliedSettings
-  $script:SaveBtn.IsEnabled=$false
-  $script:CopyBtn.IsEnabled=$false
+  Set-ExportButtonFeedback 'busy' $copy
   $script:exportCopy=$copy
+  try {
   $stamp=[DateTime]::Now.ToString('yyyyMMdd-HHmmss-fff')
   $script:exportPath=[System.IO.Path]::Combine($script:exportSettings.outputDir,('ClipRec-'+$stamp+'.mp4'))
   $script:exportJob=[System.IO.Path]::Combine([System.IO.Path]::GetTempPath(),('ClipRec-'+[Guid]::NewGuid().ToString('N')+'.json'))
@@ -526,14 +568,12 @@ function Begin-Export([bool]$copy) {
   $info.Arguments='--render "'+$script:exportJob+'"'
   $info.UseShellExecute=$false
   $info.CreateNoWindow=$true
-  try {
     $script:exportProcess=New-Object System.Diagnostics.Process
     $script:exportProcess.StartInfo=$info
     if(-not $script:exportProcess.Start()){throw '导出子进程无法启动'}
-    Set-Status (($directory.warning+' 正在生成 MP4… 根据片段长度可能需要一些时间。').Trim())
     $script:exportTimer.Start()
   } catch {
-    $script:SaveBtn.IsEnabled=$true;$script:CopyBtn.IsEnabled=$true
+    Set-ExportButtonFeedback 'idle' $copy
     if($null -ne $script:exportProcess){try{$script:exportProcess.Dispose()}catch{};$script:exportProcess=$null}
     if($script:exportJob -and [IO.File]::Exists($script:exportJob)){try{[IO.File]::Delete($script:exportJob)}catch{}}
     Set-Status ('导出启动失败：'+$_.Exception.Message) $true
@@ -553,24 +593,23 @@ $script:timer.Add_Tick({
   Update-PreviewState
   if($script:tracePath -and $script:traceWatch.Elapsed.TotalSeconds -ge 2){Write-PlaybackDiagnostics;$script:traceWatch.Restart()}
 })
-$script:exportTimer=New-Object System.Windows.Threading.DispatcherTimer
-$script:exportTimer.Interval=[TimeSpan]::FromMilliseconds(220)
-$script:exportTimer.Add_Tick({
+function Complete-EditorExport {
   if($script:exportProcess -eq $null){return}
   if(-not $script:exportProcess.HasExited){return}
   $script:exportTimer.Stop()
-  $script:SaveBtn.IsEnabled=$true;$script:CopyBtn.IsEnabled=$true
+  $completed=$false
+  try {
   $code=$script:exportProcess.ExitCode
   if($code -eq 0 -and [System.IO.File]::Exists($script:exportPath)) {
     $action=Get-ExportCompletionAction $true $script:exportCopy $script:exportSettings.openAfterSave
     if ($action -eq 'copy') {
       try {
-        $collection=New-Object System.Collections.Specialized.StringCollection
-        [void]$collection.Add($script:exportPath)
-        [System.Windows.Clipboard]::SetFileDropList($collection)
+        Copy-ExportedVideo $script:exportPath
+        $completed=$true
         Set-Status ('✓ 已复制视频文件，可到聊天软件 Ctrl+V 粘贴。视频保留在 '+$script:exportSettings.outputDir)
       }catch{Set-Status ('已保存 MP4，但复制失败：'+$_.Exception.Message) $true}
     } else {
+      $completed=$true
       Set-Status ('✓ 已保存 MP4：'+$script:exportPath)
       if($action -eq 'openDirectory'){try{Start-Process -FilePath explorer.exe -ArgumentList ('"'+$script:exportSettings.outputDir+'"')}catch{Set-Status ('视频已保存，但无法打开目录：'+$_.Exception.Message) $true}}
     }
@@ -581,9 +620,19 @@ $script:exportTimer.Add_Tick({
     if([System.IO.File]::Exists($errorFile)){$details=[System.IO.File]::ReadAllText($errorFile)}
     Set-Status ('导出失败：'+$details) $true
   }
-  foreach($path in @($script:exportJob,($script:exportJob+'.error.txt'),($script:exportJob+'.warning.txt'))){try{[System.IO.File]::Delete($path)}catch{}}
-  $script:exportProcess.Dispose();$script:exportProcess=$null
-})
+  } catch {Set-Status ('视频处理失败：'+$_.Exception.Message) $true;$completed=$false}
+  finally {
+    foreach($path in @($script:exportJob,($script:exportJob+'.error.txt'),($script:exportJob+'.warning.txt'))){try{[System.IO.File]::Delete($path)}catch{}}
+    try{$script:exportProcess.Dispose()}finally{$script:exportProcess=$null}
+    Set-ExportButtonFeedback $(if($completed){'success'}else{'idle'}) $script:exportCopy
+  }
+}
+$script:exportFeedbackTimer=New-Object System.Windows.Threading.DispatcherTimer
+$script:exportFeedbackTimer.Interval=[TimeSpan]::FromMilliseconds(1500)
+$script:exportFeedbackTimer.Add_Tick({if($null -eq $script:exportProcess){Set-ExportButtonFeedback 'idle' $false}})
+$script:exportTimer=New-Object System.Windows.Threading.DispatcherTimer
+$script:exportTimer.Interval=[TimeSpan]::FromMilliseconds(220)
+$script:exportTimer.Add_Tick({Complete-EditorExport})
 $script:waveTimer=New-Object System.Windows.Threading.DispatcherTimer
 $script:waveTimer.Interval=[TimeSpan]::FromMilliseconds(300)
 $script:waveTimer.Add_Tick({
@@ -804,6 +853,7 @@ $script:window.Add_Closing({param($sender,$e)
 $script:window.Add_Closed({
   Stop-PositionRendering
   $script:timer.Stop();$script:exportTimer.Stop();$script:waveTimer.Stop()
+  Set-ExportButtonFeedback 'idle' $false
   if($null -ne $script:waveProcess){try{if(-not $script:waveProcess.HasExited){$script:waveProcess.Kill()};$script:waveProcess.Dispose()}catch{}}
   foreach($p in @($script:waveJob,$script:wavePath,($script:waveJob+'.error.txt'))){if($p -and [IO.File]::Exists($p)){try{[IO.File]::Delete($p)}catch{}}}
   $script:Media.Stop()

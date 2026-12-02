@@ -1118,7 +1118,13 @@ func shellOpen(target string) error {
 	return nil
 }
 func openNativeFolder(path string) error { return shellOpen(path) }
-func hideCommandWindow(cmd *exec.Cmd)    { cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true} }
+func hideCommandWindow(cmd *exec.Cmd) {
+	if cmd.SysProcAttr == nil {
+		cmd.SysProcAttr = &syscall.SysProcAttr{}
+	}
+	cmd.SysProcAttr.HideWindow = true
+	cmd.SysProcAttr.CreationFlags |= 0x08000000 // CREATE_NO_WINDOW: do not allocate a console.
+}
 
 func audioConfigPath() string {
 	return filepath.Join(filepath.Dir(app.recordings), "audio-settings.json")
