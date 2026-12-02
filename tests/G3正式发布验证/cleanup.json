@@ -83,5 +83,11 @@
       "destination": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\tests\\.cache\\stage6-timebase-independent-review"
     }
   ],
-  "acceptedPackageRetained": "tests/.cache/r18-mainline-20261202/package"
+  "acceptedPackageRetained": "tests/.cache/r18-mainline-20261202/package",
+  "historicalEvidenceArchived": [
+    "R18光标一致性离线验证",
+    "R18实时预览离线验证"
+  ],
+  "historicalEvidenceArchiveRoot": "D:\\AI-Workspace\\.archive\\录剪器-G3开发残留-20261202-06021c6d\\历史证据",
+  "cleanupMethod": "reversible archive; final accepted mainline package retained; no desktop deletion"
 }

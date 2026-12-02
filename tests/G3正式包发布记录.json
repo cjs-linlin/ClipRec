@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-02",
+  "sourceCommit": "7c8b6eb18f3083d545453236860dbe60b9df6ec6",
+  "branch": "main",
+  "manualAcceptance": "ClipRec-实时录屏测试-v1 全部通过：F2实时放大/恢复、点击、标注、剪辑导出，无二次放大",
+  "acceptedTestSha256": "EDFE0E1C10164066FAD22CA5BAB182289E35EB0D45F6CB5CBA20DC222D58FB46",
+  "executableSha256": "CA65C4B38AFC645B413DC17B0F55089948D96553BA975301ABA27050661A2AC2",
+  "normalBuild": true,
+  "manualProfile": false,
+  "installedExecutable": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+  "projectExecutable": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.exe",
+  "buildExecutable": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\build\\ClipRec.exe",
+  "backupRoot": "D:\\AI-Workspace\\.archive\\录剪器-G3替换前-20261202-d0a234b7",
+  "files": [
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\AudioSettings.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\AudioSettings.ps1",
+      "sha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058",
+      "previousSha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipModel.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipModel.ps1",
+      "sha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F",
+      "previousSha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.ico",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.ico",
+      "sha256": "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928",
+      "previousSha256": "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.Interop.dll",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.Interop.dll",
+      "sha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D",
+      "previousSha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\CropModel.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\CropModel.ps1",
+      "sha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8",
+      "previousSha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorBehavior.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorBehavior.ps1",
+      "sha256": "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15",
+      "previousSha256": "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorLayout.xaml",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorLayout.xaml",
+      "sha256": "B47CB79DE7E44FE9A4E55572FA6E3AE8A7736FE47BF96671AF9A43DC0ADB35DD",
+      "previousSha256": "49F2E48EA50122DD24963EADBDBFDB6E0FD176D75D51ED792B4871EE1CACBFE1",
+      "changed": true,
+      "backup": "D:\\AI-Workspace\\.archive\\录剪器-G3替换前-20261202-d0a234b7\\installed\\EditorLayout.xaml"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorPlayback.cs",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorPlayback.cs",
+      "sha256": "D03268E4EEE64AFB90D29097207BC34E6BFA2212F19E2F1972A55E585105EF27",
+      "previousSha256": null,
+      "changed": true,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorSettings.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorSettings.ps1",
+      "sha256": "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057",
+      "previousSha256": "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorZoom.cs",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorZoom.cs",
+      "sha256": "354CCBC645737A629569EA6F106D2BA738FE0204DD84F8383B9E6FD2E0A797F5",
+      "previousSha256": null,
+      "changed": true,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\EditorZoom.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorZoom.ps1",
+      "sha256": "377C8B86D757C609670D116A6183495C01A0BD4D26E20A7E63E274B2E69DF764",
+      "previousSha256": null,
+      "changed": true,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\JsonArray.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\JsonArray.ps1",
+      "sha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327",
+      "previousSha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\NativeEditor.ps1",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\NativeEditor.ps1",
+      "sha256": "ACF17AA6580271EE86A99ECA8B087806F119DEF3881CC78D32FC377B2CBB2773",
+      "previousSha256": "C4262382E4D07A385DB80FB3C9A436625D60F8305B1F3F74255C6B35FBC42C94",
+      "changed": true,
+      "backup": "D:\\AI-Workspace\\.archive\\录剪器-G3替换前-20261202-d0a234b7\\installed\\NativeEditor.ps1"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\assets\\demo.mp4",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\assets\\demo.mp4",
+      "sha256": "A31B4809996644A1517688954810960C2150D005E25F898A2CF1F6905D06B998",
+      "previousSha256": "A31B4809996644A1517688954810960C2150D005E25F898A2CF1F6905D06B998",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\assets\\editor-logo.png",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\assets\\editor-logo.png",
+      "sha256": "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458",
+      "previousSha256": "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\tools\\ffmpeg.exe",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\tools\\ffmpeg.exe",
+      "sha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC",
+      "previousSha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\tools\\ffprobe.exe",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\tools\\ffprobe.exe",
+      "sha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52",
+      "previousSha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52",
+      "changed": false,
+      "backup": null
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-release-20261202\\ClipRec.exe",
+      "destination": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+      "sha256": "CA65C4B38AFC645B413DC17B0F55089948D96553BA975301ABA27050661A2AC2",
+      "previousSha256": "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A",
+      "changed": true,
+      "backup": "D:\\AI-Workspace\\.archive\\录剪器-G3替换前-20261202-d0a234b7\\installed\\ClipRec.exe"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-release-20261202\\ClipRec.exe",
+      "destination": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\ClipRec.exe",
+      "sha256": "CA65C4B38AFC645B413DC17B0F55089948D96553BA975301ABA27050661A2AC2",
+      "previousSha256": "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A",
+      "changed": true,
+      "backup": "D:\\AI-Workspace\\.archive\\录剪器-G3替换前-20261202-d0a234b7\\project-runtime\\ClipRec.exe"
+    },
+    {
+      "source": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\tests\\.cache\\g3-release-20261202\\ClipRec.exe",
+      "destination": "D:\\AI-Workspace\\Projects\\录屏剪辑工具\\src\\app\\build\\ClipRec.exe",
+      "sha256": "CA65C4B38AFC645B413DC17B0F55089948D96553BA975301ABA27050661A2AC2",
+      "previousSha256": "7F9B953FBE4CE7DF7AF14DFC4A75A55911B09233CD5788661FC9DF4B43D2445A",
+      "changed": true,
+      "backup": "D:\\AI-Workspace\\.archive\\录剪器-G3替换前-20261202-d0a234b7\\project-build\\ClipRec.exe"
+    }
+  ],
+  "configBefore": [],
+  "recordingsAndExports": "unchanged; no migration or deletion",
+  "processVerification": {
+    "pid": 24284,
+    "executablePath": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+    "commandLine": "\"C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe\"",
+    "creationDate": "2026-12-02T12:59:29.246385+08:00",
+    "sha256": "CA65C4B38AFC645B413DC17B0F55089948D96553BA975301ABA27050661A2AC2",
+    "onlyClipRecMain": true,
+    "runtimeFilesVerified": 20,
+    "testProcessesExited": true,
+    "manualProfileEnvironmentCleared": true,
+    "configUnchanged": true,
+    "noAutomaticRecording": true
+  },
+  "desktopTestDirectories": "inventory only; no deletion",
+  "push": false
+}

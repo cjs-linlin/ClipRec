@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-02",
+  "desktop": "C:\\Users\\陈俊森\\Desktop",
+  "directories": [
+    {
+      "name": "ClipRec-光标一致性诊断-v1",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-光标一致性诊断-v1",
+      "mediaCount": 1,
+      "media": [
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-光标一致性诊断-v1\\diagnostics\\run-20261202-101634.756421100\\raw.mkv",
+          "bytes": 2049033,
+          "sha256": "A0AAD02972E18CB50361F1EEAC76E32B84649E9A0F33AE234635A9A5788816B1"
+        }
+      ],
+      "advice": "正式版切换核实后，先保留需要的录像/导出及同名events.json，再删除目录",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-光标一致性诊断-v2",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-光标一致性诊断-v2",
+      "mediaCount": 0,
+      "media": [],
+      "advice": "正式版切换核实后可直接删除；仅测试程序、示例或诊断日志",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-实时放大诊断-v1",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-实时放大诊断-v1",
+      "mediaCount": 0,
+      "media": [],
+      "advice": "正式版切换核实后可直接删除；仅测试程序、示例或诊断日志",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-实时录屏测试-v1",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-实时录屏测试-v1",
+      "mediaCount": 1,
+      "media": [
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-实时录屏测试-v1\\manual-data\\Recordings\\recording-20261202-124335.367131900.mp4",
+          "bytes": 199602,
+          "sha256": "A2105C39F70F02DBC2EAAFD2B12A3A4763E75B5ED8632BF8D715741B17A75A50"
+        }
+      ],
+      "advice": "正式版切换核实后，先保留需要的录像/导出及同名events.json，再删除目录",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-G2-v4",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G2-v4",
+      "mediaCount": 0,
+      "media": [],
+      "advice": "正式版切换核实后可直接删除；仅测试程序、示例或诊断日志",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-G3-Stage1-v1",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage1-v1",
+      "mediaCount": 0,
+      "media": [],
+      "advice": "正式版切换核实后可直接删除；仅测试程序、示例或诊断日志",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-G3-Stage2-v1",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage2-v1",
+      "mediaCount": 1,
+      "media": [
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage2-v1\\manual-data\\probe-20261201-213153.879581200.mp4",
+          "bytes": 132874,
+          "sha256": "ED3DDD6588F0541A4449FB0171901AEC0A5D7FFCF06378D689F3C0B8C3E3CD7B"
+        }
+      ],
+      "advice": "正式版切换核实后，先保留需要的录像/导出及同名events.json，再删除目录",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-G3-Stage3-v1",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage3-v1",
+      "mediaCount": 5,
+      "media": [
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage3-v1\\manual-data\\Recordings\\recording-20261201-221832.028723300.mp4",
+          "bytes": 298509,
+          "sha256": "48ECEB1DCA6650496FE0662AAE86E85C2D7D4A45CDC988467DE4944A47A6CE7B"
+        },
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage3-v1\\manual-data\\Recordings\\recording-20261202-001126.283293900.mp4",
+          "bytes": 600357,
+          "sha256": "BCBD2095A418E272585910D6D928AC179AB8C948E20B70AE5D76CD4064D4038D"
+        },
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage3-v1\\manual-data\\Recordings\\recording-20261202-001642.160100500.mp4",
+          "bytes": 409326,
+          "sha256": "E86C70E83EE9DDD5604B2FF3A9CCE41C2DD835C4ED1F021EF57BCAB33A10F2F5"
+        },
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage3-v1\\manual-data\\Recordings\\recording-20261202-001901.406529300.mp4",
+          "bytes": 403904,
+          "sha256": "8EB287396F398FF95D741E3A127C441E07B506D86CCC7E486A853726EED0B898"
+        },
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage3-v1\\manual-data\\Recordings\\recording-20261202-002728.135329300.mp4",
+          "bytes": 341168,
+          "sha256": "EB17A10763F1C4945B7436D60FC048598E924E7D93026E2C705CD9C1A19701C3"
+        }
+      ],
+      "advice": "正式版切换核实后，先保留需要的录像/导出及同名events.json，再删除目录",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-G3-Stage5-v1",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v1",
+      "mediaCount": 1,
+      "media": [
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v1\\manual-data\\Recordings\\recording-20261202-003722.335678000.mp4",
+          "bytes": 52448,
+          "sha256": "8E6875E9597BE3F1530B7B646DCE7C34C9F60B4644876AD49D08322533B3D8C4"
+        }
+      ],
+      "advice": "正式版切换核实后，先保留需要的录像/导出及同名events.json，再删除目录",
+      "deleted": false
+    },
+    {
+      "name": "ClipRec-G3-Stage5-v2",
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v2",
+      "mediaCount": 4,
+      "media": [
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v2\\manual-data\\Recordings\\recording-20261202-005107.257567900.mp4",
+          "bytes": 284493,
+          "sha256": "E1C642B3FCB5032C9C7D31515C6C01050FC1936B1558251688C301DD04102631"
+        },
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v2\\manual-data\\Recordings\\recording-20261202-010646.304845600.mp4",
+          "bytes": 1176543,
+          "sha256": "AF3CC6FE40856FEDCB74D0C032B4BEDB12FC47FC25C1D3D7BEC2EAD67E39E7D7"
+        },
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v2\\manual-data\\Recordings\\recording-20261202-083406.413298300.mp4",
+          "bytes": 79901,
+          "sha256": "496961633A82C5CAA66171523F6B9A839C027178D36876B7FEA2FB3822884B72"
+        },
+        {
+          "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v2\\manual-data\\Recordings\\recording-20261202-084828.893986600.mp4",
+          "bytes": 974167,
+          "sha256": "3C3A1FF184ED6523D5C435396930F53E68AA57A772502503A2821524A7FFAF69"
+        }
+      ],
+      "advice": "正式版切换核实后，先保留需要的录像/导出及同名events.json，再删除目录",
+      "deleted": false
+    }
+  ],
+  "obsoleteShortcut": "C:\\Users\\陈俊森\\Desktop\\ClipRec-放大测试-Stage5.lnk",
+  "action": "inventory only; no desktop deletion",
+  "activeTestProcesses": [],
+  "formalSwitchVerified": true
+}
