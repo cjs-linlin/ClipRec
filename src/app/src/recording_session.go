@@ -42,6 +42,13 @@ type recordingSessionPart interface {
 	finish(time.Time, bool) recordingPartResult
 }
 
+// Retired input owners may still own recovery files after a failed post-process.
+// Keep their cleanup barrier until the whole session reaches its terminal state.
+type recordingSessionResources interface {
+	recordingRecoveryRequired() bool
+	cleanupRecordingResources(canceled bool) error
+}
+
 type recordingSessionOps struct {
 	part    func(string) (recordingSessionPart, error)
 	join    func(context.Context, []string, string) error
@@ -62,22 +69,24 @@ type recordingSessionSnapshot struct {
 // The UI owns only the pointer to this session. State and terminal decisions
 // share a short lock; no process, probing, storage or owner-join holds it.
 type recordingSession struct {
-	mu           sync.Mutex
-	phase        recordingSessionPhase
-	output       string
-	parts        []string
-	registered   []string
-	active       recordingSessionPart
-	partNumber   int
-	completed    time.Duration
-	frozen       time.Duration
-	activeAt     time.Time
-	err, warning error
-	wake         chan struct{}
-	done         chan struct{}
-	ctx          context.Context
-	cancelJoin   context.CancelFunc
-	ops          recordingSessionOps
+	mu            sync.Mutex
+	phase         recordingSessionPhase
+	output        string
+	parts         []string
+	registered    []string
+	resources     []recordingSessionResources
+	recoveryPaths map[string]bool
+	active        recordingSessionPart
+	partNumber    int
+	completed     time.Duration
+	frozen        time.Duration
+	activeAt      time.Time
+	err, warning  error
+	wake          chan struct{}
+	done          chan struct{}
+	ctx           context.Context
+	cancelJoin    context.CancelFunc
+	ops           recordingSessionOps
 }
 
 func newRecordingSession(output string, ops recordingSessionOps) *recordingSession {
@@ -294,6 +303,15 @@ func (s *recordingSession) partFailed(err error) {
 
 func (s *recordingSession) partFinished(path string, result recordingPartResult, waitErr error) {
 	s.mu.Lock()
+	if resources, ok := s.active.(recordingSessionResources); ok {
+		s.resources = append(s.resources, resources)
+		if resources.recordingRecoveryRequired() {
+			if s.recoveryPaths == nil {
+				s.recoveryPaths = make(map[string]bool)
+			}
+			s.recoveryPaths[path], s.recoveryPaths[ZoomSidecarPath(path)] = true, true
+		}
+	}
 	s.active = nil // finish has joined input, preview and the sidecar writer.
 	if result.err == nil && result.duration > 0 {
 		s.parts = append(s.parts, path)
@@ -317,8 +335,14 @@ func (s *recordingSession) partFinished(path string, result recordingPartResult,
 // deletion. No directory scan, wildcard, recursive removal or shared log is used.
 func (s *recordingSession) removeRegistered(includeOutput bool) error {
 	var result error
+	for _, resources := range s.resources {
+		result = errors.Join(result, resources.cleanupRecordingResources(includeOutput))
+	}
 	for _, path := range s.registered {
 		if !includeOutput && (path == s.output || path == ZoomSidecarPath(s.output)) {
+			continue
+		}
+		if !includeOutput && s.recoveryPaths[path] {
 			continue
 		}
 		if err := s.ops.remove(path); err != nil && !os.IsNotExist(err) {

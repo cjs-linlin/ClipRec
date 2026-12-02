@@ -61,7 +61,6 @@
     </StackPanel></Border>
     <ScrollViewer x:Name="TimelineScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"><Grid Height="160" Width="{Binding ViewportWidth,ElementName=TimelineScroll}" Background="#16181B"><Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="124"/></Grid.RowDefinitions><Canvas x:Name="TimelineRuler" Height="36" Background="#1C1E22"/><Canvas x:Name="Timeline" Grid.Row="1" Margin="56,0,20,0" Height="124" Background="#16181B" ClipToBounds="False"/><Canvas x:Name="PlayheadLayer" Grid.RowSpan="2" Height="160" IsHitTestVisible="False" UseLayoutRounding="False" SnapsToDevicePixels="False"/></Grid></ScrollViewer>
     <Border Grid.Row="1" Width="48" Height="124" HorizontalAlignment="Left" VerticalAlignment="Bottom" Background="#1D2025" BorderBrush="#343A43" BorderThickness="0,0,1,0"><Button x:Name="MuteBtn" Style="{StaticResource IconButton}" Width="32" Height="32" Margin="8,0" ToolTip="关闭原声"><Image Source="{StaticResource VolumeOnImage}" Width="18" Height="18"/></Button></Border>
-    <Canvas Grid.Row="2" Background="#16181B"><Border x:Name="TimelineScrollbar" Canvas.Left="56" Canvas.Top="7" Height="3" Width="854" Background="#5A606B" CornerRadius="2" IsHitTestVisible="False"/></Canvas>
     <Border Grid.RowSpan="3" BorderBrush="#343840" BorderThickness="1" CornerRadius="8" IsHitTestVisible="False"/>
    </Grid>
   </Border>

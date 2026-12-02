@@ -23,7 +23,7 @@ public sealed class ClipRecPlaybackPresenter : IDisposable {
     TextBlock headClock;
     double[] starts = new double[0], ends = new double[0], offsets = new double[0];
     double[] layoutStarts = new double[0], durations = new double[0], lefts = new double[0], widths = new double[0];
-    double total, lastWidth = -1, lastRaw = double.NaN;
+    double total, playbackRate = 1.0, editedSeconds, lastWidth = -1, lastRaw = double.NaN;
     long lastSecond = -1, lastFrameTick, lastRawTick, renderTicks, activeTicks, startedTick;
     TimeSpan lastRenderingTime = TimeSpan.MinValue;
     bool pointerDown, dragging, disposed, pendingSeek;
@@ -95,8 +95,17 @@ public sealed class ClipRecPlaybackPresenter : IDisposable {
         total = Math.Max(0.0, totalSeconds);
         IsUpdatingPosition = true;
         try { seek.Maximum = Math.Max(total, 0.1); } finally { IsUpdatingPosition = false; }
-        totalClock.Text = "/ " + FormatTime(total);
+        totalClock.Text = "/ " + FormatTime(total / playbackRate);
         lastSecond = -1;
+    }
+
+    public void SetPlaybackRate(double rate) {
+        if (!Finite(rate) || rate <= 0) throw new ArgumentException("Invalid playback rate.");
+        if (playbackRate == rate) return;
+        playbackRate = rate;
+        totalClock.Text = "/ " + FormatTime(total / playbackRate);
+        lastSecond = -1;
+        DrawEdited(editedSeconds, false);
     }
 
     public void SetLayout(double[] editStarts, double[] editDurations, double[] clipLefts, double[] clipWidths,
@@ -163,7 +172,9 @@ public sealed class ClipRecPlaybackPresenter : IDisposable {
     }
     void DrawEdited(double value, bool updateInput) {
         double edited = Math.Max(0.0, Math.Min(total, value));
-        DisplaySeconds = edited;
+        // Keep source/edit geometry unscaled; only the visible clock uses output time.
+        editedSeconds = edited;
+        DisplaySeconds = edited / playbackRate;
         double width = Math.Max(0.0, seekHost.ActualWidth - 9.0);
         if (Math.Abs(lastWidth - width) > 0.001) { seekTrack.Width = width; lastWidth = width; }
         seekThumb.X = total > 0 ? edited / total * width : 0;
@@ -172,9 +183,9 @@ public sealed class ClipRecPlaybackPresenter : IDisposable {
             IsUpdatingPosition = true;
             try { seek.Value = edited; } finally { IsUpdatingPosition = false; }
         }
-        long second = (long)Math.Floor(edited);
+        long second = (long)Math.Floor(DisplaySeconds);
         if (lastSecond != second) {
-            string text = FormatTime(edited); clock.Text = text;
+            string text = FormatTime(DisplaySeconds); clock.Text = text;
             if (headClock != null) headClock.Text = text;
             lastSecond = second; TextUpdates++;
         }
@@ -216,7 +227,7 @@ public sealed class ClipRecPlaybackPresenter : IDisposable {
     void OnPointerDown(object sender, MouseButtonEventArgs args) { pointerDown = true; }
     void OnPointerUp(object sender, MouseButtonEventArgs args) { pointerDown = false; }
     void OnCaptureLost(object sender, MouseEventArgs args) { if (!seek.IsMouseCaptureWithin) { pointerDown = false; dragging = false; } }
-    void OnHostSizeChanged(object sender, SizeChangedEventArgs args) { if (!disposed) DrawEdited(DisplaySeconds, false); }
+    void OnHostSizeChanged(object sender, SizeChangedEventArgs args) { if (!disposed) DrawEdited(editedSeconds, false); }
     public void Dispose() {
         if (disposed) return;
         Stop(); disposed = true; pendingSeek = false;

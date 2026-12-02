@@ -68,7 +68,7 @@ $script:window.Add_SourceInitialized({
     $script:taskbarIdentity=[ClipRecTaskbarIdentity]::SetWindowIdentity($handle,$ClipRecExe,$iconPath)
   } catch { Write-Warning ('ClipRec taskbar identity: '+$_.Exception.Message) }
 })
-$controlNames = @('RootGrid','TitleBar','MinimizeBtn','MaximizeBtn','CloseWindowBtn','PreviewCard','PreviewStage','TimelineRuler','PlayheadLayer','TimelineScrollbar','ClockTotal','RangeAllLabel','RangeSelectedLabel','RangeSelectedCheck','Header','PreviewPanel','PlaybackBar','TimelinePanel','Footer','BrandIcon','FileTitle','Media','NoVideo','CenterPlayBtn','StartBtn','PlayBtn','NextBtn','FullscreenBtn','Seek','SeekHost','SeekTrack','SeekThumb','Clock','Timeline','TimeLabel','SplitBtn','DeleteBtn','UndoBtn','RedoBtn','TrimStart','TrimEnd','CopyBtn','SaveBtn','FolderBtn','Status','OutputLabel','Speed','ExportRange','Resolution','FrameRate','ChooseFolderBtn','Volume','VideoInfo','ExportSummary','TimelineScroll','CropBtn','RangeAllBtn','RangeSelectedBtn','MergeBtn','VideoSurface','CropOverlay','CropOutline','CropMove','CropResize','CropTop','CropBottom','CropLeft','CropRight','CropTools','CropRatio','CropReset','CropDone','MuteBtn','SettingsBtn','SettingsOverlay','SettingsDialog','CloseSettingsBtn','CancelSettingsBtn','ApplySettingsBtn','OpenAfterSave','SettingsError')
+$controlNames = @('RootGrid','TitleBar','MinimizeBtn','MaximizeBtn','CloseWindowBtn','PreviewCard','PreviewStage','TimelineRuler','PlayheadLayer','ClockTotal','RangeAllLabel','RangeSelectedLabel','RangeSelectedCheck','Header','PreviewPanel','PlaybackBar','TimelinePanel','Footer','BrandIcon','FileTitle','Media','NoVideo','CenterPlayBtn','StartBtn','PlayBtn','NextBtn','FullscreenBtn','Seek','SeekHost','SeekTrack','SeekThumb','Clock','Timeline','TimeLabel','SplitBtn','DeleteBtn','UndoBtn','RedoBtn','TrimStart','TrimEnd','CopyBtn','SaveBtn','FolderBtn','Status','OutputLabel','Speed','ExportRange','Resolution','FrameRate','ChooseFolderBtn','Volume','VideoInfo','ExportSummary','TimelineScroll','CropBtn','RangeAllBtn','RangeSelectedBtn','MergeBtn','VideoSurface','CropOverlay','CropOutline','CropMove','CropResize','CropTop','CropBottom','CropLeft','CropRight','CropTools','CropRatio','CropReset','CropDone','MuteBtn','SettingsBtn','SettingsOverlay','SettingsDialog','CloseSettingsBtn','CancelSettingsBtn','ApplySettingsBtn','OpenAfterSave','SettingsError')
 foreach ($name in $controlNames) {
   Set-Variable -Name $name -Scope Script -Value $script:window.FindName($name)
 }
@@ -98,7 +98,6 @@ $script:exportCopy = $false
 $script:playhead = $null
 $script:playheadTransform = $null
 $script:positionRenderingActive = $false
-$script:trimDrag = $null
 $script:OutputDir = $OutputDir
 $script:wave = @()
 $script:waveProcess = $null
@@ -315,6 +314,9 @@ function Render-Timeline {
   $script:playheadTransform=$null
   $script:timelineLayout=$null
   $total=Total-Duration
+  $rate=[double]::Parse([string]$script:Speed.SelectedItem.Tag,[System.Globalization.CultureInfo]::InvariantCulture)
+  $displayTotal=$total/$rate
+  $script:positionPresenter.SetPlaybackRate($rate)
   $starts=[Collections.Generic.List[double]]::new();$ends=[Collections.Generic.List[double]]::new();$offsets=[Collections.Generic.List[double]]::new();$elapsed=0.0
   foreach($clip in $script:clips){foreach($part in (Get-ClipParts $clip)){$starts.Add([double]$part.Start);$ends.Add([double]$part.End);$offsets.Add($elapsed);$elapsed += [double]$part.End-[double]$part.Start}}
   $script:positionPresenter.SetSegments($starts.ToArray(),$ends.ToArray(),$offsets.ToArray(),$total)
@@ -329,11 +331,11 @@ function Render-Timeline {
   [Windows.Controls.Canvas]::SetTop($line,35);[void]$script:TimelineRuler.Children.Add($line)
   $divider=New-Object Windows.Shapes.Rectangle;$divider.Width=1;$divider.Height=36;$divider.Fill=Brush '#343A43'
   [Windows.Controls.Canvas]::SetLeft($divider,48);[void]$script:TimelineRuler.Children.Add($divider)
-  $major=[Math]::Max(3600,[Math]::Ceiling(($total/[Math]::Max(1,($width/60)))/3600)*3600)
-  foreach($interval in @(1,2,5,10,15,30,60,120,300,600,1800,3600)){if($interval -ge $total/[Math]::Max(1,($width/60))){$major=[double]$interval;break}}
+  $major=[Math]::Max(3600,[Math]::Ceiling(($displayTotal/[Math]::Max(1,($width/60)))/3600)*3600)
+  foreach($interval in @(1,2,5,10,15,30,60,120,300,600,1800,3600)){if($interval -ge $displayTotal/[Math]::Max(1,($width/60))){$major=[double]$interval;break}}
   $minor=$major/5
-  for($tick=0;$tick -le [Math]::Floor($total/$minor);$tick++){
-    $time=$tick*$minor;$x=56+(Get-EditorTimelineX $time);$isMajor=($tick%5 -eq 0)
+  for($tick=0;$tick -le [Math]::Floor($displayTotal/$minor);$tick++){
+    $time=$tick*$minor;$x=56+(Get-EditorTimelineX ($time*$rate));$isMajor=($tick%5 -eq 0)
     $mark=New-Object Windows.Shapes.Rectangle;$mark.Width=1;$mark.Height=if($isMajor){13}else{7};$mark.Fill=Brush $(if($isMajor){'#707A8B'}else{'#424A57'})
     [Windows.Controls.Canvas]::SetLeft($mark,$x);[Windows.Controls.Canvas]::SetTop($mark,$(if($isMajor){23}else{29}));[void]$script:TimelineRuler.Children.Add($mark)
     if($isMajor){
@@ -342,10 +344,9 @@ function Render-Timeline {
     }
   }
   $maxWave=0.001;foreach($v in $script:wave){$maxWave=[Math]::Max($maxWave,[double]$v)}
-  $offset=0.0;$editedOffset=0.0;$selectedLeft=0.0;$selectedWidth=0.0
+  $offset=0.0;$editedOffset=0.0
   for($i=0;$i -lt $script:clips.Count;$i++){
     $c=$script:clips[$i];$len=Get-ClipDuration $c;$layout=$script:timelineLayout[$i];$w=$layout.width;$offset=$layout.left;$editedOffset=$layout.start
-    if($i -eq $script:selected){$selectedLeft=$offset;$selectedWidth=$w}
     $selected=$script:multiSelected.Contains($i)
     $b=New-Object Windows.Controls.Border;$b.Width=$w;$b.Height=92;$b.Background=Brush $(if($selected){'#6C2E35'}else{'#57292E'});$b.CornerRadius=[Windows.CornerRadius]::new(5);$b.Tag=$i
     $b.ToolTip=('片段 {0}  {1}—{2}' -f ($i+1),(Format-Time $c.Start),(Format-Time $c.End))
@@ -378,39 +379,6 @@ function Render-Timeline {
     [Windows.Controls.Canvas]::SetLeft($b,$offset);[Windows.Controls.Canvas]::SetTop($b,16);[void]$script:Timeline.Children.Add($b)
     $offset+=$w+4;$editedOffset+=$len
   }
-  foreach($edge in $(if($script:multiSelected.Count -eq 1){@('start','end')}else{@()})){
-    $thumb=New-Object Windows.Controls.Primitives.Thumb;$thumb.Width=6;$thumb.Height=26;$thumb.Cursor=[Windows.Input.Cursors]::SizeWE;$thumb.Tag=$edge
-    $thumb.Template=[Windows.Markup.XamlReader]::Parse('<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Thumb"><Border Background="#F2D5D8" CornerRadius="3"/></ControlTemplate>')
-    $thumb.ToolTip=if($edge -eq 'start'){'拖动裁剪片段开头'}else{'拖动裁剪片段结尾'}
-    [Windows.Controls.Canvas]::SetLeft($thumb,$(if($edge -eq 'start'){$selectedLeft-3}else{$selectedLeft+$selectedWidth-3}));[Windows.Controls.Canvas]::SetTop($thumb,49)
-$thumb.Add_DragStarted({param($sender,$e)
-      $clip=$script:clips[$script:selected]
-      $script:Media.Pause();$script:playing=$false;Update-PreviewState
-      $script:trimDrag=@{edge=[string]$sender.Tag;index=$script:selected;start=0.0;end=(Get-ClipDuration $clip);delta=0.0;scale=(Total-Duration)/[Math]::Max(1.0,$script:Timeline.ActualWidth)}
-      if($script:timelineLayout){$item=$script:timelineLayout[$script:selected];$script:trimDrag.scale=$item.duration/[Math]::Max(1.0,$item.width)}
-    })
-    $thumb.Add_DragDelta({param($sender,$e)
-      if($null -eq $script:trimDrag){return}
-      $script:trimDrag.delta += $e.HorizontalChange
-      $d=$script:trimDrag.delta*$script:trimDrag.scale
-      if($script:trimDrag.edge -eq 'start'){$v=[Math]::Max($script:trimDrag.start,[Math]::Min($script:trimDrag.end-0.12,$script:trimDrag.start+$d));$script:TrimStart.Text=$v.ToString('0.000',[System.Globalization.CultureInfo]::InvariantCulture)}
-      else{$v=[Math]::Min($script:trimDrag.end,[Math]::Max($script:trimDrag.start+0.12,$script:trimDrag.end+$d));$script:TrimEnd.Text=$v.ToString('0.000',[System.Globalization.CultureInfo]::InvariantCulture)}
-      Set-Status ('松开鼠标应用裁剪：'+$v.ToString('0.000',[System.Globalization.CultureInfo]::InvariantCulture)+' 秒')
-    })
-    $thumb.Add_DragCompleted({param($sender,$e)
-      if($null -eq $script:trimDrag){return}
-      $drag=$script:trimDrag;$script:trimDrag=$null
-      if($e.Canceled){Sync-UI;Set-Status '已取消裁剪';return}
-      $script:selected=$drag.index
-      $delta=$drag.delta*$drag.scale
-      if([Math]::Abs($delta) -lt 0.001){Sync-UI;return}
-      $clip=$script:clips[$drag.index]
-      if($drag.edge -eq 'start'){$value=[Math]::Max($drag.start,[Math]::Min($drag.end-0.12,$drag.start+$delta));$changed=[Math]::Abs($value-$drag.start) -gt 0.001}
-      else{$value=[Math]::Min($drag.end,[Math]::Max($drag.start+0.12,$drag.end+$delta));$changed=[Math]::Abs($value-$drag.end) -gt 0.001}
-      if($changed){try{if($drag.edge -eq 'start'){$cut=Slice-Clip $clip $value $drag.end}else{$cut=Slice-Clip $clip 0.0 $value}}catch{Sync-UI;Set-Status $_.Exception.Message $true;return};Push-History;$script:clips[$drag.index]=$cut;Sync-UI;Seek-Source $script:clips[$drag.index].Start;Set-Status '已裁剪片段，可按 Ctrl+Z 撤销。'}else{Sync-UI}
-    })
-    [void]$script:Timeline.Children.Add($thumb)
-  }
   $head=New-Object Windows.Controls.Canvas;$head.Width=1.5;$head.Height=160;$head.IsHitTestVisible=$false
   $head.UseLayoutRounding=$false;$head.SnapsToDevicePixels=$false
   $head.RenderTransform=[Windows.Media.TranslateTransform]::new()
@@ -423,7 +391,6 @@ $thumb.Add_DragStarted({param($sender,$e)
   [Windows.Controls.Canvas]::SetLeft($pointer,-5);[Windows.Controls.Canvas]::SetTop($pointer,23);[void]$head.Children.Add($pointer)
   [void]$script:PlayheadLayer.Children.Add($head);$script:playhead=$head;$script:playheadTransform=$head.RenderTransform;$script:playheadLabel=$timeText
   $script:positionPresenter.SetLayout([double[]]@($script:timelineLayout|ForEach-Object{$_.start}),[double[]]@($script:timelineLayout|ForEach-Object{$_.duration}),[double[]]@($script:timelineLayout|ForEach-Object{$_.left}),[double[]]@($script:timelineLayout|ForEach-Object{$_.width}),$script:playheadTransform,$timeText)
-  $script:TimelineScrollbar.Width=[Math]::Max(0,$width*(854.0/1244.0))
   Refresh-Position
   Update-PreviewState
 }

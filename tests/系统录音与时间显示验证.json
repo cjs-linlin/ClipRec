@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-02",
+  "baseline": "0604a57375eb82efad06eb4615422d89d799d3c3",
+  "branch": "fix/audio-speed-timeline",
+  "requirements": [
+    "R25",
+    "R26",
+    "R10-v9",
+    "R15-v9"
+  ],
+  "finding": {
+    "sourceVideoSeconds": 47.466667,
+    "sourceAudioStreams": 0,
+    "audioConfigExists": false,
+    "oldRecordingAudioRecoverable": false
+  },
+  "checks": {
+    "audioIndependentInitial": {
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 61.683
+    },
+    "audioIndependentFrozen": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 23.05
+    },
+    "audioIndependentReview": "passed; COM ABI, lifetime, QPC/sample lattice, silence, cancel/wait, ownership, mux recovery, session retention, F2 identity",
+    "nativeFormatNoStart": "48000Hz/2ch/f32le/32 valid bits/mask 3",
+    "strictPointerAndGC": "passed",
+    "vetOtherAnalyzers": "passed",
+    "preexistingUnsafePointerWarnings": 13,
+    "newUnsafePointerWarnings": 0,
+    "speedAssertions": 727,
+    "presentationAssertions": 64,
+    "timelineAssertions": 1208,
+    "xamlControls": 80,
+    "independentSpeedBoundaryAssertions": 35,
+    "offscreenImagesViewed": [
+      "tests/.cache/audio-speed-timeline-ui/speed/speed-2x-offscreen.png",
+      "tests/.cache/audio-speed-timeline-ui/speed/speed-half-offscreen.png"
+    ],
+    "uiSixChecks": {
+      "windowMenuIcon": "baseline preserved; offscreen checked",
+      "workspaceAndScroll": "passed: static strip removed, track height unchanged",
+      "themeFocusLayers": "offscreen passed; native focus not exercised",
+      "formsModalShortcuts": "settings retained; editor behavior tests passed; list N/A",
+      "copyAndPrimaryAction": "unchanged, offscreen checked",
+      "offlineAndDelivery": "offline passed; formal update under prior explicit continuous authorization, no isolated package requested"
+    }
+  },
+  "boundaries": [
+    "No real recording or WASAPI Start/GetBuffer was executed",
+    "No desktop automation or actual visible media playback was tested",
+    "Actual system sound, device switching and long recording synchronization need normal-use verification",
+    "Old recordings without audio cannot recover missing sound"
+  ],
+  "productionFilesAndTests": [
+    {
+      "path": "src/app/AudioSettings.ps1",
+      "sha256": "13B13586BC75ED16BC100C47320E7D4D2864D1D5F215A125025EEBE9FFF99CC3"
+    },
+    {
+      "path": "src/app/EditorLayout.xaml",
+      "sha256": "0D11C12406586CE8FA88986D96AF67DCEA459B7633EB3E87435CC56C9D9DD2CA"
+    },
+    {
+      "path": "src/app/EditorPlayback.cs",
+      "sha256": "20379F75D7D109C85AF4E5913CBED7D40A3299CFFFAEFC54BD98A79A8A5069E7"
+    },
+    {
+      "path": "src/app/NativeEditor.ps1",
+      "sha256": "75E3C6556618B69EA791268E12A3DA946503C050CC2A6572F0BEFDE62BFC8214"
+    },
+    {
+      "path": "src/app/src/recording_session.go",
+      "sha256": "6892EDE77AEAE6B20EB67A1FF990E7F50F37D0FFFED06F46F604A1FAF5BF7CF3"
+    },
+    {
+      "path": "src/app/src/recording_session_windows.go",
+      "sha256": "829BFB570B7A43F3C23223317E921FB4178F951171D6DB4FBA45D7BA61C4D4E4"
+    },
+    {
+      "path": "src/app/src/recording_audio.go",
+      "sha256": "137D7A12A74B2B06AEBF3C67A1111554000831EAED907A08BDE92214C5555EE6"
+    },
+    {
+      "path": "src/app/src/recording_audio_native_windows.go",
+      "sha256": "F14E37BEA9A3E68CE61D8488D167E90C7B581CDAA3E9A7EBB849CD3E113900B4"
+    },
+    {
+      "path": "src/app/src/recording_audio_mux_windows.go",
+      "sha256": "C0D353B8318ED2520F039B5C78D050C4547A1BEDC1679224F0BF7F65C6BAA32F"
+    },
+    {
+      "path": "src/app/src/recording_audio_test.go",
+      "sha256": "CD567397BF70A09CE58647C4D7D888CBAF09BEE4BDBEBA0EBFD6C3C3373BFD62"
+    },
+    {
+      "path": "src/app/src/recording_audio_native_windows_test.go",
+      "sha256": "06938BE5DE30D1C3A9B8FB7D0A15940F745FBD85E9A6B8AE7487EB999D93433E"
+    },
+    {
+      "path": "src/app/src/recording_audio_media_windows_test.go",
+      "sha256": "4C59150F966A39EAB3921E96B7EB21C2F9AC874337C0A09694862FFF86A5D96F"
+    },
+    {
+      "path": "src/app/src/recording_audio_lifecycle_windows_test.go",
+      "sha256": "19FE6DB5A81F45EE424584B3AA115EE6CD9E266BCBB78088CBABDD2DAB2D29AE"
+    },
+    {
+      "path": "src/app/src/test-editor-speed.ps1",
+      "sha256": "EEA4CDBA509521AB2EF2107637912AC30A7152C28C91D9419ACB424CCDAF5BB9"
+    }
+  ],
+  "delivery": "pending final build and installed verification",
+  "push": false,
+  "newDesktopOrDiagnosticPackage": false
+}
