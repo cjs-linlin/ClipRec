@@ -3,9 +3,25 @@
   [Parameter(Mandatory=$true)][string]$OutputDir,
   [Parameter(Mandatory=$true)][string]$ClipRecExe,
   [string]$ReadySignal = '',
-  [string]$EditorConfigPath = ''
+  [string]$EditorConfigPath = '',
+  [string]$StartupLog = '',
+  [string]$LaunchTimeUtc = '',
+  [string]$StopTimeUtc = '',
+  [string]$PrefetchedZoomPath = ''
 )
 $ErrorActionPreference = 'Stop'
+$script:startupWatch=[Diagnostics.Stopwatch]::StartNew()
+function Write-StartupMetric([string]$phase) {
+  if(-not $StartupLog){return}
+  try {
+    $now=[DateTimeOffset]::UtcNow
+    $entry=@{phase=$phase;pid=$PID;utc=$now.ToString('o');scriptMs=[Math]::Round($script:startupWatch.Elapsed.TotalMilliseconds,3)}
+    if($LaunchTimeUtc){$entry.launchMs=[Math]::Round(($now-[DateTimeOffset]::Parse($LaunchTimeUtc)).TotalMilliseconds,3)}
+    if($StopTimeUtc){$entry.stopMs=[Math]::Round(($now-[DateTimeOffset]::Parse($StopTimeUtc)).TotalMilliseconds,3)}
+    [IO.File]::AppendAllText($StartupLog,(($entry|ConvertTo-Json -Compress)+[Environment]::NewLine),[Text.UTF8Encoding]::new($false))
+  } catch {} # Diagnostics can never block opening/editing a personal video.
+}
+Write-StartupMetric 'powershell-entry'
 trap {
   $message = ($_ | Out-String)
   $errorLog = Join-Path $env:TEMP 'ClipRec-editor-error.log'
@@ -14,14 +30,17 @@ trap {
   exit 1
 }
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
+$interopPath=Join-Path $PSScriptRoot 'ClipRec.Interop.dll'
+if([IO.File]::Exists($interopPath)){[void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($interopPath))}
+Write-StartupMetric 'wpf-assemblies'
 if(-not ('ClipRecPlaybackPresenter' -as [type])) {
   $references=@('System.dll','System.Core.dll',[Windows.FrameworkElement].Assembly.Location,[Windows.UIElement].Assembly.Location,[Windows.DependencyObject].Assembly.Location,[System.Xaml.XamlReader].Assembly.Location)
   Add-Type -Path @((Join-Path $PSScriptRoot 'EditorPlayback.cs'),(Join-Path $PSScriptRoot 'EditorZoom.cs')) -ReferencedAssemblies $references
 }
-Add-Type -AssemblyName System.Windows.Forms
+Write-StartupMetric 'editor-types'
 try {
   $interopPath=Join-Path $PSScriptRoot 'ClipRec.Interop.dll'
-  if([IO.File]::Exists($interopPath)){Add-Type -Path $interopPath;[void][ClipRecTaskbarIdentity]::SetCurrentProcessExplicitAppUserModelID('ClipRec.Editor.v02')}
+  if('ClipRecTaskbarIdentity' -as [type]){[void][ClipRecTaskbarIdentity]::SetCurrentProcessExplicitAppUserModelID('ClipRec.Editor.v02')}
 } catch {}
 . (Join-Path $PSScriptRoot 'JsonArray.ps1')
 . (Join-Path $PSScriptRoot 'ClipModel.ps1')
@@ -60,6 +79,8 @@ foreach ($name in $controlNames) {
 }
 $script:ZoomViewport=$script:window.FindName('ZoomViewport')
 $script:ZoomCanvas=$script:window.FindName('ZoomCanvas')
+$script:CopyActionLabel=$script:window.FindName('CopyActionLabel')
+$script:SaveActionLabel=$script:window.FindName('SaveActionLabel')
 $script:FileTitle.Text = [System.IO.Path]::GetFileName($VideoPath)
 $script:FileTitle.ToolTip = $VideoPath
 $logo=Join-Path $PSScriptRoot 'assets\editor-logo.png'
@@ -100,10 +121,16 @@ $script:mediaReady=$false
 $script:buffering=$false
 $script:zoomInitialized=$false
 $script:zoomWarning=''
+$script:zoomTask=$null
+$script:mediaOpened=$false
+$script:mediaWarmupQueued=$false
+$script:editorClosed=$false
+$script:pendingPlay=$false
 $script:positionPresenter=[ClipRecPlaybackPresenter]::new($script:Media,$script:Seek,$script:SeekHost,$script:SeekTrack,$script:SeekThumb.RenderTransform,$script:Clock,$script:ClockTotal)
 $script:tracePath=$env:CLIPREC_EDITOR_TRACE_PATH
 $script:traceWatch=[Diagnostics.Stopwatch]::StartNew()
 $script:Speed.SelectedIndex=2
+Write-StartupMetric 'window-initialized'
 
 function Set-Status([string]$message,[bool]$isError=$false) {
   $script:Status.Text = $message
@@ -246,6 +273,7 @@ function Source-To-Edit([double]$source) {
   return $elapsed
 }
 function Seek-Source([double]$seconds) {
+  if(-not $script:mediaReady){return}
   $target=[Math]::Max(0.0,[Math]::Min([double]$script:duration,$seconds))
   try {$script:positionPresenter.NotifySeek($target);$script:Media.Position=[TimeSpan]::FromSeconds($target)}
   catch {$script:positionPresenter.CancelPendingSeek();Refresh-Position;Set-Status '定位视频失败。' $true}
@@ -512,6 +540,7 @@ function Apply-Trim {
   Set-Status '已裁剪当前片段。'
 }
 function Toggle-Play {
+  if(-not $script:mediaReady -or -not $script:zoomInitialized){$script:pendingPlay=-not $script:pendingPlay;Set-Status $(if($script:pendingPlay){'正在准备首帧，准备好后开始播放。'}else{'正在准备首帧。'});return}
   if ($script:duration -le 0) {return}
   if($script:playing){$script:Media.Pause();$script:playing=$false;Update-PreviewState;return}
   $t=[double]$script:Media.Position.TotalSeconds
@@ -531,6 +560,8 @@ function Begin-Export([bool]$copy) {
   $script:SaveBtn.IsEnabled=$false
   $script:CopyBtn.IsEnabled=$false
   $script:exportCopy=$copy
+  $script:exportResetTimer.Stop()
+  Set-ExportButtonState 'busy'
   $stamp=[DateTime]::Now.ToString('yyyyMMdd-HHmmss-fff')
   $script:exportPath=[System.IO.Path]::Combine($script:exportSettings.outputDir,('ClipRec-'+$stamp+'.mp4'))
   $script:exportJob=[System.IO.Path]::Combine([System.IO.Path]::GetTempPath(),('ClipRec-'+[Guid]::NewGuid().ToString('N')+'.json'))
@@ -539,13 +570,13 @@ function Begin-Export([bool]$copy) {
   $rate=[double]::Parse([string]$script:Speed.SelectedItem.Tag,[System.Globalization.CultureInfo]::InvariantCulture)
   $data=@{source=$VideoPath;output=$script:exportPath;segments=$segs;speed=$rate;height=$script:exportSettings.height;fps=$script:exportSettings.fps;crop=$script:crop;mute=$script:muted}|ConvertTo-Json -Depth 5 -Compress
   $utf8=New-Object System.Text.UTF8Encoding($false)
+  try {
   [System.IO.File]::WriteAllText($script:exportJob,$data,$utf8)
   $info=New-Object System.Diagnostics.ProcessStartInfo
   $info.FileName=$ClipRecExe
   $info.Arguments='--render "'+$script:exportJob+'"'
   $info.UseShellExecute=$false
   $info.CreateNoWindow=$true
-  try {
     $script:exportProcess=New-Object System.Diagnostics.Process
     $script:exportProcess.StartInfo=$info
     if(-not $script:exportProcess.Start()){throw '导出子进程无法启动'}
@@ -553,11 +584,22 @@ function Begin-Export([bool]$copy) {
     $script:exportTimer.Start()
   } catch {
     $script:SaveBtn.IsEnabled=$true;$script:CopyBtn.IsEnabled=$true
+    Set-ExportButtonState 'idle'
     if($null -ne $script:exportProcess){try{$script:exportProcess.Dispose()}catch{};$script:exportProcess=$null}
     if($script:exportJob -and [IO.File]::Exists($script:exportJob)){try{[IO.File]::Delete($script:exportJob)}catch{}}
     Set-Status ('导出启动失败：'+$_.Exception.Message) $true
   }
 }
+
+function Set-ExportButtonState([string]$state) {
+  $script:CopyActionLabel.Text='复制视频';$script:SaveActionLabel.Text='保存视频'
+  $label=if($script:exportCopy){$script:CopyActionLabel}else{$script:SaveActionLabel}
+  if($state -eq 'busy'){$label.Text=if($script:exportCopy){'复制中...'}else{'保存中...'}}
+  if($state -eq 'success'){$label.Text=if($script:exportCopy){'✓ 已复制'}else{'✓ 已保存'};$script:exportResetTimer.Start()}
+}
+$script:exportResetTimer=[Windows.Threading.DispatcherTimer]::new()
+$script:exportResetTimer.Interval=[TimeSpan]::FromMilliseconds(1500)
+$script:exportResetTimer.Add_Tick({$script:exportResetTimer.Stop();if($null -eq $script:exportProcess){Set-ExportButtonState 'idle'}})
 
 $script:timer=New-Object System.Windows.Threading.DispatcherTimer
 $script:timer.Interval=[TimeSpan]::FromMilliseconds(120)
@@ -580,6 +622,7 @@ $script:exportTimer.Add_Tick({
   $script:exportTimer.Stop()
   $script:SaveBtn.IsEnabled=$true;$script:CopyBtn.IsEnabled=$true
   $code=$script:exportProcess.ExitCode
+  $completed=$false
   if($code -eq 0 -and [System.IO.File]::Exists($script:exportPath)) {
     $action=Get-ExportCompletionAction $true $script:exportCopy $script:exportSettings.openAfterSave
     if ($action -eq 'copy') {
@@ -587,9 +630,11 @@ $script:exportTimer.Add_Tick({
         $collection=New-Object System.Collections.Specialized.StringCollection
         [void]$collection.Add($script:exportPath)
         [System.Windows.Clipboard]::SetFileDropList($collection)
+        $completed=$true
         Set-Status ('✓ 已复制视频文件，可到聊天软件 Ctrl+V 粘贴。视频保留在 '+$script:exportSettings.outputDir)
       }catch{Set-Status ('已保存 MP4，但复制失败：'+$_.Exception.Message) $true}
     } else {
+      $completed=$true
       Set-Status ('✓ 已保存 MP4：'+$script:exportPath)
       if($action -eq 'openDirectory'){try{Start-Process -FilePath explorer.exe -ArgumentList ('"'+$script:exportSettings.outputDir+'"')}catch{Set-Status ('视频已保存，但无法打开目录：'+$_.Exception.Message) $true}}
     }
@@ -602,12 +647,14 @@ $script:exportTimer.Add_Tick({
   }
   foreach($path in @($script:exportJob,($script:exportJob+'.error.txt'),($script:exportJob+'.warning.txt'))){try{[System.IO.File]::Delete($path)}catch{}}
   $script:exportProcess.Dispose();$script:exportProcess=$null
+  Set-ExportButtonState $(if($completed){'success'}else{'idle'})
 })
 $script:waveTimer=New-Object System.Windows.Threading.DispatcherTimer
 $script:waveTimer.Interval=[TimeSpan]::FromMilliseconds(300)
 $script:waveTimer.Add_Tick({
   if($null -eq $script:waveProcess -or -not $script:waveProcess.HasExited){return}
   $script:waveTimer.Stop()
+  Write-StartupMetric 'waveform-ready'
   if($script:waveProcess.ExitCode -eq 0 -and [IO.File]::Exists($script:wavePath)){
     try {$script:wave=@(Read-JsonArray ([IO.File]::ReadAllText($script:wavePath))); if($script:wave.Count -gt 0){Render-Timeline}}catch{$script:wave=@();Set-Status '波形加载失败，仍可继续剪辑。' $true}
   } else {Set-Status '波形提取失败，仍可继续剪辑。' $true}
@@ -615,41 +662,70 @@ $script:waveTimer.Add_Tick({
   foreach($p in @($script:waveJob,$script:wavePath,($script:waveJob+'.error.txt'))){if($p -and [IO.File]::Exists($p)){try{[IO.File]::Delete($p)}catch{}}}
 })
 
+function Start-EditorWave {
+  if($script:editorClosed -or $script:waveStarted){return}
+  $script:waveStarted=$true
+  try {
+    $script:waveJob=[IO.Path]::Combine([IO.Path]::GetTempPath(),('ClipRec-wave-'+[Guid]::NewGuid().ToString('N')+'.json'))
+    $script:wavePath=$script:waveJob+'.result.json'
+    [IO.File]::WriteAllText($script:waveJob,(@{source=$VideoPath;output=$script:wavePath}|ConvertTo-Json -Compress),[Text.UTF8Encoding]::new($false))
+    $info=[Diagnostics.ProcessStartInfo]::new();$info.FileName=$ClipRecExe;$info.Arguments='--wave "'+$script:waveJob+'"';$info.UseShellExecute=$false;$info.CreateNoWindow=$true
+    $script:waveProcess=[Diagnostics.Process]::Start($info)
+    $script:waveTimer.Start();Write-StartupMetric 'waveform-start'
+  } catch {Set-Status '波形提取无法启动，仍可继续剪辑。' $true}
+}
+
+function Complete-EditorMediaWarmup {
+  $script:mediaWarmupQueued=$false
+  if($script:editorClosed -or -not $script:mediaOpened -or $script:buffering -or $script:mediaReady){return}
+  # Source->Pause prerolls the decoder. This runs after the opened handler and
+  # a dispatcher render opportunity, never Play/seek against an unopened media.
+  $script:Media.Pause()
+  $script:mediaReady=$true;$script:NoVideo.Visibility='Collapsed'
+  Update-PreviewState;$script:timer.Start();Write-StartupMetric 'preview-ready'
+  if($script:initialWarning){Set-Status $script:initialWarning $true}else{Set-Status '就绪。单击时间轴定位；S 分割，Delete 删除片段，Ctrl+Z 撤销。'}
+  [void]$script:window.Dispatcher.BeginInvoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{Start-EditorWave})
+  if($script:pendingPlay -and $script:zoomInitialized){$script:pendingPlay=$false;Toggle-Play}
+}
+function Queue-EditorMediaWarmup {
+  if($script:mediaWarmupQueued -or $script:mediaReady -or -not $script:mediaOpened){return}
+  $script:mediaWarmupQueued=$true
+  [void]$script:window.Dispatcher.BeginInvoke([Windows.Threading.DispatcherPriority]::ContextIdle,[Action]{Complete-EditorMediaWarmup})
+}
+$script:backgroundTimer=[Windows.Threading.DispatcherTimer]::new()
+$script:backgroundTimer.Interval=[TimeSpan]::FromMilliseconds(50)
+$script:backgroundTimer.Add_Tick({
+  if($null -eq $script:zoomTask -or -not (Receive-EditorZoomRead $script:zoomTask)){return}
+  $script:backgroundTimer.Stop()
+  $script:zoomWarning=[string]$script:zoomTask.warning
+  $script:positionPresenter.SetZoom($script:zoomTask.model,$script:ZoomCanvas)
+  $script:zoomInitialized=$true
+  Refresh-CropPreview;Refresh-Position;Update-PositionRendering
+  Write-StartupMetric 'zoom-ready'
+  if($script:zoomWarning){Set-Status $script:zoomWarning $true}
+  if($script:pendingPlay -and $script:mediaReady){$script:pendingPlay=$false;Toggle-Play}
+})
+
 $script:Media.Add_MediaOpened({
+  if($script:mediaOpened){return}
+  Write-StartupMetric 'media-opened'
   $script:Media.Pause()
   $script:playing=$false
   if(-not $script:Media.NaturalDuration.HasTimeSpan) {Set-Status '无法读取视频时长。' $true;return}
   $script:duration=[double]$script:Media.NaturalDuration.TimeSpan.TotalSeconds
   if($script:duration -le 0) {Set-Status '视频长度无效。' $true;return}
-  if(-not $script:zoomInitialized){
-    $zoom=Read-EditorZoom $VideoPath $ClipRecExe
-    $script:zoomWarning=[string]$zoom.warning
-    $script:positionPresenter.SetZoom($zoom.model,$script:ZoomCanvas)
-    $script:zoomInitialized=$true
-  }
+  $script:mediaOpened=$true
+  $script:Media.Position=[TimeSpan]::Zero
   Refresh-CropPreview
   $size=[Math]::Round((Get-Item -LiteralPath $VideoPath).Length/1MB,1)
   $script:VideoInfo.Text=('文件：{0}`n分辨率：{1} × {2}`n原始时长：{3}`n大小：{4} MB' -f [IO.Path]::GetFileName($VideoPath),$script:Media.NaturalVideoWidth,$script:Media.NaturalVideoHeight,(Format-Time $script:duration),$size).Replace('`n',"`n")
   $script:clips.Clear()
   $script:clips.Add([pscustomobject]@{Start=0.0;End=$script:duration})
   $script:selected=0;$script:multiSelected.Clear();[void]$script:multiSelected.Add(0)
-  $script:mediaReady=$true;$script:NoVideo.Visibility='Collapsed';Update-PreviewState
   Sync-UI
-  $script:timer.Start()
-  try {
-    $script:waveJob=[IO.Path]::Combine([IO.Path]::GetTempPath(),('ClipRec-wave-'+[Guid]::NewGuid().ToString('N')+'.json'))
-    $script:wavePath=$script:waveJob+'.result.json'
-    $waveData=@{source=$VideoPath;output=$script:wavePath}|ConvertTo-Json -Compress
-    [IO.File]::WriteAllText($script:waveJob,$waveData,[Text.UTF8Encoding]::new($false))
-    $info=New-Object System.Diagnostics.ProcessStartInfo
-    $info.FileName=$ClipRecExe;$info.Arguments='--wave "'+$script:waveJob+'"';$info.UseShellExecute=$false;$info.CreateNoWindow=$true
-    $script:waveProcess=New-Object System.Diagnostics.Process;$script:waveProcess.StartInfo=$info
-    if($script:waveProcess.Start()){$script:waveTimer.Start()}
-  } catch {Set-Status '波形提取无法启动，仍可继续剪辑。' $true}
-  $warnings=@($script:initialWarning,$script:zoomWarning)|Where-Object{$_}
-  if($warnings){Set-Status ($warnings -join '；') $true}else{Set-Status '就绪。单击时间轴定位；S 分割，Delete 删除片段，Ctrl+Z 撤销。'}
+  Queue-EditorMediaWarmup
 })
-$script:Media.Add_MediaFailed({param($sender,$e) $script:mediaReady=$false;$script:NoVideo.Text='无法加载视频';$script:NoVideo.Visibility='Visible';Update-PreviewState;Set-Status ('无法播放视频：'+$e.ErrorException.Message) $true})
+$script:Media.Add_MediaFailed({param($sender,$e) $script:mediaOpened=$false;$script:mediaReady=$false;$script:pendingPlay=$false;$script:NoVideo.Text='无法加载视频';$script:NoVideo.Visibility='Visible';Write-StartupMetric 'media-failed';Update-PreviewState;Set-Status ('无法播放视频：'+$e.ErrorException.Message) $true})
 $script:MinimizeBtn.Add_Click({$script:window.WindowState='Minimized'})
 $script:MaximizeBtn.Add_Click({$script:window.WindowState=if($script:window.WindowState -eq 'Maximized'){'Normal'}else{'Maximized'}})
 $script:CloseWindowBtn.Add_Click({$script:window.Close()})
@@ -661,7 +737,7 @@ $script:NextBtn.Add_Click({Move-AdjacentClip 1})
 $script:FullscreenBtn.Add_Click({Enter-EditorFullscreen})
 $script:positionPresenter.Add_UserSeekRequested({param($sender,$e) if(-not $script:updatingSeek -and $script:duration -gt 0 -and $script:clips.Count -gt 0){Seek-Source (Edit-To-Source ([double]$e.Seconds))}})
 $script:Media.Add_BufferingStarted({$script:buffering=$true;Update-PositionRendering})
-$script:Media.Add_BufferingEnded({$script:buffering=$false;Update-PositionRendering})
+$script:Media.Add_BufferingEnded({$script:buffering=$false;Queue-EditorMediaWarmup;Update-PositionRendering})
 $script:Timeline.Add_SizeChanged({if($script:clips.Count -gt 0){Render-Timeline}})
 function Update-TimelineZoom {
   $script:Timeline.InvalidateMeasure()
@@ -773,6 +849,7 @@ $script:RedoBtn.Add_Click({Do-Redo})
 $script:RangeAllBtn.Add_Click({$script:draftRange='all';Update-RangeButtons})
 $script:RangeSelectedBtn.Add_Click({$script:draftRange='selected';Update-RangeButtons})
 $script:ChooseFolderBtn.Add_Click({
+  Add-Type -AssemblyName System.Windows.Forms
   $dialog=New-Object System.Windows.Forms.FolderBrowserDialog
   $dialog.Description='选择视频保存位置'
   if([IO.Directory]::Exists($script:OutputLabel.Text)){$dialog.SelectedPath=$script:OutputLabel.Text}
@@ -802,12 +879,16 @@ $script:editorKeyHandler=[System.Windows.Input.KeyEventHandler]{param($sender,$e
 $script:window.AddHandler([System.Windows.Input.Keyboard]::PreviewKeyDownEvent,$script:editorKeyHandler,$true)
 $script:window.Add_Loaded({
   try {
+    Write-StartupMetric 'window-loaded'
     Update-TimelineZoom
     $script:Media.Source=[Uri]::new([System.IO.Path]::GetFullPath($VideoPath))
-    $script:Media.Play() # force asynchronous open; MediaOpened pauses at first frame
+    $script:Media.Pause() # preroll; Play is gated by MediaOpened + warmup.
+    $script:zoomTask=Start-EditorZoomRead $VideoPath $ClipRecExe $PrefetchedZoomPath
+    $script:backgroundTimer.Start()
   }
   catch{Set-Status ('无法加载视频：'+$_.Exception.Message) $true}
 })
+$script:window.Add_ContentRendered({Write-StartupMetric 'window-interactive'})
 if($ReadySignal){
   $script:readySent=$false
   $script:window.Add_ContentRendered({
@@ -820,8 +901,10 @@ $script:window.Add_Closing({param($sender,$e)
   if($null -ne $script:exportProcess){$e.Cancel=$true;Set-Status '视频正在导出，请等待完成后再关闭。' $true}
 })
 $script:window.Add_Closed({
+  $script:editorClosed=$true
   Stop-PositionRendering
-  $script:timer.Stop();$script:exportTimer.Stop();$script:waveTimer.Stop()
+  $script:timer.Stop();$script:exportTimer.Stop();$script:waveTimer.Stop();$script:backgroundTimer.Stop();$script:exportResetTimer.Stop()
+  Close-EditorZoomRead $script:zoomTask
   if($null -ne $script:waveProcess){try{if(-not $script:waveProcess.HasExited){$script:waveProcess.Kill()};$script:waveProcess.Dispose()}catch{}}
   foreach($p in @($script:waveJob,$script:wavePath,($script:waveJob+'.error.txt'))){if($p -and [IO.File]::Exists($p)){try{[IO.File]::Delete($p)}catch{}}}
   $script:Media.Stop()

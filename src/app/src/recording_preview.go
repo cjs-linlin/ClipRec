@@ -70,7 +70,7 @@ func startRecordingPreview(region PointRect, frame func(time.Time) recordingPrev
 	if recordingPreviewNativeFactory != nil {
 		b = recordingPreviewNativeFactory()
 	}
-	return startRecordingPreviewBackend(region, frame, cancel, report, b, time.Second/30)
+	return startRecordingPreviewBackend(region, frame, cancel, report, b, recordingVisualFrameInterval)
 }
 func startRecordingPreviewBackend(region PointRect, frame func(time.Time) recordingPreviewFrame, cancel func(), report func(error), b recordingPreviewBackend, interval time.Duration) *recordingPreview {
 	p := &recordingPreview{stop: make(chan struct{}), done: make(chan struct{})}

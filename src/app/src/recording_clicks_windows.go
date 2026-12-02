@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"os"
 	"path/filepath"
 	"sync"
@@ -25,69 +26,57 @@ var clickWindowCallback = syscall.NewCallback(stickerWndProc)
 var pClickFlush = gdi32.NewProc("GdiFlush")
 var pClickUpdate = user32.NewProc("UpdateLayeredWindow")
 
-type nativeClickSurface struct {
-	hwnd, dc, bitmap, oldBitmap, bits uintptr
-	visible                           bool
+// One lifetime-scoped request, released even after input-install/render failure.
+// The injectable calls are also used by no-window ownership regressions.
+type recordingTimerPeriod struct {
+	active     bool
+	begin, end func(uint32) uintptr
 }
 
-func (s *nativeClickSurface) close() error {
-	var result error
-	if s.hwnd != 0 {
-		if call(pDestroyWindow, s.hwnd) == 0 {
-			result = errors.New("destroy click window failed")
+var recordingWinMM = syscall.NewLazyDLL("winmm.dll")
+
+func (p *recordingTimerPeriod) start() {
+	if p.active {
+		return
+	}
+	if p.begin == nil {
+		p.begin = func(ms uint32) uintptr {
+			r, _, _ := recordingWinMM.NewProc("timeBeginPeriod").Call(uintptr(ms))
+			return r
 		}
-		s.hwnd = 0
 	}
-	if s.oldBitmap != 0 {
-		call(pSelectObject, s.dc, s.oldBitmap)
-		s.oldBitmap = 0
-	}
-	if s.bitmap != 0 {
-		if call(pDeleteObject, s.bitmap) == 0 {
-			result = errors.Join(result, errors.New("delete click bitmap failed"))
+	if p.end == nil {
+		p.end = func(ms uint32) uintptr {
+			r, _, _ := recordingWinMM.NewProc("timeEndPeriod").Call(uintptr(ms))
+			return r
 		}
-		s.bitmap = 0
 	}
-	if s.dc != 0 {
-		if call(gdi32.NewProc("DeleteDC"), s.dc) == 0 {
-			result = errors.Join(result, errors.New("delete click DC failed"))
-		}
-		s.dc = 0
-	}
-	s.bits = 0
-	s.visible = false
-	return result
+	p.active = p.begin(1) == 0
 }
-func (s *nativeClickSurface) create() (err error) {
-	defer func() {
-		if err != nil {
-			err = errors.Join(err, s.close())
-		}
-	}()
-	s.hwnd = createWnd("ClipRecClickFeedbackV01", clickWindowStyles, WS_POPUP, 0, 0, clickSurfaceSize, clickSurfaceSize, 0)
-	if s.hwnd == 0 {
-		return errors.New("create click feedback window failed")
+func (p *recordingTimerPeriod) close() {
+	if p.active {
+		p.active = false
+		p.end(1)
 	}
-	s.dc = call(gdi32.NewProc("CreateCompatibleDC"), 0)
-	if s.dc == 0 {
-		return errors.New("create click feedback DC failed")
-	}
-	header := bitmapInfoHeader{Size: 40, Width: clickSurfaceSize, Height: -clickSurfaceSize, Planes: 1, BitCount: 32}
-	s.bitmap = call(gdi32.NewProc("CreateDIBSection"), s.dc, uintptr(unsafe.Pointer(&header)), 0, uintptr(unsafe.Pointer(&s.bits)), 0, 0)
-	if s.bitmap == 0 || s.bits == 0 {
-		return errors.New("create click feedback DIB failed")
-	}
-	s.oldBitmap = call(pSelectObject, s.dc, s.bitmap)
-	if s.oldBitmap == 0 || s.oldBitmap == ^uintptr(0) {
-		s.oldBitmap = 0
-		return errors.New("select click feedback DIB failed")
-	}
-	return nil
 }
+
+type recordingCompositeSpan struct{ y, lo, hi int }
 
 type nativeClickBackend struct {
-	surfaces [clickPoolSize]nativeClickSurface
-	restore  func()
+	window           uintptr
+	surface          rpDIB
+	visible          bool
+	restore          func()
+	period           recordingTimerPeriod
+	previous         []recordingCompositeSpan
+	annotation       recordingAnnotationSnapshot
+	annotationValid  bool
+	annotationPixels []byte
+	annotationSpans  []recordingCompositeSpan
+	clickPixels      [clickSurfaceSize * clickSurfaceSize * 4]byte
+	// Test-only injection publishes the exact owned-memory DIB without ever
+	// allocating a desktop window. Production leaves this nil.
+	submit func(PointRect, *rpDIB) error
 }
 
 func (b *nativeClickBackend) open() (uint32, int64, int64, error) {
@@ -100,7 +89,7 @@ func (b *nativeClickBackend) open() (uint32, int64, int64, error) {
 	if !clickClassReady {
 		cls := wndClass{CbSize: uint32(unsafe.Sizeof(wndClass{})), WndProc: clickWindowCallback, Instance: call(pGetModuleHandle, 0), ClassName: utf("ClipRecClickFeedbackV01")}
 		if call(pRegisterClassEx, uintptr(unsafe.Pointer(&cls))) == 0 {
-			err = errors.New("register click feedback window class failed")
+			err = errors.New("register feedback compositor class failed")
 		} else {
 			clickClassReady = true
 		}
@@ -114,48 +103,226 @@ func (b *nativeClickBackend) open() (uint32, int64, int64, error) {
 	if err != nil {
 		b.restore()
 		b.restore = nil
+		return millis, width, height, err
 	}
-	return millis, width, height, err
+	b.period.start()
+	return millis, width, height, nil
 }
-func (b *nativeClickBackend) paint(slot int, pulse recordingClickPulse, pixels []byte) error {
-	if slot < 0 || slot >= len(b.surfaces) || len(pixels) != clickSurfaceSize*clickSurfaceSize*4 {
-		return errors.New("invalid click surface buffer")
+
+func intersectRecordingVisual(a, c PointRect) PointRect {
+	x, y := max(a.X, c.X), max(a.Y, c.Y)
+	r, bottom := min(a.X+a.W, c.X+c.W), min(a.Y+a.H, c.Y+c.H)
+	if a.W <= 0 || a.H <= 0 || c.W <= 0 || c.H <= 0 || r <= x || bottom <= y {
+		return PointRect{}
 	}
-	s := &b.surfaces[slot]
-	if s.hwnd == 0 {
-		if err := s.create(); err != nil {
-			return err
-		}
+	return PointRect{x, y, r - x, bottom - y}
+}
+func unionRecordingVisual(a, c PointRect) PointRect {
+	if a.W <= 0 || a.H <= 0 {
+		return c
 	}
-	// Same owner thread. Flush prior GDI work before rewriting native bits.
-	call(pClickFlush)
-	copy(unsafe.Slice((*byte)(unsafe.Pointer(s.bits)), len(pixels)), pixels)
-	position := winPoint{pulse.X - clickSurfaceSize/2, pulse.Y - clickSurfaceSize/2}
-	size, source := winPoint{clickSurfaceSize, clickSurfaceSize}, winPoint{}
-	blend := [4]byte{0, 0, 255, 1}
-	if call(pClickUpdate, s.hwnd, 0, uintptr(unsafe.Pointer(&position)), uintptr(unsafe.Pointer(&size)), s.dc,
-		uintptr(unsafe.Pointer(&source)), 0, uintptr(unsafe.Pointer(&blend)), 2) == 0 {
-		return errors.New("update click feedback window failed")
+	if c.W <= 0 || c.H <= 0 {
+		return a
 	}
-	if !s.visible {
-		call(pSetWindowPos, s.hwnd, HWND_TOPMOST, uintptr(position.X), uintptr(position.Y), clickSurfaceSize, clickSurfaceSize, 0x10|0x40)
-		s.visible = true
+	x, y := min(a.X, c.X), min(a.Y, c.Y)
+	return PointRect{x, y, max(a.X+a.W, c.X+c.W) - x, max(a.Y+a.H, c.Y+c.H) - y}
+}
+
+// Capacity grows in small blocks rather than reallocating a desktop-sized DIB
+// on every drag pixel. Damage spans clear only the pixels touched last frame,
+// including when the publication's origin changes or a visual disappears.
+func (b *nativeClickBackend) canvas(width, height int) error {
+	if width <= 0 || height <= 0 || width > 32768 || height > 32768 || int64(width)*int64(height) > 64000000 {
+		return errors.New("recording compositor dimensions invalid")
 	}
-	recordingPreviewStackEffect(s.hwnd)
+	if b.surface.dc != 0 && b.surface.w >= width && b.surface.h >= height {
+		return nil
+	}
+	w, h := max(b.surface.w, (width+127)&^127), max(b.surface.h, (height+127)&^127)
+	if w > 32768 || h > 32768 || int64(w)*int64(h) > 64000000 {
+		w, h = width, height
+	}
+	b.surface.close()
+	if err := b.surface.create(w, h); err != nil {
+		b.surface.close()
+		return err
+	}
+	clear(b.surface.pixels())
+	b.previous = b.previous[:0]
 	return nil
 }
-func (b *nativeClickBackend) hide(slot int) {
-	s := &b.surfaces[slot]
-	if s.visible {
-		call(pShowWindow, s.hwnd, SW_HIDE)
-		s.visible = false
+func (b *nativeClickBackend) clearPrevious() {
+	pixels := b.surface.pixels()
+	for _, span := range b.previous {
+		clear(pixels[(span.y*b.surface.w+span.lo)*4 : (span.y*b.surface.w+span.hi)*4])
 	}
+	b.previous = b.previous[:0]
+}
+
+func recordingAnnotationRasterSpans(spans []recordingCompositeSpan, s recordingAnnotationSnapshot) []recordingCompositeSpan {
+	spans = spans[:0]
+	w, h := s.Bounds.W, s.Bounds.H
+	if s.Kind == annotationFrame {
+		const reach = recordingFramePadding + 12
+		for y := 0; y < h; y++ {
+			if y < reach || y >= h-reach || w <= 2*reach {
+				spans = append(spans, recordingCompositeSpan{y, 0, w})
+			} else {
+				spans = append(spans, recordingCompositeSpan{y, 0, reach}, recordingCompositeSpan{y, w - reach, w})
+			}
+		}
+		return spans
+	}
+	a := recordingVectorPoint{float64(s.Arrow.X1 - s.Bounds.X), float64(s.Arrow.Y1 - s.Bounds.Y)}
+	c := recordingVectorPoint{float64(s.Arrow.X2 - s.Bounds.X), float64(s.Arrow.Y2 - s.Bounds.Y)}
+	dx, dy := c.x-a.x, c.y-a.y
+	length := math.Hypot(dx, dy)
+	if length < .001 {
+		return spans
+	}
+	ux, uy := dx/length, dy/length
+	head := math.Min(24, math.Max(12, length*.22))
+	left := recordingVectorPoint{c.x - head*(ux*.866-uy*.5), c.y - head*(uy*.866+ux*.5)}
+	right := recordingVectorPoint{c.x - head*(ux*.866+uy*.5), c.y - head*(uy*.866-ux*.5)}
+	segments := [3][2]recordingVectorPoint{{a, c}, {left, c}, {right, c}}
+	for y := 0; y < h; y++ {
+		lo, hi := w, -1
+		for _, segment := range segments {
+			p, q := segment[0], segment[1]
+			py := float64(y) + .5
+			if py < math.Min(p.y, q.y)-14 || py > math.Max(p.y, q.y)+14 {
+				continue
+			}
+			x0, x1 := p.x, q.x
+			if math.Abs(q.y-p.y) > .001 {
+				t0 := math.Max(0, math.Min(1, (py-14-p.y)/(q.y-p.y)))
+				t1 := math.Max(0, math.Min(1, (py+14-p.y)/(q.y-p.y)))
+				x0, x1 = p.x+t0*(q.x-p.x), p.x+t1*(q.x-p.x)
+			}
+			lo = min(lo, max(0, int(math.Floor(math.Min(x0, x1)-14))))
+			hi = max(hi, min(w-1, int(math.Ceil(math.Max(x0, x1)+14))))
+		}
+		if hi >= lo {
+			spans = append(spans, recordingCompositeSpan{y, lo, hi + 1})
+		}
+	}
+	return spans
+}
+
+func (b *nativeClickBackend) blendSpan(bounds, sourceBounds PointRect, source []byte, span recordingCompositeSpan, alpha byte) {
+	y := sourceBounds.Y + span.y - bounds.Y
+	lo, hi := max(0, sourceBounds.X+span.lo-bounds.X), min(bounds.W, sourceBounds.X+span.hi-bounds.X)
+	if y < 0 || y >= bounds.H || hi <= lo {
+		return
+	}
+	pixels := b.surface.pixels()
+	src := (span.y*sourceBounds.W + lo + bounds.X - sourceBounds.X) * 4
+	dst := (y*b.surface.w + lo) * 4
+	for x := lo; x < hi; x++ {
+		a := (int(source[src+3])*int(alpha) + 127) / 255
+		if a != 0 {
+			for c := 0; c < 3; c++ {
+				foreground := (int(source[src+c])*int(alpha) + 127) / 255
+				pixels[dst+c] = byte(min(255, foreground+(int(pixels[dst+c])*(255-a)+127)/255))
+			}
+			pixels[dst+3] = byte(min(255, a+(int(pixels[dst+3])*(255-a)+127)/255))
+		}
+		src += 4
+		dst += 4
+	}
+	b.previous = append(b.previous, recordingCompositeSpan{y, lo, hi})
+}
+
+func (b *nativeClickBackend) compose(policy recordingClickPolicy, pulses [clickPoolSize]recordingClickPulse, now time.Time) error {
+	var bounds PointRect
+	var annotation *recordingAnnotationSnapshot
+	alpha := byte(255)
+	if snapshot := recordingAnnotationState.Load(); snapshot != nil && snapshot.Visible && snapshot.Region == policy.Region {
+		alive := true
+		if !snapshot.Held {
+			_, alpha, alive = recordingAnnotationVisual(now.Sub(snapshot.Born))
+		}
+		if alive {
+			annotation = snapshot
+			bounds = intersectRecordingVisual(snapshot.Bounds, policy.Region)
+		}
+	}
+	for _, pulse := range pulses {
+		if pulse.ID == 0 || now.Before(pulse.Born) || now.Sub(pulse.Born) >= clickSingleDuration {
+			continue
+		}
+		r := PointRect{int(pulse.X) - clickSurfaceSize/2, int(pulse.Y) - clickSurfaceSize/2, clickSurfaceSize, clickSurfaceSize}
+		bounds = unionRecordingVisual(bounds, intersectRecordingVisual(r, policy.Region))
+	}
+	if bounds.W <= 0 || bounds.H <= 0 {
+		if b.visible {
+			call(pShowWindow, b.window, SW_HIDE)
+			b.visible = false
+		}
+		return nil
+	}
+	if err := b.canvas(bounds.W, bounds.H); err != nil {
+		return err
+	}
+	b.clearPrevious()
+	if annotation != nil {
+		if !b.annotationValid || b.annotation.Bounds != annotation.Bounds || b.annotation.Kind != annotation.Kind || b.annotation.Arrow != annotation.Arrow {
+			var err error
+			if annotation.Kind == annotationFrame {
+				b.annotationPixels = recordingFramePixelsInto(b.annotationPixels, annotation.Bounds.W, annotation.Bounds.H)
+			} else {
+				b.annotationPixels, err = draggedArrowPixelsInto(b.annotationPixels, annotation.Bounds, annotation.Arrow)
+			}
+			if err != nil {
+				return err
+			}
+			if len(b.annotationPixels) == 0 {
+				return errors.New("recording annotation raster unavailable")
+			}
+			b.annotation = *annotation
+			b.annotationValid = true
+			b.annotationSpans = recordingAnnotationRasterSpans(b.annotationSpans, *annotation)
+		}
+		for _, span := range b.annotationSpans {
+			b.blendSpan(bounds, annotation.Bounds, b.annotationPixels, span, alpha)
+		}
+	}
+	for _, pulse := range pulses {
+		if !renderRecordingClick(pulse, policy.Region, now, b.clickPixels[:]) {
+			continue
+		}
+		r := PointRect{int(pulse.X) - clickSurfaceSize/2, int(pulse.Y) - clickSurfaceSize/2, clickSurfaceSize, clickSurfaceSize}
+		for y := 0; y < clickSurfaceSize; y++ {
+			b.blendSpan(bounds, r, b.clickPixels[:], recordingCompositeSpan{y, 0, clickSurfaceSize}, 255)
+		}
+	}
+	if b.submit != nil {
+		return b.submit(bounds, &b.surface)
+	}
+	if b.window == 0 {
+		b.window = createWnd("ClipRecClickFeedbackV01", clickWindowStyles, WS_POPUP, 0, 0, 1, 1, 0)
+		if b.window == 0 {
+			return errors.New("create unified recording visual window failed")
+		}
+	}
+	call(pClickFlush)
+	position, size, origin := winPoint{int32(bounds.X), int32(bounds.Y)}, winPoint{int32(bounds.W), int32(bounds.H)}, winPoint{}
+	blend := [4]byte{0, 0, 255, 1}
+	if call(pClickUpdate, b.window, 0, uintptr(unsafe.Pointer(&position)), uintptr(unsafe.Pointer(&size)), b.surface.dc, uintptr(unsafe.Pointer(&origin)), 0, uintptr(unsafe.Pointer(&blend)), 2) == 0 {
+		return errors.New("publish unified recording visual frame failed")
+	}
+	if !b.visible {
+		call(pShowWindow, b.window, 4)
+		b.visible = true
+		recordingPreviewStackEffect(b.window)
+	}
+	return nil
 }
 func (b *nativeClickBackend) pump() error {
 	var msg winMSG
 	for i := 0; i < 64 && call(user32.NewProc("PeekMessageW"), uintptr(unsafe.Pointer(&msg)), 0, 0, 0, 1) != 0; i++ {
 		if msg.Message == 0x0012 {
-			return errors.New("click renderer received quit")
+			return errors.New("recording compositor received quit")
 		}
 		call(pTranslateMessage, uintptr(unsafe.Pointer(&msg)))
 		call(pDispatchMessage, uintptr(unsafe.Pointer(&msg)))
@@ -164,9 +331,15 @@ func (b *nativeClickBackend) pump() error {
 }
 func (b *nativeClickBackend) close() error {
 	var result error
-	for i := range b.surfaces {
-		result = errors.Join(result, b.surfaces[i].close())
+	if b.window != 0 {
+		if call(pDestroyWindow, b.window) == 0 {
+			result = errors.New("destroy unified recording visual window failed")
+		}
+		b.window = 0
 	}
+	b.visible = false
+	b.surface.close()
+	b.period.close()
 	if b.restore != nil {
 		b.restore()
 		b.restore = nil

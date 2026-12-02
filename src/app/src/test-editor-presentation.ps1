@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$TestRoot)
+﻿param([Parameter(Mandatory=$true)][string]$TestRoot)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml
@@ -12,6 +12,8 @@ $source=$source.Replace($trap.Extent.Text,'').Replace('[void]$script:window.Show
 $script:checks=0
 function Assert($condition,[string]$name){if(-not $condition){throw $name};$script:checks++}
 function Near([double]$a,[double]$b,[string]$name){Assert ([Math]::Abs($a-$b) -lt 0.00001) ($name+': '+$a+' != '+$b)}
+# Simulate an already-prerolled decoder for these seek/presentation tests.
+$script:mediaReady=$true
 $script:duration=20.0;$script:clips.Add([pscustomobject]@{Start=0.0;End=20.0})
 $visual=$script:window.Content;$visual.Measure([Windows.Size]::new(1360,860));$visual.Arrange([Windows.Rect]::new(0,0,1360,860));$visual.UpdateLayout();Render-Timeline;$visual.UpdateLayout()
 $presenter=$script:positionPresenter;$beforeSeeks=$presenter.UserSeekRequests;$beforeText=$presenter.TextUpdates

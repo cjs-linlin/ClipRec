@@ -29,7 +29,9 @@ type nativeRecordingPart struct {
 	started                bool
 	stopWanted, killWanted bool
 	stopOnce, killOnce     sync.Once
-	waitErr                error // worker-owned, after wait returns.
+	waitErr                error             // worker-owned, after wait returns.
+	metadata               recordingJoinPart // worker-owned, after finish returns.
+	stopAt                 time.Time
 }
 
 // Claim exact paths before registering them for cleanup. Failed reservations
@@ -97,6 +99,12 @@ func (p *nativeRecordingPart) start() error {
 
 func (p *nativeRecordingPart) wait() error {
 	p.waitErr = p.cmd.Wait()
+	p.mu.Lock()
+	stopAt := p.stopAt
+	p.mu.Unlock()
+	if !stopAt.IsZero() {
+		log.Printf("editor-startup phase=ffmpeg-finalize ms=%.3f", float64(time.Since(stopAt).Microseconds())/1000)
+	}
 	_ = p.stdin.Close()
 	return p.waitErr
 }
@@ -104,6 +112,9 @@ func (p *nativeRecordingPart) wait() error {
 func (p *nativeRecordingPart) stop() {
 	p.mu.Lock()
 	p.stopWanted = true
+	if p.stopAt.IsZero() {
+		p.stopAt = time.Now()
+	}
 	started := p.started
 	p.mu.Unlock()
 	if started {
@@ -131,23 +142,33 @@ func (p *nativeRecordingPart) cancel() {
 }
 
 func (p *nativeRecordingPart) finish(at time.Time, canceled bool) recordingPartResult {
+	startedFinish := time.Now()
 	p.zoom.finishInput(at)
+	log.Printf("editor-startup phase=input-cleanup ms=%.3f", float64(time.Since(startedFinish).Microseconds())/1000)
 	p.mu.Lock()
 	started := p.started
 	p.mu.Unlock()
 	result := recordingPartResult{}
 	if started && !canceled {
-		duration, err := recordingPartDuration(p.probe, p.video)
+		probeStart := time.Now()
+		metadata, err := probeRecordingJoinPart(context.Background(), p.probe, p.video)
+		log.Printf("editor-startup phase=ffprobe ms=%.3f", float64(time.Since(probeStart).Microseconds())/1000)
+		duration := metadata.duration
 		if err != nil {
 			result.err = err
 		} else if duration <= 0 || math.IsNaN(duration) || math.IsInf(duration, 0) {
 			result.err = errors.New("录制片段没有有效媒体时长")
 		} else {
 			result.duration = time.Duration(duration * float64(time.Second))
+			p.metadata = metadata
 		}
 	}
 	valid := result.duration > 0 && result.err == nil
-	if err := p.zoom.finalize(p.probe, at, p.waitErr != nil, valid); err != nil && !canceled {
+	var source *ZoomSource
+	if valid {
+		source = &p.metadata.source
+	}
+	if err := p.zoom.finalizeWithSource(p.probe, at, p.waitErr != nil, valid, source); err != nil && !canceled {
 		result.warning = err
 	}
 	if err := p.zoom.previewError(); err != nil && !canceled {
@@ -229,19 +250,33 @@ func startCapture() {
 	default:
 		args = append(args, "-an")
 	}
-	args = append(args, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p")
+	args = append(args, recordingVideoCompatibilityArgs()...)
 	filename := filepath.Join(app.recordings, "recording-"+time.Now().Format("20060102-150405.000000000")+".mp4")
 	if err := reserveRecordingFiles(filename); err != nil {
 		msgbox("无法创建录制文件：" + err.Error())
 		return
 	}
 	ff, probe, target := app.ffmpeg, app.ffprobe, hostWnd
+	// Session factory, finish and join run on the same worker. No UI/input
+	// thread touches this metadata map.
+	completedParts := make(map[string]*nativeRecordingPart)
 	s := newRecordingSession(filename, recordingSessionOps{
 		part: func(path string) (recordingSessionPart, error) {
-			return newNativeRecordingPart(ff, probe, path, r, args)
+			part, err := newNativeRecordingPart(ff, probe, path, r, args)
+			if p, ok := part.(*nativeRecordingPart); ok {
+				completedParts[path] = p
+			}
+			return part, err
 		},
 		join: func(ctx context.Context, parts []string, output string) error {
-			return joinReservedRecordingPartsContext(ctx, ff, probe, parts, output)
+			started := time.Now()
+			metadata := make([]recordingJoinPart, 0, len(parts))
+			for _, path := range parts {
+				metadata = append(metadata, completedParts[path].metadata)
+			}
+			err := joinReservedRecordingPartsCachedContext(ctx, ff, probe, metadata, output)
+			log.Printf("editor-startup phase=join parts=%d ms=%.3f", len(parts), float64(time.Since(started).Microseconds())/1000)
+			return err
 		},
 		changed: func() { call(pPostMessage, target, WM_CAPTURE_STARTED, 0, 0) },
 		ended:   func() { call(pPostMessage, target, WM_FINISHED, 0, 0) },

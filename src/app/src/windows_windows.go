@@ -426,7 +426,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		finishCursorGuardPreparation()
 		return 0
 	case 0x0021: // WM_MOUSEACTIVATE: toolbar clicks must not steal app focus.
-		if hwnd == barWnd && !launcherVisible {
+		if hwnd == barWnd {
 			return 3
 		}
 	case WM_LAUNCH:
@@ -609,7 +609,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			y1 = minInt(vsh, y1)
 			if x1-x0 >= 180 && y1-y0 >= 120 {
 				selected = PointRect{X: vsx + x0, Y: vsy + y0, W: (x1 - x0) &^ 1, H: (y1 - y0) &^ 1}
-				clearOverlay()
+				dismissSelectionOverlay()
 				showReady()
 			} else {
 				showLauncher()
@@ -673,10 +673,6 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 	case WM_TIMER:
-		if hwnd == hostWnd && wparam == recordingAnnotationTimer {
-			animateRecordingAnnotations(time.Now())
-			return 0
-		}
 		if hwnd == hostWnd && wparam == clickCloseTimer {
 			if currentClickFeedback != nil {
 				finishRecordingClickFeedback(currentClickFeedback.id)
@@ -695,6 +691,10 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			call(pInvalidateRect, hwnd, 0, 0)
 		}
 		return 0
+	case 0x0014: // WM_ERASEBKGND: the layered toolbar always has a complete DIB.
+		if hwnd == barWnd {
+			return 1
+		}
 	case WM_PAINT:
 		if hwnd == overWnd || hwnd == barWnd || isFrame(hwnd) {
 			paint(hwnd)
@@ -778,6 +778,10 @@ func invalidateSelection(hwnd uintptr, start, end winPoint) {
 func beginSelection() {
 	clearOverlay()
 	selecting = false
+	if err := ensureToolbarWindow(); err != nil {
+		log.Printf("selection toolbar preparation: %v", err)
+		return
+	}
 	overWnd = createWnd("ClipRecOverlayV02", WS_EX_TOPMOST|WS_EX_TOOLWINDOW|WS_EX_LAYERED, WS_POPUP|WS_VISIBLE, vsx, vsy, vsw, vsh, 0)
 	if overWnd == 0 {
 		msgbox("无法进入框选模式")
@@ -794,6 +798,17 @@ func clearOverlay() {
 	launcherVisible = false
 	resizeEdge = -1
 	call(pReleaseCapture)
+	dismissSelectionOverlay()
+	if barWnd != 0 {
+		call(pKillTimer, barWnd, 1)
+		call(pDestroyWindow, barWnd)
+		barWnd = 0
+	}
+	destroyToolbarSurface()
+}
+
+// Keep the already-rasterized hidden toolbar alive across mouse release.
+func dismissSelectionOverlay() {
 	if overWnd != 0 {
 		call(pShowWindow, overWnd, SW_HIDE)
 		if call(pDestroyWindow, overWnd) == 0 {
@@ -801,21 +816,12 @@ func clearOverlay() {
 		}
 		overWnd = 0
 	}
-	if barWnd != 0 {
-		call(pKillTimer, barWnd, 1)
-		call(pDestroyWindow, barWnd)
-		barWnd = 0
-	}
 	clearFrames()
 }
 func showLauncher() {
 	clearOverlay()
 	launcherVisible = true
 	createBar(false)
-	if barWnd != 0 {
-		call(pSetForegroundWindow, barWnd)
-		call(pSetFocus, barWnd)
-	}
 }
 func clearFrames() {
 	for _, h := range frameWnds {
@@ -897,62 +903,28 @@ func moveFrame() {
 func showReady() {
 	started := time.Now()
 	createBar(false)
-	if barWnd != 0 {
-		call(pUpdateWindow, barWnd)
-	}
 	log.Printf("timing: selection to toolbar %d ms", time.Since(started).Milliseconds())
 	showFrame()
-	if barWnd != 0 {
-		call(pSetWindowPos, barWnd, HWND_TOPMOST, 0, 0, 0, 0, 0x0001|0x0002|0x0010)
-	}
 }
 func barRect(recording bool) (int, int, int, int, bool) {
-	if launcherVisible {
-		return vsx + maxInt(0, (vsw-360)/2), vsy + 24, 360, 54, true
-	}
-	width, _ := toolbarLayout(recording)
-	height := toolbarHeight
-	x := selected.X + selected.W/2 - width/2
-	x = maxInt(vsx, minInt(x, vsx+vsw-width))
-	y := selected.Y + selected.H + 12
-	if y+height > vsy+vsh {
-		y = selected.Y - height - 12
-	}
-	if y < vsy {
-		// Full-height selections still need a reachable stop control. The bar
-		// remains excluded from capture even when it has to sit inside the region.
-		y = maxInt(vsy, minInt(selected.Y+12, vsy+vsh-height))
-	}
-	return x, y, width, height, true
+	r := selectionToolbarBounds(recording)
+	return r.X, r.Y, r.W, r.H, true
 }
 func moveBar(recording bool) {
 	if barWnd == 0 {
 		return
 	}
-	x, y, w, h, ok := barRect(recording)
-	if ok {
-		call(pMoveWindow, barWnd, uintptr(x), uintptr(y), uintptr(w), uintptr(h), 0)
-		shapeToolbar(barWnd, w, h)
+	if err := presentToolbar(recording); err != nil {
+		log.Printf("move toolbar: %v", err)
 	}
 }
 func createBar(recording bool) {
-	x, y, width, height, ok := barRect(recording)
-	if !ok {
+	if err := presentToolbar(recording); err != nil {
+		log.Printf("show toolbar: %v", err)
 		return
 	}
 	if barWnd != 0 {
 		call(pKillTimer, barWnd, 1)
-		moveBar(recording)
-		call(pInvalidateRect, barWnd, 0, 0)
-		if recording {
-			call(pSetTimer, barWnd, 1, 500, 0)
-		}
-		return
-	}
-	barWnd = createWnd("ClipRecOverlayV02", WS_EX_TOPMOST|WS_EX_TOOLWINDOW, WS_POPUP|WS_VISIBLE, x, y, width, height, 0)
-	if barWnd != 0 {
-		shapeToolbar(barWnd, width, height)
-		call(pSetWindowDisplayAffinity, barWnd, WDA_EXCLUDEFROMCAPTURE)
 		if recording {
 			call(pSetTimer, barWnd, 1, 500, 0)
 		}
@@ -965,6 +937,15 @@ func paint(hwnd uintptr) {
 		return
 	}
 	defer call(pEndPaint, hwnd, uintptr(unsafe.Pointer(&ps)))
+	if hwnd == barWnd {
+		app.mu.RLock()
+		recording := app.recording
+		app.mu.RUnlock()
+		if err := presentToolbar(recording || captureStopping); err != nil {
+			log.Printf("toolbar repaint: %v", err)
+		}
+		return
+	}
 	if hwnd == overWnd {
 		fill(hdc, winRect{0, 0, int32(vsw), int32(vsh)}, rgb(14, 23, 34))
 		textAt(hdc, 28, 24, "拖动鼠标，框选要录制的区域   ·   Esc 或右键取消", rgb(255, 255, 255))
@@ -1038,6 +1019,15 @@ func openEditor() bool {
 		return false
 	}
 	args := []string{"-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script, "-VideoPath", video, "-OutputDir", outDir, "-ClipRecExe", exe, "-EditorConfigPath", filepath.Join(filepath.Dir(app.recordings), "editor-settings.json")}
+	launchAt := time.Now()
+	args = append(args, "-StartupLog", filepath.Join(app.recordings, "last-editor-startup.jsonl"), "-LaunchTimeUtc", launchAt.UTC().Format(time.RFC3339Nano))
+	if captureStopping && !captureStopAt.IsZero() {
+		args = append(args, "-StopTimeUtc", captureStopAt.UTC().Format(time.RFC3339Nano))
+	}
+	zoomPath, cleanZoom := prefetchEditorZoom(video, app.ffprobe)
+	if zoomPath != "" {
+		args = append(args, "-PrefetchedZoomPath", zoomPath)
+	}
 	readyPath := ""
 	if captureStopping {
 		if tmp, e := os.CreateTemp("", "cliprec-editor-ready-*.signal"); e == nil {
@@ -1056,6 +1046,7 @@ func openEditor() bool {
 		cmd.Stderr = f
 	}
 	if err := cmd.Start(); err != nil {
+		cleanZoom()
 		if f != nil {
 			f.Close()
 		}
@@ -1065,9 +1056,11 @@ func openEditor() bool {
 		}
 		return false
 	}
+	log.Printf("editor-startup phase=powershell-spawn ms=%.3f stop-total-ms=%.3f", float64(time.Since(launchAt).Microseconds())/1000, float64(time.Since(captureStopAt).Microseconds())/1000)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
+		defer cleanZoom()
 		if err := cmd.Wait(); err != nil {
 			log.Printf("native editor exited: %v", err)
 		}
@@ -1118,7 +1111,13 @@ func shellOpen(target string) error {
 	return nil
 }
 func openNativeFolder(path string) error { return shellOpen(path) }
-func hideCommandWindow(cmd *exec.Cmd)    { cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true} }
+func hideCommandWindow(cmd *exec.Cmd) {
+	if cmd.SysProcAttr == nil {
+		cmd.SysProcAttr = &syscall.SysProcAttr{}
+	}
+	cmd.SysProcAttr.HideWindow = true
+	cmd.SysProcAttr.CreationFlags |= 0x08000000 // CREATE_NO_WINDOW, including ffprobe.
+}
 
 func audioConfigPath() string {
 	return filepath.Join(filepath.Dir(app.recordings), "audio-settings.json")

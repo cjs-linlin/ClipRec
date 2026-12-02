@@ -62,6 +62,22 @@ func arrowPixels(width, height int) ([]byte, error) {
 // narrow row spans near the shaft/head, not the whole bounding-box interior;
 // a long diagonal arrow must not stall the native hook's message pump.
 func draggedArrowPixels(bounds PointRect, arrow recordingArrow) ([]byte, error) {
+	return draggedArrowPixelsInto(nil, bounds, arrow)
+}
+
+func recordingRasterBuffer(pixels []byte, length int) []byte {
+	if cap(pixels) < length {
+		// Repeated one-pixel drag growth must not allocate a new video-sized
+		// raster every frame. Keep spare capacity, bounded by the raster limit.
+		capacity := max(length, min(64000000*4, max(64*1024, cap(pixels)*2)))
+		return make([]byte, length, capacity)
+	}
+	pixels = pixels[:length]
+	clear(pixels)
+	return pixels
+}
+
+func draggedArrowPixelsInto(pixels []byte, bounds PointRect, arrow recordingArrow) ([]byte, error) {
 	w, h := bounds.W, bounds.H
 	if w <= 0 || h <= 0 || w > 32768 || h > 32768 || int64(w)*int64(h) > 64000000 {
 		return nil, fmt.Errorf("箭头画布尺寸无效")
@@ -70,7 +86,7 @@ func draggedArrowPixels(bounds PointRect, arrow recordingArrow) ([]byte, error) 
 	b := recordingVectorPoint{float64(arrow.X2 - bounds.X), float64(arrow.Y2 - bounds.Y)}
 	dx, dy := b.x-a.x, b.y-a.y
 	length := math.Hypot(dx, dy)
-	pixels := make([]byte, w*h*4)
+	pixels = recordingRasterBuffer(pixels, w*h*4)
 	if length < .001 {
 		return pixels, nil
 	}
@@ -116,10 +132,14 @@ func draggedArrowPixels(bounds PointRect, arrow recordingArrow) ([]byte, error) 
 // expands its bounds by recordingFramePadding, keeping the stroke on the exact
 // drag rectangle while leaving room for the shadow. Interior pixels stay zero.
 func recordingFramePixels(width, height int) []byte {
+	return recordingFramePixelsInto(nil, width, height)
+}
+
+func recordingFramePixelsInto(pixels []byte, width, height int) []byte {
 	if width <= 2*recordingFramePadding || height <= 2*recordingFramePadding || width > 32768 || height > 32768 || int64(width)*int64(height) > 64000000 {
 		return nil
 	}
-	pixels := make([]byte, width*height*4)
+	pixels = recordingRasterBuffer(pixels, width*height*4)
 	cx, cy := float64(width)/2, float64(height)/2
 	hx, hy := cx-recordingFramePadding, cy-recordingFramePadding
 	radius := math.Min(8, math.Min(hx, hy))
