@@ -132,9 +132,7 @@ func mediaDuration(probe, path string) float64 {
 	if probe == "" {
 		return 0
 	}
-	cmd := exec.Command(probe, "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", path)
-	hideCommandWindow(cmd)
-	b, e := cmd.Output()
+	b, e := exec.Command(probe, "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", path).Output()
 	if e != nil {
 		return 0
 	}

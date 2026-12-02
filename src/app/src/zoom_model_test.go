@@ -97,10 +97,10 @@ func TestZoomModelGoldenHoldRelease(t *testing.T) {
 		want ZoomAffine
 	}{
 		{0, ZoomAffine{S: 1}}, {.5, ZoomAffine{S: 1}},
-		{.625, ZoomAffine{S: 1.5, TX: -.4, TY: -.1}},
-		{.75, ZoomAffine{S: 2, TX: -.8, TY: -.2}},
-		{1, ZoomAffine{S: 2, TX: -.8, TY: -.2}},
-		{1.125, ZoomAffine{S: 1.5, TX: -.4, TY: -.1}},
+		{.625, ZoomAffine{S: 1.25, TX: -.2, TY: -.05}},
+		{.75, ZoomAffine{S: 1.5, TX: -.4, TY: -.1}},
+		{1, ZoomAffine{S: 1.5, TX: -.4, TY: -.1}},
+		{1.125, ZoomAffine{S: 1.25, TX: -.2, TY: -.05}},
 		{1.25, ZoomAffine{S: 1}}, {2, ZoomAffine{S: 1}},
 	} {
 		requireZoomAffine(t, EvaluateZoom(program, sample.time), sample.want)
@@ -115,14 +115,14 @@ func TestZoomModelGoldenHoldRelease(t *testing.T) {
 func TestZoomModelShortPressAndReanchorContinuity(t *testing.T) {
 	first := []ZoomEvent{{Kind: "down", X: .8, Y: .2}, {Kind: "up", Time: .1}}
 	short := mustCompileZoom(t, first, 1)
-	requireZoomAffine(t, EvaluateZoom(short, .1), ZoomAffine{S: 1.352, TX: -.2816, TY: -.0704})
-	requireZoomAffine(t, EvaluateZoom(short, .225), ZoomAffine{S: 1.176, TX: -.1408, TY: -.0352})
+	requireZoomAffine(t, EvaluateZoom(short, .1), ZoomAffine{S: 1.176, TX: -.1408, TY: -.0352})
+	requireZoomAffine(t, EvaluateZoom(short, .225), ZoomAffine{S: 1.088, TX: -.0704, TY: -.0176})
 	requireZoomAffine(t, EvaluateZoom(short, .35), ZoomAffine{S: 1})
 	repress := mustCompileZoom(t, append(first, ZoomEvent{Kind: "down", Time: .18, X: .1, Y: .9}), 1)
 	from := EvaluateZoom(short, .18)
 	requireZoomAffine(t, EvaluateZoom(repress, .18), from)
-	requireZoomAffine(t, EvaluateZoom(repress, .305), ZoomAffine{S: (from.S + 2) / 2, TX: (from.TX - .1) / 2, TY: (from.TY - .9) / 2})
-	requireZoomAffine(t, EvaluateZoom(repress, .43), ZoomAffine{S: 2, TX: -.1, TY: -.9})
+	requireZoomAffine(t, EvaluateZoom(repress, .305), ZoomAffine{S: (from.S + 1.5) / 2, TX: (from.TX - .05) / 2, TY: (from.TY - .45) / 2})
+	requireZoomAffine(t, EvaluateZoom(repress, .43), ZoomAffine{S: 1.5, TX: -.05, TY: -.45})
 	for _, phase := range repress.Phases[1:] {
 		a, b := EvaluateZoom(repress, phase.Start-1e-9), EvaluateZoom(repress, phase.Start)
 		if math.Abs(a.S-b.S) > 1e-6 || math.Abs(a.TX-b.TX) > 1e-6 || math.Abs(a.TY-b.TY) > 1e-6 {
@@ -139,7 +139,7 @@ func TestZoomModelRepeatOrphanCancelAndSourceCut(t *testing.T) {
 		requireZoomAffine(t, EvaluateZoom(noisy, float64(i)/100), EvaluateZoom(base, float64(i)/100))
 	}
 	// A cut starting in hold evaluates source time; it does not replay entrance.
-	requireZoomAffine(t, EvaluateZoom(base, .6), ZoomAffine{S: 2, TX: -.25, TY: -.75})
+	requireZoomAffine(t, EvaluateZoom(base, .6), ZoomAffine{S: 1.5, TX: -.125, TY: -.375})
 	for _, seconds := range []float64{-1, 2, math.NaN(), math.Inf(1)} {
 		requireZoomAffine(t, EvaluateZoom(base, seconds), ZoomAffine{S: 1})
 	}
@@ -152,8 +152,9 @@ func TestZoomModelRepeatOrphanCancelAndSourceCut(t *testing.T) {
 func TestZoomModelQuantizedViewport(t *testing.T) {
 	program := mustCompileZoom(t, []ZoomEvent{{Kind: "down", X: .73125, Y: .6055555555555555}}, 1)
 	view := EvaluateViewport(program, .125)
-	// Mid-transition 1.5x => 960x540; source anchors stay in physical pixels.
-	if view.Width != 960 || view.Height != 540 || view.X != 234 || view.Y != 109 || view.SX != 1.5 || view.SY != 1.5 || view.TX != -234.0/640 || view.TY != -109.0/360 {
+	// 1.25x => 800x450. The supplied binary64 Y is just below the
+	// mathematical half-pixel tie: floor(54.49999999999999+.5) is 54.
+	if view.Width != 800 || view.Height != 450 || view.X != 117 || view.Y != 54 || view.SX != 1.25 || view.SY != 1.25 || view.TX != -117.0/640 || view.TY != -54.0/360 {
 		t.Fatalf("wrong quantized midpoint: %+v", view)
 	}
 	for _, anchor := range []float64{0, 639.0 / 640} {
@@ -169,15 +170,7 @@ func TestZoomModelQuantizedViewport(t *testing.T) {
 	if identity.X != 0 || identity.Y != 0 || identity.Width != 640 || identity.Height != 360 || identity.SX != 1 || identity.SY != 1 {
 		t.Fatalf("identity quantization: %+v", identity)
 	}
-	// Pin the original binary64 half-pixel fixture to its saved 1.5x policy;
-	// changing the new-recording default must not change this rounding case.
-	legacySpec := DefaultZoomSpec()
-	legacySpec.Scale = 1.5
-	legacy, err := CompileZoomWithSpec([]ZoomEvent{{Kind: "down", X: .25, Y: .25}}, legacySpec, 640, 360, 1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	half := EvaluateViewport(legacy, .005)
+	half := EvaluateViewport(mustCompileZoom(t, []ZoomEvent{{Kind: "down", X: .25, Y: .25}}, 1), .005)
 	if half.Width != 642 || half.X != 1 {
 		t.Fatalf("exact positive half-pixel must round upward: %+v", half)
 	}

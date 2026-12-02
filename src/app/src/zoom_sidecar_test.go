@@ -26,19 +26,6 @@ func zoomTestSidecar(t *testing.T) (string, ZoomSidecar) {
 	return video, doc
 }
 
-func TestZoomSidecarRetainsLegacyOnePointFiveScale(t *testing.T) {
-	video, doc := zoomTestSidecar(t)
-	doc.Spec.Scale = 1.5
-	if err := WriteZoomSidecar(video, doc); err != nil {
-		t.Fatal(err)
-	}
-	program, warning := ReadZoomSidecar(video, doc.Source)
-	if warning != "" || program.Spec.Scale != 1.5 {
-		t.Fatalf("old recording policy changed: %s", warning)
-	}
-	requireZoomAffine(t, EvaluateZoom(program, .6), ZoomAffine{S: 1.5, TX: -.4, TY: -.1})
-}
-
 func TestZoomSidecarRoundtripMissingAndSourceIdentity(t *testing.T) {
 	video, doc := zoomTestSidecar(t)
 	program, warning := ReadZoomSidecar(video, doc.Source)
@@ -52,7 +39,7 @@ func TestZoomSidecarRoundtripMissingAndSourceIdentity(t *testing.T) {
 	if warning != "" || program.Width != 640 {
 		t.Fatalf("roundtrip: %+v %s", program, warning)
 	}
-	requireZoomAffine(t, EvaluateZoom(program, .6), ZoomAffine{S: 2, TX: -.8, TY: -.2})
+	requireZoomAffine(t, EvaluateZoom(program, .6), ZoomAffine{S: 1.5, TX: -.4, TY: -.1})
 	for _, field := range []string{"name", "bytes", "modtime", "width", "height", "duration", "firstpts"} {
 		expected := doc.Source
 		switch field {

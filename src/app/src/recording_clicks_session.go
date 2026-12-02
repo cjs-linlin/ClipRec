@@ -11,35 +11,11 @@ import (
 
 type recordingClickBackend interface {
 	open() (uint32, int64, int64, error)
+	paint(int, recordingClickPulse, []byte) error
+	hide(int)
 	pump() error
 	close() error
 }
-
-// Native visuals have one publication per frame. The per-slot protocol stays
-// available for the existing pure fake backends and their lifecycle tests.
-type recordingClickSlotBackend interface {
-	paint(int, recordingClickPulse, []byte) error
-	hide(int)
-}
-type recordingFrameCompositor interface {
-	compose(recordingClickPolicy, [clickPoolSize]recordingClickPulse, time.Time) error
-}
-
-const recordingVisualFrameInterval = time.Second / 60
-
-// Only the UI/hook owner publishes; the compositor only reads immutable values.
-// All geometry remains integer source-screen pixels, so normal/F2 capture use
-// the exact same anchor and no animation introduces coordinate drift.
-type recordingAnnotationSnapshot struct {
-	Region, Bounds PointRect
-	Arrow          recordingArrow
-	Kind           annotationKind
-	Born           time.Time
-	Held, Visible  bool
-}
-
-var recordingAnnotationState atomic.Pointer[recordingAnnotationSnapshot]
-
 type recordingClickResult struct {
 	Session                                                   uint64
 	Started                                                   bool
@@ -180,41 +156,43 @@ func (s *recordingClickSession) run(backend recordingClickBackend, input recordi
 		})
 	}
 	result.Started = true
-	// Input updates state only. A fixed owner-thread cadence coalesces bursts
-	// into a single publication and also advances annotation fades without UI
-	// timers or cross-thread reads of toolbarState.
-	ticker := time.NewTicker(recordingVisualFrameInterval)
-	defer ticker.Stop()
+	idle := time.NewTicker(250 * time.Millisecond) // Windows pump only; no animation while idle.
+	defer idle.Stop()
+	var ticker *time.Ticker
+	var frames <-chan time.Time
+	defer func() {
+		if ticker != nil {
+			ticker.Stop()
+		}
+	}()
 	pixels := make([]byte, clickSurfaceSize*clickSurfaceSize*4)
 	render := func(now time.Time) error {
 		if !s.gate.Load() {
 			return nil
 		}
-		model.prune(now)
-		if compositor, ok := backend.(recordingFrameCompositor); ok {
-			if err := compositor.compose(*s.policy.Load(), model.pulses, now); err != nil {
-				return err
-			}
-			result.Frames++
-			return backend.pump()
-		}
-		slots, ok := backend.(recordingClickSlotBackend)
-		if !ok {
-			return errors.New("recording feedback has no frame compositor")
-		}
+		live := model.prune(now)
 		for slot, pulse := range model.pulses {
 			if renderRecordingClick(pulse, s.policy.Load().Region, now, pixels) {
 				if !s.gate.Load() {
 					return nil
 				}
-				if err := slots.paint(slot, pulse, pixels); err != nil {
+				if err := backend.paint(slot, pulse, pixels); err != nil {
 					return err
 				}
 			} else {
-				slots.hide(slot)
+				backend.hide(slot)
 			}
 		}
 		result.Frames++
+		if live == 0 && ticker != nil {
+			ticker.Stop()
+			ticker = nil
+			frames = nil
+		}
+		if live > 0 && ticker == nil {
+			ticker = time.NewTicker(16 * time.Millisecond)
+			frames = ticker.C
+		}
 		return backend.pump()
 	}
 	for s.gate.Load() {
@@ -241,12 +219,25 @@ func (s *recordingClickSession) run(backend recordingClickBackend, input recordi
 				continue
 			}
 			model.input(event, *s.policy.Load(), time.Now())
-		case <-ticker.C:
+			if err := render(time.Now()); err != nil {
+				runErr = err
+				return
+			}
+		case <-frames:
 			model.observeEpoch(observer.bus.epoch.Load())
 			if s.zoom != nil {
 				s.zoom.collector.observeEpoch(observer.bus.epoch.Load(), time.Now())
 			}
 			if err := render(time.Now()); err != nil {
+				runErr = err
+				return
+			}
+		case <-idle.C:
+			model.observeEpoch(observer.bus.epoch.Load())
+			if s.zoom != nil {
+				s.zoom.collector.observeEpoch(observer.bus.epoch.Load(), time.Now())
+			}
+			if err := backend.pump(); err != nil {
 				runErr = err
 				return
 			}

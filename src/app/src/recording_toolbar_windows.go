@@ -4,42 +4,10 @@ package main
 
 import (
 	"fmt"
-	"syscall"
 	"unsafe"
 )
 
 var toolbarState recordingToolState
-
-var recordingToolbarClockRect = winRect{8, 8, 100, 48}
-
-// A fixed-width clock cell never moves adjacent controls. Only this cell is
-// redrawn when a whole second changes; the rest of the toolbar stays cached.
-func paintRecordingClock(hdc uintptr) {
-	fill(hdc, recordingToolbarClockRect, rgb(36, 40, 47))
-	foreground := rgb(235, 239, 245)
-	if captureStopping {
-		textAt(hdc, 12, 18, "处理中…", foreground)
-		return
-	}
-	if captureStarting {
-		textAt(hdc, 12, 18, "启动中…", foreground)
-		return
-	}
-	roundedFill(hdc, PointRect{14, 25, 6, 6}, rgb(242, 98, 115))
-	height := int32(-14)
-	font := call(gdi32.NewProc("CreateFontW"), uintptr(height), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(utf("Consolas"))))
-	if font != 0 {
-		old := call(pSelectObject, hdc, font)
-		defer func() { call(pSelectObject, hdc, old); call(pDeleteObject, font) }()
-	}
-	seconds := int(recordingElapsed().Seconds())
-	value := fmt.Sprintf("%02d:%02d", seconds/60, seconds%60)
-	text := syscall.StringToUTF16(value)
-	cell := winRect{28, 8, 100, 48}
-	call(pSetBkMode, hdc, 1)
-	call(pSetTextColor, hdc, foreground)
-	call(user32.NewProc("DrawTextW"), hdc, uintptr(unsafe.Pointer(&text[0])), uintptr(len(text)-1), uintptr(unsafe.Pointer(&cell)), 0x20|0x4|0x800)
-}
 
 func shapeToolbar(hwnd uintptr, width, height int) {
 	region := call(gdi32.NewProc("CreateRoundRectRgn"), 0, 0, uintptr(width+1), uintptr(height+1), 16, 16)
@@ -124,7 +92,15 @@ func paintRecordingToolbar(hdc uintptr, recording bool) {
 	}
 	foreground := rgb(235, 239, 245)
 	if recording {
-		paintRecordingClock(hdc)
+		if captureStopping {
+			textAt(hdc, 12, 18, "处理中…", foreground)
+		} else if captureStarting {
+			textAt(hdc, 12, 18, "启动中…", foreground)
+		} else {
+			roundedFill(hdc, PointRect{14, 25, 6, 6}, rgb(242, 98, 115))
+			seconds := int(recordingElapsed().Seconds())
+			textAt(hdc, 28, 18, fmt.Sprintf("%02d:%02d", seconds/60, seconds%60), foreground)
+		}
 		fill(hdc, winRect{103, 14, 104, 42}, rgb(64, 71, 82))
 		fill(hdc, winRect{237, 14, 238, 42}, rgb(64, 71, 82))
 		fill(hdc, winRect{411, 14, 412, 42}, rgb(64, 71, 82))

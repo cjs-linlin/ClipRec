@@ -151,8 +151,6 @@ type recordingPreviewWindows struct {
 	guardDone               chan struct{}
 	guardLog                *os.File
 	hidden, opened, closing bool
-	shown                   bool
-	stackedToolbar          PointRect
 	claimed                 bool
 	virtual                 [4]int
 }
@@ -281,7 +279,6 @@ func (b *recordingPreviewWindows) startGuard() error {
 	}
 	cmd := exec.Command(exe, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, AdditionalInheritedHandles: []syscall.Handle{syscall.Handle(h), syscall.Handle(parent), syscall.Handle(ready), syscall.Handle(logHandle)}}
-	hideCommandWindow(cmd)
 	if err = cmd.Start(); err != nil {
 		return fmt.Errorf("R18: start cursor recovery guardian: %w", err)
 	}
@@ -356,10 +353,9 @@ func (b *recordingPreviewWindows) hideSystem() error {
 }
 func (b *recordingPreviewWindows) hide() error {
 	presentedRecordingView.Store(nil)
-	if b.window != 0 && b.shown {
+	if b.window != 0 {
 		rpU("ShowWindow", b.window, 0)
 		rpVisibleWindow.CompareAndSwap(b.window, 0)
-		b.shown = false
 	}
 	return b.restoreSystem()
 }
@@ -505,14 +501,15 @@ func (b *recordingPreviewWindows) step(f recordingPreviewFrame) (bool, error) {
 			return true, nil
 		}
 	}
-	// Only geometry/visibility is needed before capture. CopyIcon/GetIconInfo
-	// stays after capture, exactly once per frame, with the actual hotspot.
-	before, e := rpCursorQuery()
+	before, e := rpReadCursor()
 	if e != nil {
 		return false, e
 	}
-	boundary := recordingPreviewBoundary(b.region, f.Toolbar, f.View, before.Point.X, before.Point.Y)
-	toolbarHit := recordingPreviewToolbarHit(b.region, f.Toolbar, f.View, before.Point.X, before.Point.Y)
+	boundary := recordingPreviewBoundary(b.region, f.Toolbar, f.View, before.point.X, before.point.Y)
+	toolbarHit := recordingPreviewToolbarHit(b.region, f.Toolbar, f.View, before.point.X, before.point.Y)
+	if before.handle != 0 {
+		rpU("DestroyCursor", before.handle)
+	}
 	if toolbarHit {
 		return false, b.hide()
 	}
@@ -522,7 +519,7 @@ func (b *recordingPreviewWindows) step(f recordingPreviewFrame) (bool, error) {
 		// physical F2 owner and its fixed anchor so returning can draw at once.
 		return false, b.hide()
 	}
-	if before.Flags == 1 {
+	if before.present {
 		e = b.hideSystem()
 	} else {
 		e = b.restoreSystem()
@@ -564,28 +561,15 @@ func (b *recordingPreviewWindows) step(f recordingPreviewFrame) (bool, error) {
 		return false, errors.New("R18: scale source viewport failed")
 	}
 	dst, src, size := rpPoint{int32(b.region.X), int32(b.region.Y)}, rpPoint{}, rpPoint{int32(b.region.W), int32(b.region.H)}
-	var updated uintptr
-	if b.shown {
-		updated = rpU("UpdateLayeredWindow", b.window, 0, 0, 0, b.out.dc, uintptr(unsafe.Pointer(&src)), 0, 0, 4)
-	} else {
-		updated = rpU("UpdateLayeredWindow", b.window, 0, uintptr(unsafe.Pointer(&dst)), uintptr(unsafe.Pointer(&size)), b.out.dc, uintptr(unsafe.Pointer(&src)), 0, 0, 4)
-	}
-	if updated == 0 {
+	if rpU("UpdateLayeredWindow", b.window, 0, uintptr(unsafe.Pointer(&dst)), uintptr(unsafe.Pointer(&size)), b.out.dc, uintptr(unsafe.Pointer(&src)), 0, 0, 4) == 0 {
 		return false, errors.New("R18: present preview failed")
 	}
-	newlyShown := !b.shown
-	if newlyShown {
-		if rpU("SetWindowPos", b.window, ^uintptr(0), 0, 0, 0, 0, 0x0001|0x0002|0x0010|0x0040) == 0 {
-			return false, errors.New("R18: show preview without activation failed")
-		}
-		b.shown = true
-		rpVisibleWindow.Store(b.window)
+	if rpU("SetWindowPos", b.window, ^uintptr(0), 0, 0, 0, 0, 0x0001|0x0002|0x0010|0x0040) == 0 {
+		return false, errors.New("R18: show preview without activation failed")
 	}
+	rpVisibleWindow.Store(b.window)
 	presentedRecordingView.Store(&recordingViewTransform{b.region, f.View})
-	if newlyShown || b.stackedToolbar != f.Toolbar {
-		rpKeepToolbarAbove(f.Toolbar, b.window)
-		b.stackedToolbar = f.Toolbar
-	}
+	rpKeepToolbarAbove(f.Toolbar, b.window)
 	var message winMSG
 	for i := 0; i < 32 && rpU("PeekMessageW", uintptr(unsafe.Pointer(&message)), b.window, 0, 0, 1) != 0; i++ {
 		if message.Message == 0x12 {

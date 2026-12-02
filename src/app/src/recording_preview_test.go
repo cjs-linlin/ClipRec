@@ -112,9 +112,7 @@ func TestRecordingPreviewUsesForwardSourceCoordinates(t *testing.T) {
 	if validateRecordingPreviewView(r, v) != nil {
 		t.Fatal("shared model rejected")
 	}
-	// At 2x around the center, source (665,400) presents at (830,400),
-	// inside the toolbar; (50,400) presents outside the recording viewport.
-	for _, p := range [][2]int32{{50, 400}, {665, 400}} {
+	for _, p := range [][2]int32{{50, 400}, {720, 400}} {
 		if !recordingPreviewBoundary(r, PointRect{X: 800, Y: 380, W: 100, H: 40}, v, p[0], p[1]) {
 			t.Fatal("forward boundary/toolbar failed", p)
 		}

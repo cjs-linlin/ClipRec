@@ -74,7 +74,7 @@ func TestRecordingZoomRealNTSCLogFinalization(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if EvaluateZoom(program, .5).S != 2 || EvaluateZoom(program, 1).S != 1 {
+	if EvaluateZoom(program, .5).S != 1.5 || EvaluateZoom(program, 1).S != 1 {
 		t.Fatal("finalized F2 interval did not reach zoom and restore")
 	}
 }

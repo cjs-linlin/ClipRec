@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scale": 2.0,
+  "scale": 1.5,
   "transitionSeconds": 0.25,
   "epsilon": 1e-9,
   "easing": "smoothstep",

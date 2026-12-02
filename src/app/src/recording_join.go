@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"math"
 	"os"
 	"os/exec"
@@ -22,12 +21,10 @@ var errRecordingPartEmpty = errors.New("recording part has no video frames")
 const recordingJoinBatchSize = 8
 
 type recordingJoinPart struct {
-	video         string
-	source        ZoomSource // Complete identity used by the segment's finalized sidecar.
-	duration      float64    // Video stream duration, never the audio/container tail.
-	audio         bool
-	copySignature string // Nonempty only for zero-origin, independently decodable H.264.
-	copyTimeScale int
+	video    string
+	source   ZoomSource // Complete identity used by the segment's finalized sidecar.
+	duration float64    // Video stream duration, never the audio/container tail.
+	audio    bool
 }
 
 func recordingPartDuration(probe, video string) (float64, error) {
@@ -44,7 +41,7 @@ func probeRecordingJoinPart(ctx context.Context, probe, video string) (recording
 	if st.IsDir() || st.Size() == 0 {
 		return p, errRecordingPartEmpty
 	}
-	cmd := exec.CommandContext(ctx, probe, "-v", "error", "-select_streams", "v:0", "-read_intervals", "%+#1", "-show_frames", "-show_data_hash", "sha256", "-show_entries", "stream=width,height,duration,duration_ts,time_base,codec_name,profile,level,has_b_frames,pix_fmt,extradata_hash:format=duration:frame=best_effort_timestamp_time,key_frame", "-of", "json", video)
+	cmd := exec.CommandContext(ctx, probe, "-v", "error", "-select_streams", "v:0", "-read_intervals", "%+#1", "-show_frames", "-show_entries", "stream=width,height,duration,duration_ts,time_base:format=duration:frame=best_effort_timestamp_time", "-of", "json", video)
 	hideCommandWindow(cmd)
 	data, err := cmd.Output()
 	if err != nil {
@@ -59,16 +56,9 @@ func probeRecordingJoinPart(ctx context.Context, probe, video string) (recording
 			Duration      string      `json:"duration"`
 			DurationTS    json.Number `json:"duration_ts"`
 			TimeBase      string      `json:"time_base"`
-			Codec         string      `json:"codec_name"`
-			Profile       string      `json:"profile"`
-			Level         int         `json:"level"`
-			BFrames       int         `json:"has_b_frames"`
-			PixelFormat   string      `json:"pix_fmt"`
-			ExtraHash     string      `json:"extradata_hash"`
 		} `json:"streams"`
 		Frames []struct {
 			Time string `json:"best_effort_timestamp_time"`
-			Key  int    `json:"key_frame"`
 		} `json:"frames"`
 		Format struct{ Duration string } `json:"format"`
 	}
@@ -92,15 +82,6 @@ func probeRecordingJoinPart(ctx context.Context, probe, video string) (recording
 		return p, errors.New("录制片段容器时长无效")
 	}
 	p.source = ZoomSource{Name: filepath.Base(video), Bytes: st.Size(), ModTimeNanos: st.ModTime().UnixNano(), Width: s.Width, Height: s.Height, Duration: containerDuration, FirstPTS: first}
-	numerator, denominator, _ := strings.Cut(s.TimeBase, "/")
-	timeScale, _ := strconv.Atoi(denominator)
-	// A lossless intermediate can be High 4:4:4 Predictive even with yuv420p.
-	// Never let matching intermediate SPS/PPS bypass the WMF output contract.
-	compatibleProfile := s.Profile == "Main" || s.Profile == "Baseline" || s.Profile == "Constrained Baseline"
-	if compatibleProfile && s.Codec == "h264" && s.PixelFormat == "yuv420p" && s.BFrames == 0 && s.ExtraHash != "" && result.Frames[0].Key == 1 && math.Abs(first) <= DefaultZoomSpec().Epsilon && numerator == "1" && timeScale > 0 {
-		p.copySignature = fmt.Sprintf("%s/%s/%d/%s/%s/%s", s.Codec, s.Profile, s.Level, s.PixelFormat, s.TimeBase, s.ExtraHash)
-		p.copyTimeScale = timeScale
-	}
 	cmd = exec.CommandContext(ctx, probe, "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=index", "-of", "csv=p=0", video)
 	hideCommandWindow(cmd)
 	data, err = cmd.Output()
@@ -147,48 +128,6 @@ func joinRecordingPartsContext(ctx context.Context, ff, probe string, parts []st
 // Only this explicit entry accepts those two still-empty owned placeholders.
 func joinReservedRecordingPartsContext(ctx context.Context, ff, probe string, parts []string, output string) error {
 	return joinRecordingPartsOwned(ctx, ff, probe, parts, output, true)
-}
-
-// Only the live session supplies this metadata after joining the encoder and
-// sidecar writer. Stat validation prevents stale entries from hiding changes.
-// A single owned part is adopted by a same-directory rename, with no media pass.
-func joinReservedRecordingPartsCachedContext(ctx context.Context, ff, probe string, parts []recordingJoinPart, output string) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	if len(parts) == 0 {
-		return errRecordingPartEmpty
-	}
-	destination, err := filepath.Abs(output)
-	if err != nil {
-		return err
-	}
-	inputs := append([]recordingJoinPart(nil), parts...)
-	seen := make(map[string]bool)
-	for i := range inputs {
-		p := &inputs[i]
-		path, err := filepath.Abs(p.video)
-		if err != nil {
-			return err
-		}
-		key := strings.ToLower(filepath.Clean(path))
-		if strings.EqualFold(path, destination) || !strings.EqualFold(filepath.Dir(path), filepath.Dir(destination)) || seen[key] {
-			return errors.New("录制片段必须是同一会话目录内互不重复的独立文件")
-		}
-		seen[key], p.video = true, path
-		st, err := os.Lstat(path)
-		if err != nil || !st.Mode().IsRegular() || !completeZoomSource(p.source) || st.Size() != p.source.Bytes || st.ModTime().UnixNano() != p.source.ModTimeNanos || !strings.EqualFold(filepath.Base(path), p.source.Name) || !finiteZoom(p.duration) || p.duration <= 0 {
-			return fmt.Errorf("录制片段元数据已失效：%s", filepath.Base(path))
-		}
-		if i > 0 && (p.source.Width != inputs[0].source.Width || p.source.Height != inputs[0].source.Height) {
-			return errors.New("录制片段尺寸不一致")
-		}
-	}
-	reservations, err := reserveRecordingJoinOutput(destination, true)
-	if err != nil {
-		return err
-	}
-	return joinPreparedRecordingParts(ctx, ff, probe, inputs, destination, reservations, true, recordingJoinBatchSize)
 }
 
 func joinRecordingPartsOwned(ctx context.Context, ff, probe string, parts []string, output string, reserved bool) error {
@@ -242,35 +181,6 @@ func joinRecordingPartsOwnedBatch(ctx context.Context, ff, probe string, parts [
 			return errors.New("录制片段尺寸不一致")
 		}
 		inputs = append(inputs, p)
-	}
-	return joinPreparedRecordingParts(ctx, ff, probe, inputs, destination, reservations, false, batchSize)
-}
-
-func joinPreparedRecordingParts(ctx context.Context, ff, probe string, inputs []recordingJoinPart, destination string, reservations map[string]os.FileInfo, adoptSingle bool, batchSize int) error {
-	if len(inputs) == 1 && adoptSingle {
-		final := inputs[0].source
-		final.Name = filepath.Base(destination)
-		doc := recordingJoinedSidecar(inputs, final)
-		for path, expected := range reservations {
-			if err := recordingJoinReservationMatches(path, expected); err != nil {
-				return err
-			}
-		}
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if err := os.Rename(inputs[0].video, destination); err != nil {
-			return err
-		}
-		// Destination stays registered with the session, including cancellation
-		// between rename and sidecar replacement.
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if err := recordingJoinReservationMatches(ZoomSidecarPath(destination), reservations[ZoomSidecarPath(destination)]); err != nil {
-			return err
-		}
-		return errors.Join(WriteZoomSidecar(destination, doc), ctx.Err())
 	}
 	prepared, cleanup, err := prepareRecordingJoinBatches(ctx, ff, probe, inputs, filepath.Dir(destination), batchSize)
 	defer cleanup()
@@ -501,127 +411,10 @@ func recordingJoinGraph(parts []recordingJoinPart) (string, bool, float64) {
 }
 
 func encodeRecordingJoin(ctx context.Context, ff string, parts []recordingJoinPart, output string) error {
-	if recordingJoinCanCopyVideo(parts) {
-		if _, err := os.Lstat(output); !os.IsNotExist(err) {
-			return fmt.Errorf("合成暂存路径不能覆盖已有文件：%s", output)
-		}
-		if err := copyRecordingJoinVideo(ctx, ff, parts, output); err == nil {
-			return nil
-		} else if ctx.Err() != nil {
-			return ctx.Err()
-		} else {
-			log.Printf("recording video-copy join unavailable, using compatible encode: %v", err)
-			_ = os.Remove(output) // This exclusively-owned stage is never a user input.
-		}
-	}
 	return encodeRecordingJoinMode(ctx, ff, parts, output, false)
 }
 
-func recordingJoinCanCopyVideo(parts []recordingJoinPart) bool {
-	if len(parts) < 2 || len(parts) > recordingJoinBatchSize || parts[0].copySignature == "" {
-		return false
-	}
-	for _, p := range parts {
-		if p.copySignature != parts[0].copySignature || !finiteZoom(p.source.FirstPTS) || !finiteZoom(p.duration) || p.duration <= 0 || math.Abs(p.source.FirstPTS) > DefaultZoomSpec().Epsilon || p.source.Width != parts[0].source.Width || p.source.Height != parts[0].source.Height {
-			return false
-		}
-	}
-	return true
-}
-
-func recordingConcatFile(path string) (string, error) {
-	if strings.ContainsAny(path, "\r\n\x00") {
-		return "", errors.New("录制片段路径含非法字符")
-	}
-	return "'" + strings.ReplaceAll(filepath.ToSlash(path), "'", "'\\''") + "'", nil
-}
-
-// The video clock is authoritative. AAC packets have priming and a possible
-// longer tail, so audio is trimmed on the shared sample clock and encoded once.
-// Video packets are copied without decoding, scaling or zooming the original.
-func copyRecordingJoinVideo(ctx context.Context, ff string, parts []recordingJoinPart, output string) error {
-	return copyRecordingJoinVideoMode(ctx, ff, parts, output, false)
-}
-
-func copyRecordingJoinVideoMode(ctx context.Context, ff string, parts []recordingJoinPart, output string, lossless bool) error {
-	var list strings.Builder
-	list.WriteString("ffconcat version 1.0\n")
-	audio, duration := false, 0.0
-	for _, p := range parts {
-		path, err := recordingConcatFile(p.video)
-		if err != nil {
-			return err
-		}
-		fmt.Fprintf(&list, "file %s\nduration %s\n", path, zoomExportNumber(p.duration))
-		audio, duration = audio || p.audio, duration+p.duration
-	}
-	manifest, err := writeExportFilterGraph(output, list.String())
-	if err != nil {
-		return err
-	}
-	defer os.Remove(manifest)
-	args := []string{"-hide_banner", "-loglevel", "error", "-nostdin", "-n", "-copyts", "-f", "concat", "-safe", "0", "-i", manifest}
-	if audio {
-		var filters, pairs []string
-		offset := 0.0
-		for i, p := range parts {
-			args = append(args, "-threads", "1", "-i", p.video)
-			samples := int64(math.Round((offset+p.duration)*48000)) - int64(math.Round(offset*48000))
-			input := "anullsrc=r=48000:cl=stereo"
-			if p.audio {
-				input = fmt.Sprintf("[%d:a:0]asetpts=PTS-(%s)/TB,aresample=48000:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,apad", i+1, zoomExportNumber(p.source.FirstPTS))
-			}
-			label := fmt.Sprintf("a%d", i)
-			filters = append(filters, fmt.Sprintf("%s,atrim=end_sample=%d,asetpts=PTS-STARTPTS[%s]", input, samples, label))
-			pairs = append(pairs, "["+label+"]")
-			offset += p.duration
-		}
-		filters = append(filters, fmt.Sprintf("%sconcat=n=%d:v=0:a=1[outa]", strings.Join(pairs, ""), len(parts)))
-		filter, err := writeExportFilterGraph(output, strings.Join(filters, ";"))
-		if err != nil {
-			return err
-		}
-		defer os.Remove(filter)
-		args = append(args, "-filter_complex_threads", "1", "-/filter_complex", filter, "-map", "0:v:0", "-map", "[outa]", "-c:v", "copy")
-		if lossless {
-			args = append(args, "-c:a", "pcm_f32le")
-		} else {
-			args = append(args, "-c:a", "aac", "-b:a", "192k")
-		}
-	} else {
-		args = append(args, "-map", "0:v:0", "-an", "-c", "copy")
-	}
-	timeScale := 1000000
-	if lossless {
-		timeScale = parts[0].copyTimeScale
-	}
-	args = append(args, "-bsf:v", exportPacketDurationFilter(duration), "-video_track_timescale", strconv.Itoa(timeScale), "-avoid_negative_ts", "disabled", "-movflags", "+faststart", output)
-	cmd := exec.CommandContext(ctx, ff, args...)
-	hideCommandWindow(cmd)
-	data, err := cmd.CombinedOutput()
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	if err != nil {
-		return fmt.Errorf("录制视频流拷贝拼接失败：%w：%.1600s", err, data)
-	}
-	return nil
-}
-
 func encodeRecordingJoinMode(ctx context.Context, ff string, parts []recordingJoinPart, output string, lossless bool) error {
-	if lossless && recordingJoinCanCopyVideo(parts) {
-		if _, err := os.Lstat(output); !os.IsNotExist(err) {
-			return fmt.Errorf("合成暂存路径不能覆盖已有文件：%s", output)
-		}
-		if err := copyRecordingJoinVideoMode(ctx, ff, parts, output, true); err == nil {
-			return nil
-		} else if ctx.Err() != nil {
-			return ctx.Err()
-		} else {
-			log.Printf("recording lossless video-copy batch unavailable, using compatible encode: %v", err)
-			_ = os.Remove(output)
-		}
-	}
 	graph, audio, duration := recordingJoinGraph(parts)
 	filter, err := writeExportFilterGraph(output, graph)
 	if err != nil {
@@ -647,7 +440,7 @@ func encodeRecordingJoinMode(ctx context.Context, ff string, parts []recordingJo
 	if lossless {
 		args = append(args, "-preset", "ultrafast", "-qp", "0")
 	} else {
-		args = append(args, "-preset", "veryfast", "-crf", "22", "-profile:v", "main", "-g", "30", "-keyint_min", "30")
+		args = append(args, "-preset", "veryfast", "-crf", "22")
 	}
 	args = append(args, "-bf", "0", "-pix_fmt", "yuv420p", "-bsf:v", exportPacketDurationFilter(duration), "-movflags", "+faststart", output)
 	cmd := exec.CommandContext(ctx, ff, args...)

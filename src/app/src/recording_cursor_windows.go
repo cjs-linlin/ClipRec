@@ -156,7 +156,6 @@ func launchCursorGuard(epoch uintptr, initiallyArmed bool, target uintptr) curso
 	}
 	cmd := exec.Command(executable, "--cursor-guard", strconv.FormatUint(uint64(parent), 10), strconv.FormatUint(uint64(session.armed), 10), strconv.FormatUint(uint64(session.ready), 10))
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, AdditionalInheritedHandles: []syscall.Handle{syscall.Handle(parent), syscall.Handle(session.armed), syscall.Handle(session.ready)}}
-	hideCommandWindow(cmd)
 	if err := cmd.Start(); err != nil {
 		return fail(fmt.Errorf("无法启动光标恢复守护：%w", err))
 	}

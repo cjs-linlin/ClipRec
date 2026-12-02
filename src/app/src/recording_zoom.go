@@ -537,23 +537,13 @@ func (z *recordingZoomCapture) finalizedDocument(source ZoomSource, probeErr err
 // May wait for probing/storage, but must never be called by the native UI or
 // input owner. done closes only after the final sidecar has replaced checkpoints.
 func (z *recordingZoomCapture) finalize(probe string, now time.Time, interrupted bool, valid bool) error {
-	return z.finalizeWithSource(probe, now, interrupted, valid, nil)
-}
-
-// The session has already decoded/probed the finalized part. Reuse that exact
-// immutable identity instead of starting another decoder just for the sidecar.
-func (z *recordingZoomCapture) finalizeWithSource(probe string, now time.Time, interrupted bool, valid bool, known *ZoomSource) error {
 	z.finalOnce.Do(func() {
 		defer close(z.done)
 		z.finishInput(now)
 		var source ZoomSource
 		var err error
 		if valid {
-			if known != nil {
-				source = *known
-			} else {
-				source, err = probeZoomSource(probe, z.video)
-			}
+			source, err = probeZoomSource(probe, z.video)
 		} else {
 			err = errors.New("录制未生成有效视频")
 		}

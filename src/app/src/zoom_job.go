@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -14,15 +13,11 @@ import (
 
 // Probe only the first decoded presentation frame, not the whole recording.
 func probeZoomSource(probe, video string) (ZoomSource, error) {
-	return probeZoomSourceContext(context.Background(), probe, video)
-}
-
-func probeZoomSourceContext(ctx context.Context, probe, video string) (ZoomSource, error) {
 	st, err := os.Stat(video)
 	if err != nil || st.IsDir() {
 		return ZoomSource{}, fmt.Errorf("原视频不存在")
 	}
-	cmd := exec.CommandContext(ctx, probe, "-v", "error", "-select_streams", "v:0", "-read_intervals", "%+#1", "-show_frames", "-show_entries", "stream=width,height:format=duration:frame=best_effort_timestamp_time", "-of", "json", video)
+	cmd := exec.Command(probe, "-v", "error", "-select_streams", "v:0", "-read_intervals", "%+#1", "-show_frames", "-show_entries", "stream=width,height:format=duration:frame=best_effort_timestamp_time", "-of", "json", video)
 	hideCommandWindow(cmd)
 	b, err := cmd.Output()
 	if err != nil {
