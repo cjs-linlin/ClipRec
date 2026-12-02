@@ -1,0 +1,149 @@
+{
+  "oldEditorIds": [
+    23144,
+    12544
+  ],
+  "pid": 584,
+  "oldGuardianIds": [
+    45192
+  ],
+  "backupRoot": "D:\\AI-Workspace\\.archive\\录剪器-图标首播兼容前-20261202-90bfe60e",
+  "restoredEditorVideo": "C:\\Users\\陈俊森\\AppData\\Local\\ClipRec\\Recordings\\recording-20261202-174426.684143000.mp4",
+  "uniqueMain": true,
+  "executablePath": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+  "push": false,
+  "goExecutableUnchanged": true,
+  "normalBuild": true,
+  "branch": "main",
+  "configurationPreserved": true,
+  "validation": "17 native hidden taskbar Shell property/lifetime/software-composition assertions; 81-control XAML/settings and 64 presentation assertions; independent review and native rerun. Actual 25.966667s source full FFmpeg strict decode passed; 7s frame clean. No visible playback acceptance claimed; per-window software composition may increase CPU. No packaging, desktop automation or Go capture/export changes.",
+  "desktopTestPackage": false,
+  "packageCreated": false,
+  "manualProfile": false,
+  "sourceCommit": "3674e48399539ee6ae48d63dba3bbe4de35771d6",
+  "artifactSourceCommit": "4b9ec6ffd188dd48c6e326acd4348d93fa237d88",
+  "oldMainIds": [
+    14084
+  ],
+  "configurationHashes": [],
+  "date": "2026-12-02",
+  "recordingsPreserved": true,
+  "sha256": "E401149240871F8180AD2B74FFB39AB9332B5A1E8162B2299C9572BE343489E0",
+  "files": [
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\AudioSettings.ps1",
+      "sha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058",
+      "previousSha256": "9453DE2AEA9E0F2B18DC9CD2A33BC7D3F95FB748F1BDA6943E7A1B9AF2E65058"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipModel.ps1",
+      "sha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F",
+      "previousSha256": "8D65AD5C171ECAE5B8FEC36FD0E5E6C97B763C6650D0F4BCB66D31386A47639F"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.ico",
+      "sha256": "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928",
+      "previousSha256": "EBD63D1FDDB73B7E19A01DC59447532E3CACE2E426FC8BBEF25428F866110928"
+    },
+    {
+      "changed": true,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.Interop.dll",
+      "sha256": "0B5A4CE1E556DC680BA763F81051BD6011929E3A71A84F8FB424B4DF20A0C706",
+      "previousSha256": "7D95F7D5FDDED09BFFE26406FDA1390C7A875D87F7A4D49DCAF1D34D7449867D"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\CropModel.ps1",
+      "sha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8",
+      "previousSha256": "03C469DD37A57E1E7B383D5A92B51D912A48EBBBB137854CFA12E98643B2ECB8"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorBehavior.ps1",
+      "sha256": "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15",
+      "previousSha256": "4C874B3EEC61F5F810482F1FB931D502C529A5C933F539E2B6A133F64ECECB15"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorLayout.xaml",
+      "sha256": "B47CB79DE7E44FE9A4E55572FA6E3AE8A7736FE47BF96671AF9A43DC0ADB35DD",
+      "previousSha256": "B47CB79DE7E44FE9A4E55572FA6E3AE8A7736FE47BF96671AF9A43DC0ADB35DD"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorPlayback.cs",
+      "sha256": "D03268E4EEE64AFB90D29097207BC34E6BFA2212F19E2F1972A55E585105EF27",
+      "previousSha256": "D03268E4EEE64AFB90D29097207BC34E6BFA2212F19E2F1972A55E585105EF27"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorSettings.ps1",
+      "sha256": "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057",
+      "previousSha256": "438746018C3CA265D8C419148D1164460C3055807D6371633394C3EBD2D35057"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorZoom.cs",
+      "sha256": "354CCBC645737A629569EA6F106D2BA738FE0204DD84F8383B9E6FD2E0A797F5",
+      "previousSha256": "354CCBC645737A629569EA6F106D2BA738FE0204DD84F8383B9E6FD2E0A797F5"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\EditorZoom.ps1",
+      "sha256": "377C8B86D757C609670D116A6183495C01A0BD4D26E20A7E63E274B2E69DF764",
+      "previousSha256": "377C8B86D757C609670D116A6183495C01A0BD4D26E20A7E63E274B2E69DF764"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\JsonArray.ps1",
+      "sha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327",
+      "previousSha256": "0FE1EBACF6F0D2A880B015CBFC80215F99A762F2762D4F9E71FAA8E8FA3E6327"
+    },
+    {
+      "changed": true,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\NativeEditor.ps1",
+      "sha256": "9A7D20ED964BC0DA39A60208E68589124F28C10B62D62DEDA2707AB2749E45F0",
+      "previousSha256": "ACF17AA6580271EE86A99ECA8B087806F119DEF3881CC78D32FC377B2CBB2773"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\assets\\demo.mp4",
+      "sha256": "A31B4809996644A1517688954810960C2150D005E25F898A2CF1F6905D06B998",
+      "previousSha256": "A31B4809996644A1517688954810960C2150D005E25F898A2CF1F6905D06B998"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\assets\\editor-logo.png",
+      "sha256": "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458",
+      "previousSha256": "9581F2047BC422B68EA069DF7C4B97E816D178E4BE92994BE5C4292DBFEDC458"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\tools\\ffmpeg.exe",
+      "sha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC",
+      "previousSha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\tools\\ffprobe.exe",
+      "sha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52",
+      "previousSha256": "F0D36ECBBDD3BCFAC3EFA078C96C7271C2E68B3810595552AC3B7F17E9A65C52"
+    },
+    {
+      "changed": false,
+      "path": "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.exe",
+      "sha256": "E401149240871F8180AD2B74FFB39AB9332B5A1E8162B2299C9572BE343489E0",
+      "previousSha256": "E401149240871F8180AD2B74FFB39AB9332B5A1E8162B2299C9572BE343489E0"
+    }
+  ],
+  "formalEditorPID": 47020,
+  "formalShellPropertiesVerified": true,
+  "realFirstPlaybackManuallyVerified": false,
+  "runtimeChangedFiles": [
+    "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\ClipRec.Interop.dll",
+    "C:\\Users\\陈俊森\\AppData\\Local\\Programs\\ClipRec\\NativeEditor.ps1"
+  ]
+}
