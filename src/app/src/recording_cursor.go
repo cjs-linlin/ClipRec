@@ -10,6 +10,7 @@ type cursorOperations struct {
 	arm     func() error
 	disarm  func()
 	load    func() uintptr
+	release func(uintptr)
 	copy    func(uintptr) uintptr
 	replace func(uintptr, uint32) bool
 	restore func() bool
@@ -20,13 +21,16 @@ type cursorReplacement struct {
 	dirty  bool
 }
 
-func (c *cursorReplacement) hand(api cursorOperations) error {
+func (c *cursorReplacement) apply(api cursorOperations) error {
 	if c.active {
 		return api.arm() // An active pointer must still have a live watchdog.
 	}
 	source := api.load()
 	if source == 0 {
-		return fmt.Errorf("无法加载内置手掌光标")
+		return fmt.Errorf("无法创建录制指针")
+	}
+	if api.release != nil {
+		defer api.release(source)
 	}
 	if err := api.arm(); err != nil {
 		return err
@@ -36,13 +40,13 @@ func (c *cursorReplacement) hand(api cursorOperations) error {
 		owned := api.copy(source)
 		if owned == 0 {
 			_ = c.reset(api)
-			return fmt.Errorf("复制手掌光标失败，已请求恢复默认光标")
+			return fmt.Errorf("复制录制指针失败，已请求恢复原光标")
 		}
 		if !api.replace(owned, id) {
 			// Windows documents the argument as consumed by SetSystemCursor;
 			// do not destroy it a second time, including on an API failure.
 			_ = c.reset(api)
-			return fmt.Errorf("替换手掌光标失败，已请求恢复默认光标")
+			return fmt.Errorf("替换录制指针失败，已请求恢复原光标")
 		}
 	}
 	c.active = true

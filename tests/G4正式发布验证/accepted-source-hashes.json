@@ -1,0 +1,38 @@
+[
+  {
+    "path": "src/app/src/recording_tools.go",
+    "sha256": "5F0E932984B0D1215B1D51A6A8B1F8D3F5094EACB7B75FB3590EEE9582498D18"
+  },
+  {
+    "path": "src/app/src/recording_toolbar_windows.go",
+    "sha256": "FFAE9A612FC945DC8B868E590CCB626F329EDBDCEA9093DA09AE7E746DD5DF9D"
+  },
+  {
+    "path": "src/app/src/windows_windows.go",
+    "sha256": "E01EFD34DD93201C8BEF7E49CEA2A806AFCF9106881F38F35A68A32BC2C1994A"
+  },
+  {
+    "path": "src/app/src/recording_cursor.go",
+    "sha256": "88BDCC116301746B4A26DEE3974B91DD6B7455F78DADB51B0F35E5B5856B3F02"
+  },
+  {
+    "path": "src/app/src/recording_cursor_windows.go",
+    "sha256": "790D569BF1D0D570F27C5E3BB030FDD1DAC0C47F40C3F7CF60D6C7C9CA4D8656"
+  },
+  {
+    "path": "src/app/src/recording_pixels.go",
+    "sha256": "AE82370B575A11BDDB25772147975BD48D7744C4D25F407E382A558B981D90AF"
+  },
+  {
+    "path": "src/app/src/recording_overlay_windows.go",
+    "sha256": "D5CD5E0461C16C22E81B5F2FA36631D01D0343089C862A8D50023C86A5BF5469"
+  },
+  {
+    "path": "src/app/src/recording_clicks.go",
+    "sha256": "003D18456ADFE7087D4142CFFF6EEB75296B1DE1980AA8770C89A9736A1D0D6B"
+  },
+  {
+    "path": "src/app/src/recording_preview_windows.go",
+    "sha256": "D4AC68A303757E133FF47866A9DF73ED9CDE2B2BC4024B502FA497DD648EDD51"
+  }
+]

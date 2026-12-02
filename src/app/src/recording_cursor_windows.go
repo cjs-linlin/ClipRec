@@ -49,7 +49,7 @@ func nativeCursorOperations() cursorOperations {
 	return cursorOperations{
 		arm: func() error {
 			if !cursorGuard.isReady || cursorGuard.process == 0 || call(kernel32.NewProc("WaitForSingleObject"), cursorGuard.process, 0) != 258 {
-				return fmt.Errorf("光标恢复守护不可用；未切换手掌")
+				return fmt.Errorf("光标恢复守护不可用；未替换指针")
 			}
 			if call(kernel32.NewProc("SetEvent"), cursorGuard.armed) == 0 {
 				return fmt.Errorf("无法启用光标恢复守护")
@@ -61,13 +61,46 @@ func nativeCursorOperations() cursorOperations {
 				call(kernel32.NewProc("ResetEvent"), cursorGuard.armed)
 			}
 		},
-		load: func() uintptr { return call(pLoadCursor, 0, 32649) },
-		copy: func(cursor uintptr) uintptr { return call(user32.NewProc("CopyIcon"), cursor) },
+		load:    createRecordingPointer,
+		release: func(cursor uintptr) { call(user32.NewProc("DestroyCursor"), cursor) },
+		copy:    func(cursor uintptr) uintptr { return call(user32.NewProc("CopyIcon"), cursor) },
 		replace: func(cursor uintptr, id uint32) bool {
 			return call(user32.NewProc("SetSystemCursor"), cursor, uintptr(id)) != 0
 		},
 		restore: restoreDefaultCursors,
 	}
+}
+
+// Native cursor canvas and hotspot are shared by the desktop, gdigrab's
+// default DrawIcon and the F2 preview. Enlarge the visible vector inside that
+// canvas, rather than relying on mismatched intrinsic/default-size scaling.
+func createRecordingPointer() uintptr {
+	w, h := sysMetric(11), sysMetric(12)
+	pixels, hotX, hotY := recordingPointerPixels(w, h)
+	if len(pixels) != w*h*4 || w <= 0 || h <= 0 {
+		return 0
+	}
+	var dib rpDIB
+	defer dib.close()
+	if dib.create(w, h) != nil {
+		return 0
+	}
+	rpG("GdiFlush")
+	copy(dib.pixels(), pixels)
+	// CreateIconIndirect copies these bitmaps and requires them deselected.
+	if rpG("SelectObject", dib.dc, dib.old) == 0 {
+		return 0
+	}
+	dib.old = 0
+	// A real 1-bit AND mask is required even for an alpha cursor.
+	maskBits := make([]byte, ((w+15)/16)*2*h)
+	mask := rpG("CreateBitmap", uintptr(w), uintptr(h), 1, 1, uintptr(unsafe.Pointer(&maskBits[0])))
+	if mask == 0 {
+		return 0
+	}
+	defer rpG("DeleteObject", mask)
+	info := rpIconInfo{HotX: uint32(hotX), HotY: uint32(hotY), Mask: mask, Color: dib.bitmap}
+	return rpU("CreateIconIndirect", uintptr(unsafe.Pointer(&info)))
 }
 
 // Never wait for a child on the low-level hook's UI thread. A slow startup
@@ -170,7 +203,7 @@ func finishCursorGuardPreparation() {
 	if result.err != nil {
 		log.Printf("cursor guard preparation: %v", result.err)
 		if cursorGuard.process == 0 {
-			recordTools.handPending = false
+			recordTools.pointerPending = false
 			if !cursorRecoveryNeeded {
 				msgbox(result.err.Error())
 			}
@@ -192,25 +225,22 @@ func pumpCursorRecovery() {
 	if cursorRecoveryNeeded {
 		if err := recordCursor.reset(recordCursorAPI()); err == nil {
 			cursorRecoveryNeeded = false
-			toolbarState.pointer = pointerMouse
 		} else if cursorGuard.process == 0 {
 			prepareCursorGuard()
 		}
 	}
-	if cursorGuard.isReady && !cursorRecoveryNeeded && recordTools.handPending {
-		recordTools.handPending = false
+	if cursorGuard.isReady && !cursorRecoveryNeeded && recordTools.pointerPending {
 		if recordTools.active && !captureStarting && !captureStopping {
-			if err := recordCursor.hand(recordCursorAPI()); err != nil {
+			recordTools.pointerPending = false
+			if err := recordCursor.apply(recordCursorAPI()); err != nil {
 				if recordCursor.dirty {
 					cursorRecoveryNeeded = true
 				}
 				msgbox(err.Error())
-			} else {
-				toolbarState.pointer = pointerHand
 			}
 		}
 	}
-	setCursorRecoveryTimer(cursorRecoveryNeeded || (recordTools.handPending && cursorGuard.process != 0 && !cursorGuard.isReady))
+	setCursorRecoveryTimer(cursorRecoveryNeeded || recordTools.pointerPending)
 	refreshRecordingTools()
 }
 
@@ -228,8 +258,7 @@ func handleCursorGuardExit(epoch uintptr) {
 		setCursorRecoveryTimer(true)
 	} else {
 		cursorRecoveryNeeded = false
-		recordTools.handPending = false
-		toolbarState.pointer = pointerMouse
+		recordTools.pointerPending = false
 	}
 	refreshRecordingTools()
 }

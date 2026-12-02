@@ -9,6 +9,46 @@ import (
 	"unsafe"
 )
 
+func TestRecordingPointerNativeCanvasHotspotAndF2Geometry(t *testing.T) {
+	// Creates only an owned cursor resource and DIB. Never installs a cursor,
+	// changes global cursor state, creates a desktop window or sends input.
+	handle := createRecordingPointer()
+	if handle == 0 {
+		t.Fatal("custom cursor resource could not be created")
+	}
+	defer rpU("DestroyCursor", handle)
+	var info rpIconInfo
+	if rpU("GetIconInfo", handle, uintptr(unsafe.Pointer(&info))) == 0 {
+		t.Fatal("GetIconInfo")
+	}
+	defer rpG("DeleteObject", info.Mask)
+	defer rpG("DeleteObject", info.Color)
+	w, h := sysMetric(11), sysMetric(12)
+	var bitmap rpBitmap
+	if rpG("GetObjectW", info.Color, unsafe.Sizeof(bitmap), uintptr(unsafe.Pointer(&bitmap))) == 0 {
+		t.Fatal("cursor bitmap")
+	}
+	_, x, y := recordingPointerPixels(w, h)
+	if int(bitmap.Width) != w || int(bitmap.Height) != h || int(info.HotX) != x || int(info.HotY) != y || !recordingCursorGeometryAligned(w, h, x, y, w, h) {
+		t.Fatal("desktop and F2 cursor canvas/hotspot differ")
+	}
+	if recordingCursorGeometryAligned(w+12, h, x, y, w, h) || recordingCursorGeometryAligned(w, h, w, y, w, h) {
+		t.Fatal("unsafe resampling or hotspot accepted")
+	}
+	var normal, explicit rpDIB
+	defer normal.close()
+	defer explicit.close()
+	if normal.create(w, h) != nil || explicit.create(w, h) != nil {
+		t.Fatal("own-memory DIB")
+	}
+	if rpU("DrawIcon", normal.dc, 0, 0, handle) == 0 || rpU("DrawIconEx", explicit.dc, 0, 0, handle, uintptr(w), uintptr(h), 0, 0, 3) == 0 || rpG("GdiFlush") == 0 {
+		t.Fatal("own-memory cursor rendering")
+	}
+	if !reflect.DeepEqual(normal.pixels(), explicit.pixels()) {
+		t.Fatal("gdigrab default DrawIcon differs from explicit F2 cursor image")
+	}
+}
+
 func TestRecordingPreviewNativeABIAndNumericGuardian(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) != 8 || unsafe.Sizeof(rpHeader{}) != 40 || unsafe.Sizeof(rpBitmap{}) != 32 || unsafe.Sizeof(rpCursorInfo{}) != 24 || unsafe.Sizeof(rpIconInfo{}) != 32 || unsafe.Sizeof(rpShared{}) != 72 {
 		t.Fatal("preview Win32 x64 layout mismatch")

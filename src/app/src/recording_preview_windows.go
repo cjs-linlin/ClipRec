@@ -482,10 +482,14 @@ func rpReadCursor() (image rpCursorImage, err error) {
 	image.hotX, image.hotY = int(info.HotX), int(info.HotY)
 	image.point = c.Point
 	w, h := int(rpU("GetSystemMetrics", 11)), int(rpU("GetSystemMetrics", 12))
-	if image.width != w || image.height != h {
+	if !recordingCursorGeometryAligned(image.width, image.height, image.hotX, image.hotY, w, h) {
 		return image, fmt.Errorf("R18 alignment blocked: actual cursor intrinsic=%dx%d default DrawIcon=%dx%d hotspot=(%d,%d); original draw_mouse unchanged", image.width, image.height, w, h, image.hotX, image.hotY)
 	}
 	return image, nil
+}
+
+func recordingCursorGeometryAligned(width, height, hotX, hotY, defaultW, defaultH int) bool {
+	return width == defaultW && height == defaultH && width > 0 && height > 0 && hotX >= 0 && hotY >= 0 && hotX < width && hotY < height
 }
 func (b *recordingPreviewWindows) step(f recordingPreviewFrame) (bool, error) {
 	if !b.guardAlive() {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"testing"
 	"time"
 )
@@ -155,5 +156,51 @@ func TestClickPoolIsBounded(t *testing.T) {
 	}
 	if m.prune(now.Add(300*time.Millisecond)) != 0 {
 		t.Fatal("pulse pool did not drain")
+	}
+}
+
+func TestHighContrastClickColorFlashAndDoubleRings(t *testing.T) {
+	now := time.Now()
+	region := PointRect{-100, -100, 200, 200}
+	pixels := make([]byte, clickSurfaceSize*clickSurfaceSize*4)
+	p := recordingClickPulse{ID: 1, Born: now}
+	if !renderRecordingClick(p, region, now, pixels) {
+		t.Fatal("initial click not rendered")
+	}
+	center := ((clickSurfaceSize/2)*clickSurfaceSize + clickSurfaceSize/2) * 4
+	if pixels[center+2] < 220 || pixels[center+1] < 210 || pixels[center+3] < 220 {
+		t.Fatal("initial bright center flash missing")
+	}
+	if !renderRecordingClick(p, region, now.Add(90*time.Millisecond), pixels) || pixels[center+3] != 0 {
+		t.Fatal("center flash outlived its short lifetime")
+	}
+	for _, strong := range []bool{false, true} {
+		p.Strong = strong
+		renderRecordingClick(p, region, now.Add(90*time.Millisecond), pixels)
+		rings, inside := 0, false
+		for x := clickSurfaceSize / 2; x < clickSurfaceSize; x++ {
+			i := ((clickSurfaceSize/2)*clickSurfaceSize + x) * 4
+			lit := pixels[i+3] > 30
+			if lit && !inside {
+				rings++
+			}
+			inside = lit
+			if lit {
+				a := float64(pixels[i+3])
+				if math.Abs(float64(pixels[i+2])/a-239.0/255) > .025 || math.Abs(float64(pixels[i+1])/a-68.0/255) > .025 || pixels[i] != pixels[i+1] {
+					t.Fatal("click ring is not #EF4444")
+				}
+			}
+		}
+		want := 1
+		if strong {
+			want = 2
+		}
+		if rings != want {
+			t.Fatalf("double=%v rings=%d want=%d", strong, rings, want)
+		}
+		if !renderRecordingClick(p, region, now.Add(279*time.Millisecond), pixels) || renderRecordingClick(p, region, now.Add(280*time.Millisecond), pixels) {
+			t.Fatal("click lifetime is not exactly 280ms")
+		}
 	}
 }

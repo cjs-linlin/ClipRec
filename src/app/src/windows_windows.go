@@ -486,6 +486,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			msgbox("启动 ffmpeg 失败：" + err.Error())
 		} else {
 			startedAt = time.Now()
+			pumpCursorRecovery()
 			if barWnd != 0 {
 				call(pInvalidateRect, barWnd, 0, 0)
 			}
@@ -692,7 +693,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 				clearOverlay()
 			case toolStop:
 				stopCapture()
-			case toolMouse, toolHand, toolAnnotate:
+			case toolMouse, toolAnnotate, toolFrame:
 				recordingToolbarAction(toolbarHit(recording, x, y))
 			}
 			return 0
@@ -718,6 +719,10 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 	case WM_TIMER:
+		if hwnd == hostWnd && wparam == recordingAnnotationTimer {
+			animateRecordingAnnotations(time.Now())
+			return 0
+		}
 		if hwnd==hostWnd && wparam==clickCloseTimer {
 			if currentClickFeedback!=nil {finishRecordingClickFeedback(currentClickFeedback.id)}
 			if closingForClickFeedback && clickFeedbackIdle() && !recordingZoomPending() {

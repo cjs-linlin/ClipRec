@@ -9,7 +9,8 @@ import (
 const (
 	clickSurfaceSize    = 96
 	clickPoolSize       = 6
-	clickSingleDuration = 250 * time.Millisecond
+	clickInputMaxAge    = 250 * time.Millisecond
+	clickSingleDuration = 280 * time.Millisecond
 	clickDoubleDuration = 280 * time.Millisecond
 )
 
@@ -72,7 +73,7 @@ func (m *recordingClickModel) input(event recordingInputEvent, policy recordingC
 		return
 	}
 	age := now.Sub(event.Received) + time.Duration(event.DelayMillis)*time.Millisecond
-	if !event.DelayValid || age < 0 || age >= clickSingleDuration ||
+	if !event.DelayValid || age < 0 || age >= clickInputMaxAge ||
 		(m.hasTick && uint32(event.SystemTick-m.lastTick) > 0x80000000) {
 		m.resetPair()
 		m.metrics.Stale++
@@ -168,10 +169,9 @@ func renderRecordingClick(p recordingClickPulse, region PointRect, now time.Time
 	}
 	t := float64(age) / float64(duration)
 	radius := 6 + 18*(1-math.Pow(1-t, 3))
-	opacity := 185 * (1 - t) * (1 - t)
+	opacity := .90 * (1 - t) * (1 - t)
 	if p.Strong {
 		radius = 7 + 23*(1-math.Pow(1-t, 3))
-		opacity = 235 * (1 - t) * (1 - t)
 	}
 	for y := 0; y < clickSurfaceSize; y++ {
 		for x := 0; x < clickSurfaceSize; x++ {
@@ -180,17 +180,17 @@ func renderRecordingClick(p recordingClickPulse, region PointRect, now time.Time
 				continue
 			}
 			distance := math.Hypot(float64(x-clickSurfaceSize/2)+.5, float64(y-clickSurfaceSize/2)+.5)
-			coverage := clampClick(2.0 - math.Abs(distance-radius))
+			coverage := clampClick(2.25 - math.Abs(distance-radius)) // 3.5px plus antialiasing.
 			if p.Strong {
-				coverage = math.Max(coverage, .9*clampClick(2.0-math.Abs(distance-radius*.62)))
+				coverage = math.Max(coverage, clampClick(2.25-math.Abs(distance-radius*.58)))
 			}
 			alpha := opacity * coverage
-			if distance < radius {
-				alpha = math.Max(alpha, 10*(1-t))
-			}
-			a := byte(math.Round(alpha))
 			i := (y*clickSurfaceSize + x) * 4
-			pixels[i], pixels[i+1], pixels[i+2], pixels[i+3] = a, byte(uint32(a)*213/255), byte(uint32(a)*84/255), a
+			recordingPixelOver(pixels, i, 239, 68, 68, alpha)
+			if age < 65*time.Millisecond {
+				flash := .90 * (1 - float64(age)/float64(65*time.Millisecond))
+				recordingPixelOver(pixels, i, 255, 245, 245, flash*clampClick(3-distance))
+			}
 		}
 	}
 	return true

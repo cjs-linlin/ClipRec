@@ -70,13 +70,13 @@ func TestClickOfflineAnimationMedia(t *testing.T) {
 		if err != nil || len(pixels) != 90 {
 			t.Fatalf("decoded pixel stream: %d %v", len(pixels), err)
 		}
-		maxBlue := byte(0)
-		for i := 2; i < 54; i += 3 {
-			if pixels[i] > maxBlue {
-				maxBlue = pixels[i]
+		maxRed := byte(0)
+		for i := 0; i < 54; i += 3 {
+			if pixels[i] > maxRed {
+				maxRed = pixels[i]
 			}
 		}
-		if maxBlue < 65 || pixels[89] > 45 {
+		if maxRed < 65 || pixels[87] > 35 {
 			t.Fatal("feedback did not appear and fade in encoded video")
 		}
 		for index, millis := range []int{0, 50, 100, 180, 240, 300} {

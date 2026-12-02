@@ -7,14 +7,16 @@ import (
 	"log"
 	"runtime"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
 const (
-	WM_RECORD_TOOLS       = WM_APP + 9
-	WM_CURSOR_GUARD_EXIT  = WM_APP + 10
-	WM_CURSOR_GUARD_READY = WM_APP + 11
-	WS_EX_NOACTIVATE      = 0x08000000
+	WM_RECORD_TOOLS          = WM_APP + 9
+	WM_CURSOR_GUARD_EXIT     = WM_APP + 10
+	WM_CURSOR_GUARD_READY    = WM_APP + 11
+	WS_EX_NOACTIVATE         = 0x08000000
+	recordingAnnotationTimer = 5
 )
 
 type recordingToolRuntime struct {
@@ -23,7 +25,12 @@ type recordingToolRuntime struct {
 	stickerWnd     uintptr
 	displayed      *PointRect
 	escapeConsumed bool
-	handPending    bool
+	pointerPending bool
+	revision       uint64
+	born           time.Time
+	kind           annotationKind
+	alpha          byte
+	surface        rpDIB
 }
 
 var recordTools recordingToolRuntime
@@ -42,12 +49,21 @@ func beginRecordingTools() error {
 		recordTools.active = false
 		return fmt.Errorf("录制标注鼠标监听启动失败")
 	}
+	recordTools.pointerPending = true
+	if cursorGuard.process == 0 {
+		prepareCursorGuard()
+	} else {
+		pumpCursorRecovery()
+	}
 	return nil
 }
 
 func cleanupRecordingTools() {
 	recordTools.active = false
-	recordTools.handPending = false
+	recordTools.pointerPending = false
+	if hostWnd != 0 {
+		call(pKillTimer, hostWnd, recordingAnnotationTimer)
+	}
 	toolbarState.cancelPlacement()
 	drainRecordingMouseHook()
 	if recordTools.stickerWnd != 0 {
@@ -55,6 +71,8 @@ func cleanupRecordingTools() {
 		recordTools.stickerWnd = 0
 	}
 	recordTools.displayed = nil
+	recordTools.surface.close()
+	recordTools.surface = rpDIB{}
 	toolbarState.sticker = nil
 	if err := recordCursor.reset(recordCursorAPI()); err != nil {
 		log.Printf("restore system cursors: %v", err)
@@ -63,7 +81,6 @@ func cleanupRecordingTools() {
 	} else {
 		cursorRecoveryNeeded = false
 		setCursorRecoveryTimer(false)
-		toolbarState.pointer = pointerMouse
 	}
 }
 
@@ -80,33 +97,17 @@ func recordingToolbarAction(action toolbarAction) {
 	if !recordTools.active || captureStarting || captureStopping {
 		return
 	}
-	var err error
 	switch action {
 	case toolMouse:
-		recordTools.handPending = false
 		toolbarState.cancelPlacement()
-		err = recordCursor.reset(recordCursorAPI())
-		if err == nil {
-			toolbarState.pointer = pointerMouse
+	case toolAnnotate, toolFrame:
+		kind := annotationArrow
+		if action == toolFrame {
+			kind = annotationFrame
 		}
-	case toolHand:
+		toggleOff := toolbarState.placing && toolbarState.annotation == kind
 		toolbarState.cancelPlacement()
-		recordTools.handPending = true
-		if cursorGuard.process == 0 {
-			prepareCursorGuard()
-		} else {
-			pumpCursorRecovery()
-		}
-	case toolAnnotate:
-		recordTools.handPending = false
-		toolbarState.placing = !toolbarState.placing
-	}
-	if err != nil {
-		if recordCursor.dirty {
-			cursorRecoveryNeeded = true
-			setCursorRecoveryTimer(true)
-		}
-		msgbox(err.Error())
+		toolbarState.placing, toolbarState.annotation = !toggleOff, kind
 	}
 	refreshRecordingTools()
 }
@@ -120,10 +121,11 @@ func recordingMouseHook(code int, wparam, lparam uintptr) uintptr {
 			kind, release = inputRightUp, true
 		}
 		if release {
-			consumed, _ := toolbarState.input(kind, selected, 0, 0)
+			point := *(*winPoint)(unsafe.Pointer(lparam))
+			consumed, changed := toolbarState.input(kind, selected, int(point.X), int(point.Y))
 			if consumed {
 				markG1RecordingInputConsumed(wparam, lparam)
-				if !recordTools.active {
+				if changed || !recordTools.active {
 					call(pPostMessage, hostWnd, WM_RECORD_TOOLS, 0, 0)
 				}
 				return 1
@@ -133,6 +135,8 @@ func recordingMouseHook(code int, wparam, lparam uintptr) uintptr {
 	if code >= 0 && recordTools.active {
 		var kind toolInput
 		switch uint32(wparam) {
+		case 0x0200:
+			kind = inputMove
 		case WM_LBUTTONDOWN:
 			kind = inputLeftDown
 		case WM_LBUTTONUP:
@@ -158,7 +162,7 @@ func recordingMouseHook(code int, wparam, lparam uintptr) uintptr {
 			return call(pCallNextHookEx, 0, uintptr(code), wparam, lparam)
 		}
 		consumed, changed := toolbarState.input(kind, selected, int(point.X), int(point.Y))
-		if changed {
+		if changed && kind != inputMove {
 			call(pPostMessage, hostWnd, WM_RECORD_TOOLS, 0, 0)
 		}
 		if consumed {
@@ -195,18 +199,70 @@ func recordingToolKey(key uint32, down, up bool) bool {
 
 func refreshRecordingTools() {
 	drainRecordingMouseHook()
-	if recordTools.active && toolbarState.sticker != nil &&
-		(recordTools.displayed == nil || *recordTools.displayed != *toolbarState.sticker) {
-		bounds := *toolbarState.sticker
-		if err := showRecordingSticker(bounds); err != nil {
-			toolbarState.sticker = recordTools.displayed
-			msgbox("标注显示失败：" + err.Error())
-		} else {
-			recordTools.displayed = &bounds
-		}
-	}
+	animateRecordingAnnotations(time.Now())
 	if barWnd != 0 {
 		call(pInvalidateRect, barWnd, 0, 0)
+	}
+}
+
+func animateRecordingAnnotations(now time.Time) {
+	if toolbarState.revision != recordTools.revision {
+		recordTools.revision, recordTools.born = toolbarState.revision, now
+	}
+	var bounds PointRect
+	kind, alpha, visible := toolbarState.stickerKind, byte(255), false
+	if toolbarState.sticker != nil {
+		scale, a, alive := recordingAnnotationVisual(now.Sub(recordTools.born))
+		if !alive {
+			toolbarState.sticker = nil
+		} else {
+			bounds, alpha, visible = *toolbarState.sticker, a, true
+			if kind == annotationArrow {
+				w, h := int(float64(bounds.W)*scale+.5), int(float64(bounds.H)*scale+.5)
+				bounds = PointRect{bounds.X + (bounds.W-w)/2, bounds.Y + (bounds.H-h)/2, w, h}
+			}
+		}
+	}
+	if toolbarState.dragging {
+		bounds, kind, alpha = toolbarState.dragRect, annotationFrame, 255
+		visible = bounds.W >= minimumAnnotationFrame && bounds.H >= minimumAnnotationFrame
+	}
+	visible = visible && recordTools.active
+	if visible {
+		if kind == annotationFrame {
+			bounds = PointRect{bounds.X - recordingFramePadding, bounds.Y - recordingFramePadding, bounds.W + 2*recordingFramePadding, bounds.H + 2*recordingFramePadding}
+		}
+		var err error
+		if recordTools.displayed == nil || *recordTools.displayed != bounds || recordTools.kind != kind {
+			err = showRecordingAnnotation(bounds, kind, alpha)
+			if err == nil {
+				recordTools.displayed, recordTools.kind, recordTools.alpha = &bounds, kind, alpha
+			}
+		} else if recordTools.alpha != alpha {
+			err = setRecordingStickerOpacity(recordTools.stickerWnd, alpha)
+			if err == nil {
+				recordTools.alpha = alpha
+			}
+		}
+		if err != nil {
+			log.Printf("recording annotation: %v", err)
+			toolbarState.sticker = nil
+			toolbarState.cancelPlacement()
+			visible = false
+		}
+	}
+	if !visible {
+		if recordTools.stickerWnd != 0 {
+			call(pShowWindow, recordTools.stickerWnd, SW_HIDE)
+		}
+		recordTools.displayed = nil
+	}
+	if hostWnd != 0 {
+		if recordTools.active && (toolbarState.sticker != nil || toolbarState.dragging) {
+			call(pSetTimer, hostWnd, recordingAnnotationTimer, 16, 0)
+		} else {
+			call(pKillTimer, hostWnd, recordingAnnotationTimer)
+		}
 	}
 }
 
@@ -232,8 +288,14 @@ type bitmapInfoHeader struct {
 	ClrUsed, ClrImportant        uint32
 }
 
-func showRecordingSticker(bounds PointRect) error {
-	pixels, err := arrowPixels(bounds.W, bounds.H)
+func showRecordingAnnotation(bounds PointRect, kind annotationKind, alpha byte) error {
+	var pixels []byte
+	var err error
+	if kind == annotationFrame {
+		pixels = recordingFramePixels(bounds.W, bounds.H)
+	} else {
+		pixels, err = arrowPixels(bounds.W, bounds.H)
+	}
 	if err != nil {
 		return err
 	}
@@ -250,7 +312,7 @@ func showRecordingSticker(bounds PointRect) error {
 		}
 		created = true
 	}
-	if err := updateStickerPixels(recordTools.stickerWnd, bounds, pixels); err != nil {
+	if err := uploadRecordingAnnotation(&recordTools.surface, recordTools.stickerWnd, bounds, pixels, alpha); err != nil {
 		if created {
 			call(pDestroyWindow, recordTools.stickerWnd)
 			recordTools.stickerWnd = 0
@@ -265,28 +327,45 @@ func showRecordingSticker(bounds PointRect) error {
 }
 
 func updateStickerPixels(hwnd uintptr, bounds PointRect, pixels []byte) error {
+	return updateStickerPixelsAlpha(hwnd, bounds, pixels, 255)
+}
+
+func setRecordingStickerOpacity(hwnd uintptr, alpha byte) error {
+	blend := [4]byte{0, 0, alpha, 1}
+	source := winPoint{}
+	// Retain the source DIB: ULW_ALPHA requires a non-null source DC. This
+	// changes opacity without allocating/rasterizing another video-sized frame.
+	if recordTools.surface.dc == 0 || call(user32.NewProc("UpdateLayeredWindow"), hwnd, 0, 0, 0, recordTools.surface.dc, uintptr(unsafe.Pointer(&source)), 0, uintptr(unsafe.Pointer(&blend)), 2) == 0 {
+		return fmt.Errorf("标注透明度更新失败：%v", syscall.GetLastError())
+	}
+	return nil
+}
+
+func updateStickerPixelsAlpha(hwnd uintptr, bounds PointRect, pixels []byte, alpha byte) error {
+	var surface rpDIB
+	defer surface.close()
+	return uploadRecordingAnnotation(&surface, hwnd, bounds, pixels, alpha)
+}
+
+func uploadRecordingAnnotation(surface *rpDIB, hwnd uintptr, bounds PointRect, pixels []byte, alpha byte) error {
 	if bounds.W <= 0 || bounds.H <= 0 || len(pixels) != bounds.W*bounds.H*4 {
 		return fmt.Errorf("标注像素尺寸无效")
 	}
-	dc := call(gdi32.NewProc("CreateCompatibleDC"), 0)
-	if dc == 0 {
-		return fmt.Errorf("无法创建标注画布")
+	if surface.w != bounds.W || surface.h != bounds.H || surface.dc == 0 || surface.bitmap == 0 || surface.bits == 0 {
+		surface.close()
+		*surface = rpDIB{}
+		if err := surface.create(bounds.W, bounds.H); err != nil {
+			surface.close()
+			*surface = rpDIB{}
+			return err
+		}
 	}
-	defer call(gdi32.NewProc("DeleteDC"), dc)
-	header := bitmapInfoHeader{Size: 40, Width: int32(bounds.W), Height: -int32(bounds.H), Planes: 1, BitCount: 32}
-	var bits uintptr
-	bitmap := call(gdi32.NewProc("CreateDIBSection"), dc, uintptr(unsafe.Pointer(&header)), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
-	if bitmap == 0 || bits == 0 {
-		return fmt.Errorf("无法创建透明像素缓冲区")
-	}
-	defer call(pDeleteObject, bitmap)
-	old := call(pSelectObject, dc, bitmap)
-	defer call(pSelectObject, dc, old)
-	copy(unsafe.Slice((*byte)(unsafe.Pointer(bits)), len(pixels)), pixels)
+	rpG("GdiFlush")
+	copy(surface.pixels(), pixels)
 	destination, source := winPoint{int32(bounds.X), int32(bounds.Y)}, winPoint{}
 	size := winPoint{int32(bounds.W), int32(bounds.H)}
-	blend := [4]byte{0, 0, 255, 1} // AC_SRC_OVER, full opacity, AC_SRC_ALPHA.
-	ok := call(user32.NewProc("UpdateLayeredWindow"), hwnd, 0, uintptr(unsafe.Pointer(&destination)), uintptr(unsafe.Pointer(&size)), dc,
+	blend := [4]byte{0, 0, alpha, 1} // AC_SRC_OVER, constant opacity, AC_SRC_ALPHA.
+	ok := call(user32.NewProc("UpdateLayeredWindow"), hwnd, 0, uintptr(unsafe.Pointer(&destination)), uintptr(unsafe.Pointer(&size)), surface.dc,
 		uintptr(unsafe.Pointer(&source)), 0, uintptr(unsafe.Pointer(&blend)), 2)
 	runtime.KeepAlive(pixels)
 	if ok == 0 {

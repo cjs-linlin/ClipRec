@@ -1,13 +1,8 @@
 package main
 
-// Tool state is local to one recording; it is never persisted as a setting.
-type pointerMode uint8
+import "time"
 
-const (
-	pointerMouse pointerMode = iota
-	pointerHand
-)
-
+// Tools and annotations are local to one recording, never persisted.
 type toolbarAction uint8
 
 const (
@@ -15,9 +10,16 @@ const (
 	toolStart
 	toolCancel
 	toolMouse
-	toolHand
 	toolAnnotate
+	toolFrame
 	toolStop
+)
+
+type annotationKind uint8
+
+const (
+	annotationArrow annotationKind = iota
+	annotationFrame
 )
 
 type toolButton struct {
@@ -26,6 +28,28 @@ type toolButton struct {
 }
 
 const toolbarHeight = 56
+const minimumAnnotationFrame = 12
+
+const annotationHold = 2 * time.Second
+const annotationFade = 250 * time.Millisecond
+
+func recordingAnnotationVisual(age time.Duration) (scale float64, alpha byte, alive bool) {
+	if age < 0 || age >= annotationHold+annotationFade {
+		return 1, 0, false
+	}
+	scale = 1
+	if age < 120*time.Millisecond {
+		t := float64(age)/float64(120*time.Millisecond) - 1
+		scale = .9 + .1*(1+2.70158*t*t*t+1.70158*t*t)
+	}
+	alpha = 255
+	if age >= annotationHold {
+		t := float64(age-annotationHold) / float64(annotationFade)
+		t = t * t * (3 - 2*t)
+		alpha = byte(255 * (1 - t))
+	}
+	return scale, alpha, true
+}
 
 func toolbarLayout(recording bool) (int, []toolButton) {
 	if !recording {
@@ -33,8 +57,8 @@ func toolbarLayout(recording bool) (int, []toolButton) {
 	}
 	return 354, []toolButton{
 		{toolMouse, PointRect{112, 8, 36, 40}},
-		{toolHand, PointRect{152, 8, 36, 40}},
-		{toolAnnotate, PointRect{192, 8, 36, 40}},
+		{toolAnnotate, PointRect{152, 8, 36, 40}},
+		{toolFrame, PointRect{192, 8, 36, 40}},
 		{toolStop, PointRect{248, 8, 98, 40}},
 	}
 }
@@ -54,29 +78,35 @@ func toolbarHit(recording bool, x, y int) toolbarAction {
 }
 
 type recordingToolState struct {
-	pointer                   pointerMode
-	placing                   bool
+	placing, dragging         bool
+	annotation, stickerKind   annotationKind
+	anchorX, anchorY          int
+	dragRect                  PointRect
 	sticker                   *PointRect
+	revision                  uint64
 	swallowLeft, swallowRight bool
 }
 
-func (s *recordingToolState) cancelPlacement() { s.placing = false }
+func (s *recordingToolState) cancelPlacement() { s.placing, s.dragging = false, false }
 
 func (s *recordingToolState) place(r PointRect, x, y, width, height int) bool {
 	if !s.placing {
 		return false
 	}
-	s.placing = false
+	s.cancelPlacement()
 	if !containsPoint(r, x, y) {
 		return false
 	}
 	width, height = min(width, r.W), min(height, r.H)
-	bounds := PointRect{
-		max(r.X, min(x-width/2, r.X+r.W-width)),
-		max(r.Y, min(y-height/2, r.Y+r.H-height)), width, height,
-	}
-	s.sticker = &bounds
+	bounds := PointRect{max(r.X, min(x-width/2, r.X+r.W-width)), max(r.Y, min(y-height/2, r.Y+r.H-height)), width, height}
+	s.sticker, s.stickerKind = &bounds, annotationArrow
+	s.revision++
 	return true
+}
+
+func (s *recordingToolState) updateDrag(r PointRect, x, y int) {
+	x, y = max(r.X, min(x, r.X+r.W)), max(r.Y, min(y, r.Y+r.H))
+	s.dragRect = PointRect{min(s.anchorX, x), min(s.anchorY, y), max(s.anchorX, x) - min(s.anchorX, x), max(s.anchorY, y) - min(s.anchorY, y)}
 }
 
 type toolInput uint8
@@ -87,13 +117,23 @@ const (
 	inputRightDown
 	inputRightUp
 	inputEscape
+	inputMove
 )
 
-// A consumed down must have its matching up consumed too, even after leaving
-// placement mode. Otherwise the underlying application gets an orphaned up.
+// Every consumed down retains ownership of its up, even after Esc/Stop.
 func (s *recordingToolState) input(kind toolInput, r PointRect, x, y int) (consumed, changed bool) {
 	if kind == inputLeftUp && s.swallowLeft {
 		s.swallowLeft = false
+		if s.dragging {
+			s.updateDrag(r, x, y)
+			s.cancelPlacement()
+			if s.dragRect.W >= minimumAnnotationFrame && s.dragRect.H >= minimumAnnotationFrame {
+				bounds := s.dragRect
+				s.sticker, s.stickerKind = &bounds, annotationFrame
+				s.revision++
+			}
+			return true, true
+		}
 		return true, false
 	}
 	if kind == inputRightUp && s.swallowRight {
@@ -104,9 +144,24 @@ func (s *recordingToolState) input(kind toolInput, r PointRect, x, y int) (consu
 		return false, false
 	}
 	switch kind {
+	case inputMove:
+		if s.dragging {
+			old := s.dragRect
+			s.updateDrag(r, x, y)
+			// Keep native cursor movement/hover. Only annotation button gestures
+			// are consumed; blocking WH_MOUSE_LL moves would freeze the cursor.
+			return false, old != s.dragRect
+		}
 	case inputLeftDown:
 		s.swallowLeft = true
-		s.place(r, x, y, 96, 96)
+		if s.annotation == annotationFrame && containsPoint(r, x, y) {
+			s.anchorX, s.anchorY, s.dragging = x, y, true
+			s.updateDrag(r, x, y)
+		} else if s.annotation == annotationFrame {
+			s.cancelPlacement()
+		} else {
+			s.place(r, x, y, 96, 96)
+		}
 		return true, true
 	case inputRightDown:
 		s.swallowRight = true

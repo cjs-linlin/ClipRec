@@ -58,7 +58,7 @@ func TestGuardPreparationNeverBlocksToolThread(t *testing.T) {
 	cursorGuardStarting = false
 }
 
-func TestLateGuardReadyCannotReenableHandAfterStop(t *testing.T) {
+func TestLateGuardReadyCannotReenablePointerAfterStop(t *testing.T) {
 	isolateGuardTest(t)
 	f := &fakeCursorAPI{}
 	api := f.operations(t)
@@ -70,10 +70,11 @@ func TestLateGuardReadyCannotReenableHandAfterStop(t *testing.T) {
 		return cursorGuardResult{}
 	}
 	recordTools.active = true
-	recordingToolbarAction(toolHand)
+	recordTools.pointerPending = true
+	prepareCursorGuard()
 	<-entered
 	cleanupRecordingTools()
-	if recordTools.handPending {
+	if recordTools.pointerPending {
 		close(release)
 		t.Fatal("stop retained a pending hand request")
 	}
@@ -82,7 +83,7 @@ func TestLateGuardReadyCannotReenableHandAfterStop(t *testing.T) {
 	result := <-cursorGuardResults
 	cursorGuardResults <- result
 	finishCursorGuardPreparation()
-	if f.replaceCount != 0 || toolbarState.pointer != pointerMouse || recordTools.active {
+	if f.replaceCount != 0 || recordCursor.active || recordTools.active {
 		t.Fatal("late readiness reactivated a stopped recording")
 	}
 }
@@ -173,12 +174,12 @@ func TestGuardLoadFailureDoesNotArmWatchdog(t *testing.T) {
 	api := f.operations(t)
 	api.load = func() uintptr { return 0 }
 	var cursor cursorReplacement
-	if cursor.hand(api) == nil || f.armed {
+	if cursor.apply(api) == nil || f.armed {
 		t.Fatal("missing hand resource armed watchdog")
 	}
 	api.load = func() uintptr { return 99 }
 	f.guardError = errors.New("not ready")
-	if cursor.hand(api) == nil || f.replaceCount != 0 {
+	if cursor.apply(api) == nil || f.replaceCount != 0 {
 		t.Fatal("not-ready guard allowed mutation")
 	}
 }

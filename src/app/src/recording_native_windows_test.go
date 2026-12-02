@@ -45,14 +45,14 @@ func TestToolbarNativeOffscreenRendering(t *testing.T) {
 	for _, state := range []struct {
 		name               string
 		recording, placing bool
-		mode               pointerMode
+		kind               annotationKind
 	}{
-		{"ready", false, false, pointerMouse},
-		{"recording", true, false, pointerHand},
-		{"annotation", true, true, pointerHand},
+		{"ready", false, false, annotationArrow},
+		{"recording", true, false, annotationArrow},
+		{"annotation", true, true, annotationArrow},
 	} {
 		t.Run(state.name, func(t *testing.T) {
-			toolbarState = recordingToolState{pointer: state.mode, placing: state.placing}
+			toolbarState = recordingToolState{annotation: state.kind, placing: state.placing}
 			width, _ := toolbarLayout(state.recording)
 			dc := call(gdi32.NewProc("CreateCompatibleDC"), 0)
 			if dc == 0 {

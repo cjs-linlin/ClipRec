@@ -47,11 +47,17 @@ func toolbarIcon(hdc uintptr, action toolbarAction, x, y int, color uintptr) {
 	switch action {
 	case toolMouse:
 		iconLine(hdc, x, y, []winPoint{{3, 2}, {3, 21}, {8, 16}, {12, 23}, {15, 21}, {11, 15}, {18, 15}, {3, 2}}, color)
-	case toolHand:
-		iconLine(hdc, x, y, []winPoint{{7, 12}, {7, 5}, {8, 3}, {10, 4}, {10, 12}, {10, 2}, {12, 1}, {13, 3}, {13, 12}, {13, 4}, {15, 3}, {16, 5}, {16, 13}, {16, 7}, {18, 6}, {19, 8}, {19, 18}, {17, 22}, {10, 22}, {7, 20}, {3, 15}, {3, 13}, {5, 12}, {8, 15}}, color)
+	case toolFrame:
+		pen := call(pCreatePen, 0, 2, color)
+		old := call(pSelectObject, hdc, pen)
+		brush := call(pSelectObject, hdc, call(gdi32.NewProc("GetStockObject"), 5))
+		call(gdi32.NewProc("RoundRect"), hdc, uintptr(x+3), uintptr(y+4), uintptr(x+21), uintptr(y+21), 5, 5)
+		call(pSelectObject, hdc, brush)
+		call(pSelectObject, hdc, old)
+		call(pDeleteObject, pen)
 	case toolAnnotate:
-		iconLine(hdc, x, y, []winPoint{{19, 4}, {5, 18}, {5, 8}}, color)
-		iconLine(hdc, x, y, []winPoint{{5, 18}, {15, 18}}, color)
+		iconLine(hdc, x, y, []winPoint{{5, 19}, {19, 5}}, color)
+		iconLine(hdc, x, y, []winPoint{{8, 5}, {19, 5}, {19, 16}}, color)
 	case toolCancel:
 		iconLine(hdc, x, y, []winPoint{{5, 6}, {17, 18}}, color)
 		iconLine(hdc, x, y, []winPoint{{17, 6}, {5, 18}}, color)
@@ -98,9 +104,9 @@ func paintRecordingToolbar(hdc uintptr, recording bool) {
 		color := rgb(48, 53, 62)
 		if b.action == toolStart || b.action == toolStop {
 			color = rgb(197, 61, 76)
-		} else if (b.action == toolMouse && toolbarState.pointer == pointerMouse && !toolbarState.placing) ||
-			(b.action == toolHand && toolbarState.pointer == pointerHand && !toolbarState.placing) ||
-			(b.action == toolAnnotate && toolbarState.placing) {
+		} else if (b.action == toolMouse && !toolbarState.placing) ||
+			(b.action == toolAnnotate && toolbarState.placing && toolbarState.annotation == annotationArrow) ||
+			(b.action == toolFrame && toolbarState.placing && toolbarState.annotation == annotationFrame) {
 			color = rgb(45, 78, 116)
 		}
 		roundedFill(hdc, b.rect, color)

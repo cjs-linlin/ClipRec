@@ -59,17 +59,17 @@ func (f *fakeCursorAPI) operations(t *testing.T) cursorOperations {
 	}
 }
 
-func TestHandCursorCopiesEveryConsumedHandleAndRestores(t *testing.T) {
+func TestRecordingPointerCopiesEveryConsumedHandleAndRestores(t *testing.T) {
 	f := &fakeCursorAPI{}
 	api := f.operations(t)
 	var c cursorReplacement
-	if err := c.hand(api); err != nil {
+	if err := c.apply(api); err != nil {
 		t.Fatal(err)
 	}
 	if !c.active || !c.dirty || !f.armed || f.copyCount != len(systemCursorIDs) {
 		t.Fatal("incomplete hand replacement")
 	}
-	if err := c.hand(api); err != nil || f.copyCount != len(systemCursorIDs) {
+	if err := c.apply(api); err != nil || f.copyCount != len(systemCursorIDs) {
 		t.Fatal("reselecting hand should not replace twice")
 	}
 	if err := c.reset(api); err != nil {
@@ -84,7 +84,7 @@ func TestCursorFailureRollsBackPartialReplacement(t *testing.T) {
 	for _, f := range []*fakeCursorAPI{{failCopy: 3}, {failReplace: 4}} {
 		api := f.operations(t)
 		var c cursorReplacement
-		if c.hand(api) == nil {
+		if c.apply(api) == nil {
 			t.Fatal("accepted failed replacement")
 		}
 		if c.dirty || c.active || f.armed || !f.restored {
@@ -96,7 +96,7 @@ func TestCursorFailureRollsBackPartialReplacement(t *testing.T) {
 func TestCursorNeverChangesWithoutReadyGuard(t *testing.T) {
 	f := &fakeCursorAPI{guardError: errors.New("guard unavailable")}
 	var c cursorReplacement
-	if c.hand(f.operations(t)) == nil || f.copyCount != 0 || f.replaceCount != 0 || c.dirty {
+	if c.apply(f.operations(t)) == nil || f.copyCount != 0 || f.replaceCount != 0 || c.dirty {
 		t.Fatal("changed system cursors before guard ready")
 	}
 }
@@ -105,7 +105,7 @@ func TestFailedRestoreKeepsWatchdogArmedUntilRetry(t *testing.T) {
 	f := &fakeCursorAPI{}
 	api := f.operations(t)
 	var c cursorReplacement
-	if err := c.hand(api); err != nil {
+	if err := c.apply(api); err != nil {
 		t.Fatal(err)
 	}
 	f.failRestore = true
@@ -129,18 +129,36 @@ func TestMouseOnlySessionDoesNotResetUserCursors(t *testing.T) {
 	}
 }
 
-func TestActiveHandStillRequiresLiveGuard(t *testing.T) {
+func TestActivePointerStillRequiresLiveGuard(t *testing.T) {
 	f := &fakeCursorAPI{}
 	api := f.operations(t)
 	var c cursorReplacement
-	if err := c.hand(api); err != nil {
+	if err := c.apply(api); err != nil {
 		t.Fatal(err)
 	}
 	f.guardError = errors.New("guard has exited")
-	if c.hand(api) == nil {
+	if c.apply(api) == nil {
 		t.Fatal("active hand bypassed failed guard")
 	}
 	if f.copyCount != len(systemCursorIDs) {
 		t.Fatal("retried system mutation without a guard")
+	}
+}
+
+func TestOwnedRecordingPointerIsReleasedOnEveryApplyPath(t *testing.T) {
+	for _, f := range []*fakeCursorAPI{{}, {guardError: errors.New("not ready")}, {failCopy: 3}, {failReplace: 4}} {
+		api := f.operations(t)
+		released := 0
+		api.release = func(source uintptr) {
+			if source != 99 {
+				t.Fatal("released wrong cursor")
+			}
+			released++
+		}
+		var c cursorReplacement
+		_ = c.apply(api)
+		if released != 1 {
+			t.Fatal("owned source cursor leaked or released twice")
+		}
 	}
 }

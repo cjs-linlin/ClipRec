@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-02",
+  "authorization": "用户明确要求全部删除桌面旧ClipRec测试目录/快捷方式及本轮验收包",
+  "deletedDirectories": 11,
+  "deletedShortcuts": 1,
+  "deleted": [
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G2-v4",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage1-v1",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage2-v1",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage3-v1",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v1",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-G3-Stage5-v2",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-光标一致性诊断-v1",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-光标一致性诊断-v2",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-实时放大诊断-v1",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-实时录屏测试-v1",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-录制视觉测试-v1",
+      "deleted": true
+    },
+    {
+      "path": "C:\\Users\\陈俊森\\Desktop\\ClipRec-放大测试-Stage5.lnk",
+      "deleted": true
+    }
+  ],
+  "oldTestLauncherExited": 27220,
+  "remainingMatchingTests": 0,
+  "acceptedBuildRetainedInProject": true,
+  "otherDesktopItems": "untouched"
+}

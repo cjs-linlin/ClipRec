@@ -12,3 +12,6 @@
 # Operating-system metadata.
 Thumbs.db
 Desktop.ini
+
+# Fixed local preview output; retain user test data when refreshing runtime files.
+/dist/preview/

@@ -1,0 +1,55 @@
+{
+  "status": "passed necessary offline regression",
+  "goInitialPassed": 72,
+  "goFinalTargetedPassed": 3,
+  "goUniqueTopLevelPassed": 74,
+  "productionChangesDuringTest": [
+    "recording_cursor_test.go",
+    "recording_pixels_test.go",
+    "recording_toolbar_windows.go"
+  ],
+  "lateChangesCoveredBy": "final targeted tests: toolbar render, owned cursor release, visual sheet",
+  "powershell": {
+    "timelineAssertions": 1208,
+    "noWindow": true,
+    "zoomAssertions": 2344
+  },
+  "vet": {
+    "g4SourceDelta": "one new matched-release lParam conversion, one old overlay DIB conversion removed; not all warnings are hook conversions",
+    "defaultExitCode": 1,
+    "otherAnalyzersExitCode": 0,
+    "categories": {
+      "DIB": 3,
+      "MapView": 1,
+      "GlobalLock": 1,
+      "hookNativeInputPointers": 7,
+      "EnumWindowsContext": 1
+    },
+    "unsafePointerWarnings": 13
+  },
+  "actualPackage": {
+    "actualPackageSha256": "60B1A785FF4AB5F6FBAA9533D41BA415123DEA5035E58A92B098A518FAF0B253",
+    "zoomModelExit": 0,
+    "renderExit": 0,
+    "zoomWarning": "",
+    "width": 576,
+    "height": 324,
+    "frames": 30,
+    "duration": 1,
+    "speed": 2,
+    "crop": 0.75,
+    "decodedPixelsAndPTSMatchAcceptedBaseline": true,
+    "sourceAndSidecarUnchanged": true,
+    "noGUI": true
+  },
+  "formalExeUnchanged": true,
+  "notRun": [
+    "GUI/default application startup",
+    "desktop capture",
+    "system cursor replacement/restoration",
+    "native hooks",
+    "real guard process",
+    "full production PTS media matrix"
+  ],
+  "blockingFailure": null
+}
