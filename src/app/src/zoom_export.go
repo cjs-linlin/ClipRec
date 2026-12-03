@@ -182,7 +182,17 @@ func exportPacketDurationFilter(duration float64) string {
 	return "setts=pts=PTS:dts=DTS:duration='min(DURATION,max(1,ceil(" + zoomExportNumber(duration) + "/TB)-PTS))'"
 }
 
-func buildExportFilterGraph(segments []Segment, speed float64, height, fps int, audio bool, crop *CropRect, zoom *ZoomProgram) (string, error) {
+func buildExportFilterGraph(segments []Segment, speed float64, height, fps int, audio bool, crop *CropRect, zoom *ZoomProgram, gains ...float64) (string, error) {
+	gain := 1.0
+	if len(gains) > 1 {
+		return "", errors.New("只能指定一个音量倍率")
+	}
+	if len(gains) == 1 {
+		gain = gains[0]
+	}
+	if _, err := exportAudioGain(&gain); err != nil {
+		return "", err
+	}
 	duration, err := exportLogicalDuration(segments, speed)
 	if err != nil {
 		return "", err
@@ -232,6 +242,14 @@ func buildExportFilterGraph(segments []Segment, speed float64, height, fps int, 
 		}
 		if speed != 1 {
 			audioChain += ",apad=pad_dur=" + zoomExportNumber(exportTempoLookaheadSeconds) + ",atempo=" + zoomExportNumber(speed)
+		}
+		if gain != 1 {
+			audioChain += "," + audioGainVolumeFilter(gain)
+			if gain > 1 {
+				// latency compensation can shift frame PTS. Rebase by samples so
+				// the final duration trim cannot retain extra silence at 2x.
+				audioChain += ",alimiter=limit=0.891250938:level=false:latency=true,asetpts=N/SR/TB"
+			}
 		}
 		filters = append(filters, audioChain+",apad,atrim=duration="+zoomExportNumber(duration)+"[outa]")
 	}

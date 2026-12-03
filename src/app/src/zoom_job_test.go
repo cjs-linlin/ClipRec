@@ -55,7 +55,7 @@ func TestZoomModelOfflineChildProtocol(t *testing.T) {
 	if err = json.Unmarshal(b, &result); err != nil {
 		t.Fatal(err)
 	}
-	if result.Warning != "" || EvaluateZoom(result.Program, 1).S != 1.5 {
+	if result.Warning != "" || EvaluateZoom(result.Program, 1).S != 2 {
 		t.Fatalf("child protocol: %s", b)
 	}
 	if err = os.WriteFile(ZoomSidecarPath(video), []byte("{broken"), 0600); err != nil {

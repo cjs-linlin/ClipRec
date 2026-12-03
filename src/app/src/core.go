@@ -216,16 +216,16 @@ func validCrop(c *CropRect) bool {
 	}
 	return c.X >= 0 && c.Y >= 0 && c.W > 0 && c.H > 0 && c.X+c.W <= 1.000001 && c.Y+c.H <= 1.000001
 }
-func runExport(ff, input, out string, s []Segment, speed float64, height, fps int, audio bool, crop *CropRect) error {
-	return runExportWithZoom(ff, input, out, s, speed, height, fps, audio, crop, nil)
+func runExport(ff, input, out string, s []Segment, speed float64, height, fps int, audio bool, crop *CropRect, gains ...float64) error {
+	return runExportWithZoom(ff, input, out, s, speed, height, fps, audio, crop, nil, gains...)
 }
 
-func runExportWithZoom(ff, input, out string, s []Segment, speed float64, height, fps int, audio bool, crop *CropRect, zoom *ZoomProgram) error {
+func runExportWithZoom(ff, input, out string, s []Segment, speed float64, height, fps int, audio bool, crop *CropRect, zoom *ZoomProgram, gains ...float64) error {
 	duration, err := exportLogicalDuration(s, speed)
 	if err != nil {
 		return err
 	}
-	graph, err := buildExportFilterGraph(s, speed, height, fps, audio, crop, zoom)
+	graph, err := buildExportFilterGraph(s, speed, height, fps, audio, crop, zoom, gains...)
 	if err != nil {
 		return err
 	}
@@ -264,6 +264,7 @@ type ExportJob struct {
 	FPS      int       `json:"fps"`
 	Crop     *CropRect `json:"crop,omitempty"`
 	Mute     bool      `json:"mute,omitempty"`
+	Gain     *float64  `json:"gain,omitempty"`
 }
 
 func renderJob(jobPath string) error {
@@ -273,6 +274,10 @@ func renderJob(jobPath string) error {
 	}
 	var job ExportJob
 	if err := json.Unmarshal(b, &job); err != nil {
+		return err
+	}
+	gain, err := exportAudioGain(job.Gain)
+	if err != nil {
 		return err
 	}
 	if job.Source == "" || job.Output == "" {
@@ -316,5 +321,5 @@ func renderJob(jobPath string) error {
 	if err := writeZoomExportWarning(jobPath, warning); err != nil {
 		return err
 	}
-	return runExportWithZoom(ff, job.Source, job.Output, job.Segments, job.Speed, job.Height, job.FPS, audio && !job.Mute, job.Crop, &zoom)
+	return runExportWithZoom(ff, job.Source, job.Output, job.Segments, job.Speed, job.Height, job.FPS, audio && !job.Mute, job.Crop, &zoom, gain)
 }

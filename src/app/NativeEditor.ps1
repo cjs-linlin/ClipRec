@@ -74,6 +74,7 @@ foreach ($name in $controlNames) {
 }
 $script:ZoomViewport=$script:window.FindName('ZoomViewport')
 $script:ZoomCanvas=$script:window.FindName('ZoomCanvas')
+$script:VolumeLabel=$script:window.FindName('VolumeLabel')
 foreach($prefix in @('Copy','Save')) {
   foreach($suffix in @('DefaultIcon','BusyIcon','DoneIcon','ButtonLabel')) {
     $name=$prefix+$suffix;Set-Variable -Name $name -Scope Script -Value $script:window.FindName($name)
@@ -118,6 +119,26 @@ $script:mediaReady=$false
 $script:buffering=$false
 $script:zoomInitialized=$false
 $script:zoomWarning=''
+$script:audioGain=1.0
+$script:audioBaseGain=1.0
+$script:audioMaxGain=1.0
+$script:audioHasAudio=$true
+$script:audioWarning=''
+$script:audioSourceDuration=0.0
+$script:audioPreparationStarted=$false
+$script:audioPreparationPending=$false
+$script:audioPrepareProcess=$null
+$script:audioPrepareDirectory=''
+$script:audioPrepareJob=''
+$script:audioPrepareSession=''
+$script:audioPrepareWatch=$null
+$script:audioSourceAssigned=$false
+$script:mediaInitialized=$false
+$script:mediaOpenFailed=$false
+$script:editorClosing=$false
+$script:audioWorkerStopped=$true
+# WPF's actual default is 50%, independently of the slider's initial Value.
+$script:Media.Volume=1.0
 $script:positionPresenter=[ClipRecPlaybackPresenter]::new($script:Media,$script:Seek,$script:SeekHost,$script:SeekTrack,$script:SeekThumb.RenderTransform,$script:Clock,$script:ClockTotal)
 $script:tracePath=$env:CLIPREC_EDITOR_TRACE_PATH
 $script:traceWatch=[Diagnostics.Stopwatch]::StartNew()
@@ -129,7 +150,7 @@ function Set-Status([string]$message,[bool]$isError=$false) {
   else { $script:Status.Foreground = Brush '#ADB3BE' }
 }
 function Update-PreviewState {
-  $showPlay=$script:mediaReady -and -not $script:playing -and -not $script:fullScreen -and $script:CropOverlay.Visibility -ne 'Visible'
+  $showPlay=$script:mediaReady -and $script:NoVideo.Visibility -eq 'Collapsed' -and -not $script:playing -and -not $script:fullScreen -and $script:CropOverlay.Visibility -ne 'Visible'
   $visibility=if($showPlay){'Visible'}else{'Collapsed'}
   if([string]$script:CenterPlayBtn.Visibility -ne $visibility){$script:CenterPlayBtn.Visibility=$visibility}
   $image=$script:window.Resources[$(if($script:playing){'PauseImage'}else{'PlayImage'})]
@@ -144,6 +165,131 @@ function Update-PositionRendering {
   $needed=$script:playing -and $script:mediaReady -and -not $script:buffering -and $script:window.IsVisible -and $script:window.WindowState -ne 'Minimized' -and (-not $script:fullScreen -or $script:positionPresenter.HasZoom)
   if($needed){$script:positionPresenter.Start()}else{$script:positionPresenter.Stop()}
   $script:positionRenderingActive=$script:positionPresenter.IsRunning
+}
+
+function Set-EditorAudioControls([bool]$enabled) {
+  foreach($panel in @($script:Header,$script:PreviewPanel,$script:TimelinePanel,$script:Footer)){$panel.IsEnabled=$enabled}
+  $script:Volume.IsEnabled=$enabled -and $script:audioHasAudio
+  $script:MuteBtn.IsEnabled=$enabled -and $script:audioHasAudio
+}
+function Sync-EditorAudioGain {
+  $script:audioGain=[Math]::Max(0.0,[Math]::Min($script:audioMaxGain,[double]$script:Volume.Value))
+  $script:Media.Volume=[Math]::Min(1.0,$script:audioGain/$script:audioBaseGain)
+  $script:Media.IsMuted=$script:muted
+  $script:VolumeLabel.Text=([Math]::Round($script:audioGain*100)).ToString('0',[Globalization.CultureInfo]::InvariantCulture)+'%'
+}
+function Set-EditorMediaSource([string]$path) {
+  $script:Media.Source=[Uri]::new([IO.Path]::GetFullPath($path))
+  $script:Media.Pause() # Preroll only; the first Play still belongs to the user.
+}
+function New-EditorAudioProcess([Diagnostics.ProcessStartInfo]$info) {
+  $process=[Diagnostics.Process]::new();$process.StartInfo=$info
+  try{if(-not $process.Start()){throw '准备进程无法启动。'};return $process}
+  catch{$process.Dispose();throw}
+}
+function Get-EditorAudioResult($result) {
+  if($null -eq $result){throw '准备结果为空。'}
+  $source=[IO.Path]::GetFullPath($VideoPath)
+  $file=[IO.FileInfo]::new($source)
+  $nanos=([long]$file.LastWriteTimeUtc.Ticks-[long]621355968000000000)*[long]100
+  if(-not $file.Exists -or [int]$result.policyVersion -ne 1 -or
+     -not [string]::Equals([IO.Path]::GetFullPath([string]$result.source),$source,[StringComparison]::OrdinalIgnoreCase) -or
+     [long]$result.sourceBytes -ne $file.Length -or [long]$result.sourceModTimeNanos -ne $nanos){throw '原视频已变化或音量结果不匹配。'}
+  $base=[double]$result.baseGain;$max=[double]$result.maxGain;$duration=[double]$result.duration
+  if([double]::IsNaN($base) -or [double]::IsInfinity($base) -or $base -lt 1 -or $base -gt 8 -or
+     [double]::IsNaN($max) -or [double]::IsInfinity($max) -or $max -lt 1 -or $max -gt 8 -or $max -gt $base -or
+     [Math]::Abs($max-[Math]::Floor($base*100)/100) -gt 0.00000001 -or
+     [double]::IsNaN($duration) -or [double]::IsInfinity($duration) -or $duration -le 0 -or $result.hasAudio -isnot [bool]){throw '音量准备参数无效。'}
+  $playback=[IO.Path]::GetFullPath([string]$result.playbackPath)
+  $original=[string]::Equals($playback,$source,[StringComparison]::OrdinalIgnoreCase)
+  $proxy=[IO.Path]::Combine($script:audioPrepareDirectory,'proxy.mp4')
+  if((-not $original -and -not [string]::Equals($playback,$proxy,[StringComparison]::OrdinalIgnoreCase)) -or
+     -not [IO.File]::Exists($playback) -or ($original -and ($base -ne 1 -or $max -ne 1)) -or
+     (-not $result.hasAudio -and (-not $original -or $base -ne 1))){throw '预览文件或安全上限无效。'}
+  return @{playbackPath=$playback;baseGain=$base;maxGain=$max;duration=$duration;hasAudio=[bool]$result.hasAudio;warning=[string]$result.warning}
+}
+function Complete-EditorAudioPreparation($result,[string]$session) {
+  if($script:editorClosing -or $session -ne $script:audioPrepareSession -or $script:audioSourceAssigned){return}
+  $script:audioPrepareTimer.Stop()
+  try{$ready=Get-EditorAudioResult $result}
+  catch{$ready=@{playbackPath=$VideoPath;baseGain=1.0;maxGain=1.0;duration=0.0;hasAudio=$true;warning='音量放大准备失败，已使用原始音量。'}}
+  $script:audioBaseGain=$ready.baseGain;$script:audioMaxGain=$ready.maxGain
+  $script:audioSourceDuration=$ready.duration;$script:audioHasAudio=$ready.hasAudio;$script:audioWarning=$ready.warning
+  $script:Volume.Maximum=$script:audioMaxGain;$script:Volume.Value=1.0
+  $script:Volume.ToolTip=if($script:audioHasAudio){'安全上限 '+([Math]::Floor($script:audioMaxGain*100)).ToString('0',[Globalization.CultureInfo]::InvariantCulture)+'%'}else{'此视频没有音轨'}
+  Sync-EditorAudioGain
+  $script:audioPreparationPending=$false;$script:audioSourceAssigned=$true
+  $script:NoVideo.Text='正在加载视频…'
+  try{Set-EditorMediaSource $ready.playbackPath}
+  catch{Fail-EditorMedia ('无法打开音量预览：'+$_.Exception.Message)}
+}
+function Stop-EditorAudioPreparation {
+  $script:audioPrepareTimer.Stop()
+  if($null -eq $script:audioPrepareProcess){return $true}
+  $process=$script:audioPrepareProcess
+  try {
+    if(-not $process.HasExited){$process.StandardInput.Close()}
+    if(-not $process.WaitForExit(10000)){Write-Warning '音量准备仍在退出，保留本次临时文件。';return $false}
+    $process.Dispose();$script:audioPrepareProcess=$null
+    return $true
+  } catch {Write-Warning ('音量准备退出失败：'+$_.Exception.Message);return $false}
+}
+function Remove-EditorAudioFiles {
+  if(-not $script:audioWorkerStopped -or -not $script:audioPrepareDirectory){return}
+  $directory=[IO.Path]::GetFullPath($script:audioPrepareDirectory)
+  $temp=[IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+  if([string]::Equals([IO.Path]::GetDirectoryName($directory),$temp,[StringComparison]::OrdinalIgnoreCase) -and
+     [IO.Path]::GetFileName($directory) -match '^ClipRec-audio-[0-9a-f]{32}$' -and
+     -not ([IO.Path]::GetFullPath($VideoPath).StartsWith($directory+'\',[StringComparison]::OrdinalIgnoreCase)) -and [IO.Directory]::Exists($directory)) {
+    try{Remove-Item -LiteralPath $directory -Recurse -Force}catch{Write-Warning ('音量临时文件清理失败：'+$_.Exception.Message)}
+  }
+}
+function Start-EditorAudioPreparation {
+  if($script:editorClosing -or $script:audioPreparationStarted){return}
+  $script:audioPreparationStarted=$true;$script:audioPreparationPending=$true
+  $script:audioPrepareSession=[Guid]::NewGuid().ToString('N')
+  $script:mediaReady=$false;Set-EditorAudioControls $false
+  $script:NoVideo.Text='正在准备音量…';$script:NoVideo.Visibility='Visible';Update-PreviewState
+  Set-Status '正在准备音量…'
+  try {
+    $script:audioPrepareDirectory=Join-Path ([IO.Path]::GetTempPath()) ('ClipRec-audio-'+$script:audioPrepareSession)
+    [void][IO.Directory]::CreateDirectory($script:audioPrepareDirectory)
+    $script:audioPrepareJob=Join-Path $script:audioPrepareDirectory 'prepare.json'
+    $data=@{source=[IO.Path]::GetFullPath($VideoPath);output=(Join-Path $script:audioPrepareDirectory 'proxy.mp4')}|ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($script:audioPrepareJob,$data,[Text.UTF8Encoding]::new($false))
+    $info=[Diagnostics.ProcessStartInfo]::new()
+    $info.FileName=$ClipRecExe;$info.Arguments='--audio-prepare "'+$script:audioPrepareJob+'"'
+    $info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardInput=$true
+    $script:audioPrepareProcess=New-EditorAudioProcess $info
+    $script:audioWorkerStopped=$false;$script:audioPrepareWatch=[Diagnostics.Stopwatch]::StartNew()
+    $script:audioPrepareTimer.Start()
+  } catch {
+    $script:audioWorkerStopped=Stop-EditorAudioPreparation
+    Complete-EditorAudioPreparation $null $script:audioPrepareSession
+  }
+}
+function Poll-EditorAudioPreparation {
+  if($script:editorClosing -or -not $script:audioPreparationPending -or $null -eq $script:audioPrepareProcess){return}
+  if(-not $script:audioPrepareProcess.HasExited) {
+    if($script:audioPrepareWatch.Elapsed.TotalSeconds -ge 60) {
+      $script:audioWorkerStopped=Stop-EditorAudioPreparation
+      if($script:audioWorkerStopped){Complete-EditorAudioPreparation $null $script:audioPrepareSession}
+      else{Fail-EditorMedia '音量准备退出超时，请关闭后重试。'}
+    }
+    return
+  }
+  $result=$null
+  try {
+    [void]$script:audioPrepareProcess.WaitForExit(10000)
+    if($script:audioPrepareProcess.ExitCode -eq 0){$result=[IO.File]::ReadAllText($script:audioPrepareJob+'.result.json')|ConvertFrom-Json}
+  } catch {} finally {$script:audioPrepareProcess.Dispose();$script:audioPrepareProcess=$null;$script:audioWorkerStopped=$true}
+  Complete-EditorAudioPreparation $result $script:audioPrepareSession
+}
+function Fail-EditorMedia([string]$message) {
+  if($script:editorClosing){return}
+  $script:mediaOpenFailed=$true;$script:mediaReady=$false;$script:playing=$false;$script:audioPreparationPending=$false
+  $script:NoVideo.Text='无法加载预览';$script:NoVideo.Visibility='Visible'
+  Set-EditorAudioControls $false;Update-PreviewState;Set-Status $message $true
 }
 function Write-PlaybackDiagnostics {
   if(-not $script:tracePath){return}
@@ -498,7 +644,7 @@ function Apply-Trim {
   Set-Status '已裁剪当前片段。'
 }
 function Toggle-Play {
-  if ($script:duration -le 0) {return}
+  if ($script:duration -le 0 -or $script:audioPreparationPending -or $script:editorClosing) {return}
   if($script:playing){$script:Media.Pause();$script:playing=$false;Update-PreviewState;return}
   $t=[double]$script:Media.Position.TotalSeconds
   $inside=$false
@@ -544,7 +690,7 @@ function Copy-ExportedVideo([string]$path) {
   [System.Windows.Clipboard]::SetFileDropList($collection)
 }
 function Begin-Export([bool]$copy) {
-  if($script:duration -le 0){Set-Status '视频还未加载完成。' $true;return}
+  if($script:duration -le 0 -or $script:audioPreparationPending -or $script:editorClosing){Set-Status '视频还未加载完成。' $true;return}
   if($null -ne $script:exportProcess){return}
   $directory=Resolve-EditorDirectory $script:appliedSettings.outputDir $script:defaultOutputDir
   if(-not $directory.path){Set-Status $directory.warning $true;return}
@@ -560,7 +706,7 @@ function Begin-Export([bool]$copy) {
   $segs=if([string]$script:ExportRange.SelectedItem.Tag -eq 'selected'){@(foreach($idx in ($script:multiSelected | Sort-Object)){foreach($p in (Get-ClipParts $script:clips[$idx])){@{start=[double]$p.Start;end=[double]$p.End}}})}else{@(foreach($c in $script:clips){foreach($p in (Get-ClipParts $c)){@{start=[double]$p.Start;end=[double]$p.End}}})}
   $segs=@($segs)
   $rate=[double]::Parse([string]$script:Speed.SelectedItem.Tag,[System.Globalization.CultureInfo]::InvariantCulture)
-  $data=@{source=$VideoPath;output=$script:exportPath;segments=$segs;speed=$rate;height=$script:exportSettings.height;fps=$script:exportSettings.fps;crop=$script:crop;mute=$script:muted}|ConvertTo-Json -Depth 5 -Compress
+  $data=@{source=$VideoPath;output=$script:exportPath;segments=$segs;speed=$rate;height=$script:exportSettings.height;fps=$script:exportSettings.fps;crop=$script:crop;mute=$script:muted;gain=[double]$script:audioGain}|ConvertTo-Json -Depth 5 -Compress
   $utf8=New-Object System.Text.UTF8Encoding($false)
   [System.IO.File]::WriteAllText($script:exportJob,$data,$utf8)
   $info=New-Object System.Diagnostics.ProcessStartInfo
@@ -568,9 +714,7 @@ function Begin-Export([bool]$copy) {
   $info.Arguments='--render "'+$script:exportJob+'"'
   $info.UseShellExecute=$false
   $info.CreateNoWindow=$true
-    $script:exportProcess=New-Object System.Diagnostics.Process
-    $script:exportProcess.StartInfo=$info
-    if(-not $script:exportProcess.Start()){throw '导出子进程无法启动'}
+    $script:exportProcess=New-EditorExportProcess $info
     $script:exportTimer.Start()
   } catch {
     Set-ExportButtonFeedback 'idle' $copy
@@ -578,6 +722,12 @@ function Begin-Export([bool]$copy) {
     if($script:exportJob -and [IO.File]::Exists($script:exportJob)){try{[IO.File]::Delete($script:exportJob)}catch{}}
     Set-Status ('导出启动失败：'+$_.Exception.Message) $true
   }
+}
+
+function New-EditorExportProcess([Diagnostics.ProcessStartInfo]$info) {
+  $process=[Diagnostics.Process]::new();$process.StartInfo=$info
+  try{if(-not $process.Start()){throw '导出子进程无法启动'};return $process}
+  catch{$process.Dispose();throw}
 }
 
 $script:timer=New-Object System.Windows.Threading.DispatcherTimer
@@ -645,12 +795,17 @@ $script:waveTimer.Add_Tick({
   foreach($p in @($script:waveJob,$script:wavePath,($script:waveJob+'.error.txt'))){if($p -and [IO.File]::Exists($p)){try{[IO.File]::Delete($p)}catch{}}}
 })
 
-$script:Media.Add_MediaOpened({
+$script:audioPrepareTimer=[Windows.Threading.DispatcherTimer]::new()
+$script:audioPrepareTimer.Interval=[TimeSpan]::FromMilliseconds(125)
+$script:audioPrepareTimer.Add_Tick({Poll-EditorAudioPreparation})
+function Initialize-EditorMedia {
+  if($script:editorClosing -or $script:mediaOpenFailed -or $script:mediaInitialized -or -not $script:audioSourceAssigned){return}
+  $script:mediaInitialized=$true
   $script:Media.Pause()
   $script:playing=$false
-  if(-not $script:Media.NaturalDuration.HasTimeSpan) {Set-Status '无法读取视频时长。' $true;return}
-  $script:duration=[double]$script:Media.NaturalDuration.TimeSpan.TotalSeconds
-  if($script:duration -le 0) {Set-Status '视频长度无效。' $true;return}
+  if(-not $script:Media.NaturalDuration.HasTimeSpan) {Fail-EditorMedia '无法读取视频时长。';return}
+  $script:duration=if($script:audioSourceDuration -gt 0){$script:audioSourceDuration}else{[double]$script:Media.NaturalDuration.TimeSpan.TotalSeconds}
+  if($script:duration -le 0) {Fail-EditorMedia '视频长度无效。';return}
   if(-not $script:zoomInitialized){
     $zoom=Read-EditorZoom $VideoPath $ClipRecExe
     $script:zoomWarning=[string]$zoom.warning
@@ -663,9 +818,15 @@ $script:Media.Add_MediaOpened({
   $script:clips.Clear()
   $script:clips.Add([pscustomobject]@{Start=0.0;End=$script:duration})
   $script:selected=0;$script:multiSelected.Clear();[void]$script:multiSelected.Add(0)
-  $script:mediaReady=$true;$script:NoVideo.Visibility='Collapsed';Update-PreviewState
+  $script:audioHasAudio=$script:audioHasAudio -and $script:Media.HasAudio
+  $script:mediaReady=$true;$script:NoVideo.Visibility='Collapsed';Set-EditorAudioControls $true;Sync-EditorAudioGain;Update-PreviewState
   Sync-UI
   $script:timer.Start()
+  Start-EditorWaveform
+  $warnings=@($script:initialWarning,$script:zoomWarning,$script:audioWarning)|Where-Object{$_}
+  if($warnings){Set-Status ($warnings -join '；') $true}else{Set-Status '就绪。单击时间轴定位；S 分割，Delete 删除片段，Ctrl+Z 撤销。'}
+}
+function Start-EditorWaveform {
   try {
     $script:waveJob=[IO.Path]::Combine([IO.Path]::GetTempPath(),('ClipRec-wave-'+[Guid]::NewGuid().ToString('N')+'.json'))
     $script:wavePath=$script:waveJob+'.result.json'
@@ -676,10 +837,9 @@ $script:Media.Add_MediaOpened({
     $script:waveProcess=New-Object System.Diagnostics.Process;$script:waveProcess.StartInfo=$info
     if($script:waveProcess.Start()){$script:waveTimer.Start()}
   } catch {Set-Status '波形提取无法启动，仍可继续剪辑。' $true}
-  $warnings=@($script:initialWarning,$script:zoomWarning)|Where-Object{$_}
-  if($warnings){Set-Status ($warnings -join '；') $true}else{Set-Status '就绪。单击时间轴定位；S 分割，Delete 删除片段，Ctrl+Z 撤销。'}
-})
-$script:Media.Add_MediaFailed({param($sender,$e) $script:mediaReady=$false;$script:NoVideo.Text='无法加载视频';$script:NoVideo.Visibility='Visible';Update-PreviewState;Set-Status ('无法播放视频：'+$e.ErrorException.Message) $true})
+}
+$script:Media.Add_MediaOpened({Initialize-EditorMedia})
+$script:Media.Add_MediaFailed({param($sender,$e) if($script:audioSourceAssigned){Fail-EditorMedia ('无法播放音量预览，请关闭后重试：'+$e.ErrorException.Message)}})
 $script:MinimizeBtn.Add_Click({$script:window.WindowState='Minimized'})
 $script:MaximizeBtn.Add_Click({$script:window.WindowState=if($script:window.WindowState -eq 'Maximized'){'Normal'}else{'Maximized'}})
 $script:CloseWindowBtn.Add_Click({$script:window.Close()})
@@ -762,7 +922,7 @@ foreach($item in @(@($script:CropTop,'top'),@($script:CropBottom,'bottom'),@($sc
     Refresh-CropOverlay
   })
 }
-$script:Volume.Add_ValueChanged({$script:Media.Volume=[double]$script:Volume.Value})
+$script:Volume.Add_ValueChanged({Sync-EditorAudioGain})
 $script:MuteBtn.Add_Click({$script:muted=-not $script:muted;$script:Media.IsMuted=$script:muted;$script:MuteBtn.Content.Source=$script:window.Resources[$(if($script:muted){'VolumeOffImage'}else{'VolumeOnImage'})];$script:MuteBtn.ToolTip=if($script:muted){'开启原声'}else{'关闭原声'};Set-Status $(if($script:muted){'原声已关闭，预览与导出均静音。'}else{'原声已开启。'})})
 function Select-Clip([int]$index,[bool]$extend) {
   if(-not $extend){$script:multiSelected.Clear();[void]$script:multiSelected.Add($index);$script:selected=$index;return}
@@ -823,6 +983,7 @@ $script:CloseSettingsBtn.Add_Click({Close-EditorSettings})
 $script:CancelSettingsBtn.Add_Click({Close-EditorSettings})
 $script:ApplySettingsBtn.Add_Click({Apply-EditorSettings})
 $script:editorKeyHandler=[System.Windows.Input.KeyEventHandler]{param($sender,$e)
+  if($script:audioPreparationPending -or $script:editorClosing){return}
   $focus=[System.Windows.Input.Keyboard]::FocusedElement
   $ctrl=([System.Windows.Input.Keyboard]::Modifiers -band [System.Windows.Input.ModifierKeys]::Control) -ne 0
   $action=Get-EditorKeyAction ([string]$e.Key) $ctrl $script:settingsOpen $script:fullScreen ($focus -is [System.Windows.Controls.TextBox])
@@ -831,12 +992,8 @@ $script:editorKeyHandler=[System.Windows.Input.KeyEventHandler]{param($sender,$e
 }
 $script:window.AddHandler([System.Windows.Input.Keyboard]::PreviewKeyDownEvent,$script:editorKeyHandler,$true)
 $script:window.Add_Loaded({
-  try {
-    Update-TimelineZoom
-    $script:Media.Source=[Uri]::new([System.IO.Path]::GetFullPath($VideoPath))
-    $script:Media.Pause() # Open/preroll in pause; first Play belongs to the user.
-  }
-  catch{Set-Status ('无法加载视频：'+$_.Exception.Message) $true}
+  Update-TimelineZoom
+  Start-EditorAudioPreparation
 })
 if($ReadySignal){
   $script:readySent=$false
@@ -848,7 +1005,11 @@ if($ReadySignal){
 }
 $script:window.Add_Closing({param($sender,$e)
   if($null -ne $script:exportProcess){$e.Cancel=$true;Set-Status '视频正在导出，请等待完成后再关闭。' $true}
-  elseif($null -ne $script:taskbarIdentity){try{$script:taskbarIdentity.Dispose()}catch{Write-Warning $_.Exception.Message};$script:taskbarIdentity=$null}
+  else {
+    $script:editorClosing=$true;$script:audioPrepareSession=''
+    $script:audioWorkerStopped=Stop-EditorAudioPreparation
+    if($null -ne $script:taskbarIdentity){try{$script:taskbarIdentity.Dispose()}catch{Write-Warning $_.Exception.Message};$script:taskbarIdentity=$null}
+  }
 })
 $script:window.Add_Closed({
   Stop-PositionRendering
@@ -856,8 +1017,9 @@ $script:window.Add_Closed({
   Set-ExportButtonFeedback 'idle' $false
   if($null -ne $script:waveProcess){try{if(-not $script:waveProcess.HasExited){$script:waveProcess.Kill()};$script:waveProcess.Dispose()}catch{}}
   foreach($p in @($script:waveJob,$script:wavePath,($script:waveJob+'.error.txt'))){if($p -and [IO.File]::Exists($p)){try{[IO.File]::Delete($p)}catch{}}}
-  $script:Media.Stop()
+  $script:Media.Close()
   $script:positionPresenter.Dispose()
+  Remove-EditorAudioFiles
   Write-PlaybackDiagnostics
 })
 [void]$script:window.ShowDialog()
