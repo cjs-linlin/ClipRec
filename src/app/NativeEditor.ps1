@@ -8,24 +8,97 @@
 $ErrorActionPreference = 'Stop'
 trap {
   $message = ($_ | Out-String)
+  try {
+    $script:editorClosing=$true
+    $script:audioWorkerStopped=Stop-EditorAudioPreparation
+    if($null -ne $script:Media){$script:Media.Close()}
+    Remove-EditorAudioFiles
+  } catch {}
   $errorLog = Join-Path $env:TEMP 'ClipRec-editor-error.log'
   try { [System.IO.File]::WriteAllText($errorLog,$message) } catch {}
   try { [System.Windows.MessageBox]::Show(('剪辑窗口遇到错误。详细日志：'+$errorLog),'ClipRec') | Out-Null } catch {}
   exit 1
 }
+$script:startupWatch=[Diagnostics.Stopwatch]::StartNew()
+$script:startupRendered=$false
+function Write-EditorStartupTiming([string]$phase) {
+  [Console]::WriteLine('timing: editor '+$phase+' '+$script:startupWatch.ElapsedMilliseconds+' ms')
+}
+$script:audioPreparationStarted=$false
+$script:audioPreparationPending=$false
+$script:audioPrepareProcess=$null
+$script:audioPrepareDirectory=''
+$script:audioPrepareJob=''
+$script:audioPrepareSession=''
+$script:audioPrepareWatch=$null
+$script:audioWorkerStopped=$true
+$script:editorClosing=$false
+function New-EditorAudioProcess([Diagnostics.ProcessStartInfo]$info) {
+  $process=[Diagnostics.Process]::new();$process.StartInfo=$info
+  try{if(-not $process.Start()){throw '准备进程无法启动。'};return $process}
+  catch{$process.Dispose();throw}
+}
+function Stop-EditorAudioPreparation {
+  if($null -ne $script:audioPrepareTimer){$script:audioPrepareTimer.Stop()}
+  if($null -eq $script:audioPrepareProcess){return $true}
+  $process=$script:audioPrepareProcess
+  try {
+    if(-not $process.HasExited){$process.StandardInput.Close()}
+    if(-not $process.WaitForExit(10000)){Write-Warning '音量准备仍在退出，保留本次临时文件。';return $false}
+    $process.Dispose();$script:audioPrepareProcess=$null
+    return $true
+  } catch {Write-Warning ('音量准备退出失败：'+$_.Exception.Message);return $false}
+}
+function Remove-EditorAudioFiles {
+  if(-not $script:audioWorkerStopped -or -not $script:audioPrepareDirectory){return}
+  $directory=[IO.Path]::GetFullPath($script:audioPrepareDirectory)
+  $temp=[IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+  if([string]::Equals([IO.Path]::GetDirectoryName($directory),$temp,[StringComparison]::OrdinalIgnoreCase) -and
+     [IO.Path]::GetFileName($directory) -match '^ClipRec-audio-[0-9a-f]{32}$' -and
+     -not ([IO.Path]::GetFullPath($VideoPath).StartsWith($directory+'\',[StringComparison]::OrdinalIgnoreCase)) -and [IO.Directory]::Exists($directory)) {
+    try{Remove-Item -LiteralPath $directory -Recurse -Force}catch{Write-Warning ('音量临时文件清理失败：'+$_.Exception.Message)}
+  }
+}
+function Start-EditorAudioWorker {
+  if($script:editorClosing -or $script:audioPreparationStarted){return}
+  $script:audioPreparationStarted=$true
+  $script:audioPrepareSession=[Guid]::NewGuid().ToString('N')
+  try {
+    $script:audioPrepareDirectory=Join-Path ([IO.Path]::GetTempPath()) ('ClipRec-audio-'+$script:audioPrepareSession)
+    [void][IO.Directory]::CreateDirectory($script:audioPrepareDirectory)
+    $script:audioPrepareJob=Join-Path $script:audioPrepareDirectory 'prepare.json'
+    $data=@{source=[IO.Path]::GetFullPath($VideoPath);output=(Join-Path $script:audioPrepareDirectory 'proxy.mp4')}|ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($script:audioPrepareJob,$data,[Text.UTF8Encoding]::new($false))
+    $info=[Diagnostics.ProcessStartInfo]::new()
+    $info.FileName=$ClipRecExe;$info.Arguments='--audio-prepare "'+$script:audioPrepareJob+'"'
+    $info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardInput=$true
+    $script:audioPrepareProcess=New-EditorAudioProcess $info
+    $script:audioWorkerStopped=$false;$script:audioPrepareWatch=[Diagnostics.Stopwatch]::StartNew()
+    Write-EditorStartupTiming 'audio-worker-started'
+  } catch {$script:audioWorkerStopped=Stop-EditorAudioPreparation}
+}
+
+# During recording handoff, overlap safe audio preparation with WPF initialization.
+# Source is still assigned exactly once, only after Loaded validates the result.
+if($ReadySignal -and [IO.File]::Exists($VideoPath)){Start-EditorAudioWorker}
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
+try {
+  $interopPath=Join-Path $PSScriptRoot 'ClipRec.Interop.dll'
+  if([IO.File]::Exists($interopPath) -and -not ('ClipRecTaskbarIdentity' -as [type])){[void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($interopPath))}
+} catch {Write-Warning ('ClipRec taskbar assembly: '+$_.Exception.Message)}
+if('ClipRecEditorBuild' -as [type]) {
+  if(-not ('ClipRecPlaybackPresenter' -as [type]) -or -not ('ClipRecZoomModel' -as [type])){throw 'Incomplete precompiled editor components. Rebuild with Build-Interop.ps1.'}
+  if((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'EditorPlayback.cs') -Algorithm SHA256).Hash -ne [ClipRecEditorBuild]::PlaybackSha256 -or
+     (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'EditorZoom.cs') -Algorithm SHA256).Hash -ne [ClipRecEditorBuild]::ZoomSha256){throw 'Compiled editor components do not match their source. Rebuild with Build-Interop.ps1.'}
+}
 if(-not ('ClipRecPlaybackPresenter' -as [type])) {
   $references=@('System.dll','System.Core.dll',[Windows.FrameworkElement].Assembly.Location,[Windows.UIElement].Assembly.Location,[Windows.DependencyObject].Assembly.Location,[System.Xaml.XamlReader].Assembly.Location)
   Add-Type -Path @((Join-Path $PSScriptRoot 'EditorPlayback.cs'),(Join-Path $PSScriptRoot 'EditorZoom.cs')) -ReferencedAssemblies $references
 }
 Add-Type -AssemblyName System.Windows.Forms
 try {
-  $interopPath=Join-Path $PSScriptRoot 'ClipRec.Interop.dll'
-  if([IO.File]::Exists($interopPath)){
-    if(-not ('ClipRecTaskbarIdentity' -as [type])){[void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($interopPath))}
-    [void][ClipRecTaskbarIdentity]::SetCurrentProcessExplicitAppUserModelID('ClipRec.Editor.v02')
-  }
-} catch {Write-Warning ('ClipRec taskbar assembly: '+$_.Exception.Message)}
+  if('ClipRecTaskbarIdentity' -as [type]){[void][ClipRecTaskbarIdentity]::SetCurrentProcessExplicitAppUserModelID('ClipRec.Editor.v02')}
+} catch {Write-Warning ('ClipRec taskbar identity: '+$_.Exception.Message)}
 . (Join-Path $PSScriptRoot 'JsonArray.ps1')
 . (Join-Path $PSScriptRoot 'ClipModel.ps1')
 . (Join-Path $PSScriptRoot 'CropModel.ps1')
@@ -34,6 +107,9 @@ try {
 . (Join-Path $PSScriptRoot 'EditorZoom.ps1')
 
 if (-not [System.IO.File]::Exists($VideoPath)) {
+  $script:editorClosing=$true
+  $script:audioWorkerStopped=Stop-EditorAudioPreparation
+  Remove-EditorAudioFiles
   [System.Windows.MessageBox]::Show('原视频不存在。','ClipRec') | Out-Null
   exit 1
 }
@@ -125,18 +201,9 @@ $script:audioMaxGain=1.0
 $script:audioHasAudio=$true
 $script:audioWarning=''
 $script:audioSourceDuration=0.0
-$script:audioPreparationStarted=$false
-$script:audioPreparationPending=$false
-$script:audioPrepareProcess=$null
-$script:audioPrepareDirectory=''
-$script:audioPrepareJob=''
-$script:audioPrepareSession=''
-$script:audioPrepareWatch=$null
 $script:audioSourceAssigned=$false
 $script:mediaInitialized=$false
 $script:mediaOpenFailed=$false
-$script:editorClosing=$false
-$script:audioWorkerStopped=$true
 # WPF's actual default is 50%, independently of the slider's initial Value.
 $script:Media.Volume=1.0
 $script:positionPresenter=[ClipRecPlaybackPresenter]::new($script:Media,$script:Seek,$script:SeekHost,$script:SeekTrack,$script:SeekThumb.RenderTransform,$script:Clock,$script:ClockTotal)
@@ -182,11 +249,6 @@ function Set-EditorMediaSource([string]$path) {
   $script:Media.Source=[Uri]::new([IO.Path]::GetFullPath($path))
   $script:Media.Pause() # Preroll only; the first Play still belongs to the user.
 }
-function New-EditorAudioProcess([Diagnostics.ProcessStartInfo]$info) {
-  $process=[Diagnostics.Process]::new();$process.StartInfo=$info
-  try{if(-not $process.Start()){throw '准备进程无法启动。'};return $process}
-  catch{$process.Dispose();throw}
-}
 function Get-EditorAudioResult($result) {
   if($null -eq $result){throw '准备结果为空。'}
   $source=[IO.Path]::GetFullPath($VideoPath)
@@ -220,53 +282,19 @@ function Complete-EditorAudioPreparation($result,[string]$session) {
   Sync-EditorAudioGain
   $script:audioPreparationPending=$false;$script:audioSourceAssigned=$true
   $script:NoVideo.Text='正在加载视频…'
+  Write-EditorStartupTiming 'audio-ready'
   try{Set-EditorMediaSource $ready.playbackPath}
   catch{Fail-EditorMedia ('无法打开音量预览：'+$_.Exception.Message)}
 }
-function Stop-EditorAudioPreparation {
-  $script:audioPrepareTimer.Stop()
-  if($null -eq $script:audioPrepareProcess){return $true}
-  $process=$script:audioPrepareProcess
-  try {
-    if(-not $process.HasExited){$process.StandardInput.Close()}
-    if(-not $process.WaitForExit(10000)){Write-Warning '音量准备仍在退出，保留本次临时文件。';return $false}
-    $process.Dispose();$script:audioPrepareProcess=$null
-    return $true
-  } catch {Write-Warning ('音量准备退出失败：'+$_.Exception.Message);return $false}
-}
-function Remove-EditorAudioFiles {
-  if(-not $script:audioWorkerStopped -or -not $script:audioPrepareDirectory){return}
-  $directory=[IO.Path]::GetFullPath($script:audioPrepareDirectory)
-  $temp=[IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
-  if([string]::Equals([IO.Path]::GetDirectoryName($directory),$temp,[StringComparison]::OrdinalIgnoreCase) -and
-     [IO.Path]::GetFileName($directory) -match '^ClipRec-audio-[0-9a-f]{32}$' -and
-     -not ([IO.Path]::GetFullPath($VideoPath).StartsWith($directory+'\',[StringComparison]::OrdinalIgnoreCase)) -and [IO.Directory]::Exists($directory)) {
-    try{Remove-Item -LiteralPath $directory -Recurse -Force}catch{Write-Warning ('音量临时文件清理失败：'+$_.Exception.Message)}
-  }
-}
 function Start-EditorAudioPreparation {
-  if($script:editorClosing -or $script:audioPreparationStarted){return}
-  $script:audioPreparationStarted=$true;$script:audioPreparationPending=$true
-  $script:audioPrepareSession=[Guid]::NewGuid().ToString('N')
+  if($script:editorClosing -or $script:audioPreparationPending -or $script:audioSourceAssigned){return}
+  $script:audioPreparationPending=$true
   $script:mediaReady=$false;Set-EditorAudioControls $false
   $script:NoVideo.Text='正在准备音量…';$script:NoVideo.Visibility='Visible';Update-PreviewState
   Set-Status '正在准备音量…'
-  try {
-    $script:audioPrepareDirectory=Join-Path ([IO.Path]::GetTempPath()) ('ClipRec-audio-'+$script:audioPrepareSession)
-    [void][IO.Directory]::CreateDirectory($script:audioPrepareDirectory)
-    $script:audioPrepareJob=Join-Path $script:audioPrepareDirectory 'prepare.json'
-    $data=@{source=[IO.Path]::GetFullPath($VideoPath);output=(Join-Path $script:audioPrepareDirectory 'proxy.mp4')}|ConvertTo-Json -Compress
-    [IO.File]::WriteAllText($script:audioPrepareJob,$data,[Text.UTF8Encoding]::new($false))
-    $info=[Diagnostics.ProcessStartInfo]::new()
-    $info.FileName=$ClipRecExe;$info.Arguments='--audio-prepare "'+$script:audioPrepareJob+'"'
-    $info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardInput=$true
-    $script:audioPrepareProcess=New-EditorAudioProcess $info
-    $script:audioWorkerStopped=$false;$script:audioPrepareWatch=[Diagnostics.Stopwatch]::StartNew()
-    $script:audioPrepareTimer.Start()
-  } catch {
-    $script:audioWorkerStopped=Stop-EditorAudioPreparation
-    Complete-EditorAudioPreparation $null $script:audioPrepareSession
-  }
+  if(-not $script:audioPreparationStarted){Start-EditorAudioWorker}
+  if($null -ne $script:audioPrepareProcess){$script:audioPrepareTimer.Start()}
+  else{Complete-EditorAudioPreparation $null $script:audioPrepareSession}
 }
 function Poll-EditorAudioPreparation {
   if($script:editorClosing -or -not $script:audioPreparationPending -or $null -eq $script:audioPrepareProcess){return}
@@ -822,6 +850,7 @@ function Initialize-EditorMedia {
   $script:mediaReady=$true;$script:NoVideo.Visibility='Collapsed';Set-EditorAudioControls $true;Sync-EditorAudioGain;Update-PreviewState
   Sync-UI
   $script:timer.Start()
+  Write-EditorStartupTiming 'media-ready'
   Start-EditorWaveform
   $warnings=@($script:initialWarning,$script:zoomWarning,$script:audioWarning)|Where-Object{$_}
   if($warnings){Set-Status ($warnings -join '；') $true}else{Set-Status '就绪。单击时间轴定位；S 分割，Delete 删除片段，Ctrl+Z 撤销。'}
@@ -995,6 +1024,7 @@ $script:window.Add_Loaded({
   Update-TimelineZoom
   Start-EditorAudioPreparation
 })
+$script:window.Add_ContentRendered({if(-not $script:startupRendered){$script:startupRendered=$true;Write-EditorStartupTiming 'window-rendered'}})
 if($ReadySignal){
   $script:readySent=$false
   $script:window.Add_ContentRendered({
@@ -1022,4 +1052,5 @@ $script:window.Add_Closed({
   Remove-EditorAudioFiles
   Write-PlaybackDiagnostics
 })
+Write-EditorStartupTiming 'script-ready'
 [void]$script:window.ShowDialog()

@@ -59,7 +59,7 @@ $env:GOMODCACHE = Join-Path $cliprecTests '.cache\go-mod'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$cliprecApp\构建.ps1"
 ```
 
-构建依赖系统 .NET Framework 4.x C# 编译器，会在运行工程根更新 EXE/DLL 并生成 `build/`。原有测试及迁移验证结果见 `tests/迁移验证记录.md`。原始使用说明、技术架构和开发迁移说明完整保存在 `docs/history/`。
+构建依赖系统 .NET Framework 4.x C# 编译器，会在运行工程根更新 EXE/DLL 并生成 `build/`。构建入口通过 `Build-Interop.ps1` 将播放器与缩放代码预编译到现有DLL；修改这些C#源码后须重新构建，以保持源指纹一致。原有测试及迁移验证结果见 `tests/迁移验证记录.md`。原始使用说明、技术架构和开发迁移说明完整保存在 `docs/history/`。
 
 ## 目录说明
 

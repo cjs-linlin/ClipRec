@@ -4,8 +4,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $csc)) { throw '找不到 .NET Framework C# 编译器，请安装或启用 .NET Framework 4.x。' }
 if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw '找不到 Go，请安装 Go 1.23 或更新版本并重新打开终端。' }
 New-Item -ItemType Directory -Force -Path build | Out-Null
-& $csc /nologo /target:library /optimize+ /out:ClipRec.Interop.dll src\ClipRecInterop.cs
-if ($LASTEXITCODE -ne 0) { throw 'C# 编译失败。' }
+& (Join-Path $PSScriptRoot 'Build-Interop.ps1')
 Push-Location src
 try {
     & go build '-ldflags=-H windowsgui' -o ..\ClipRec.exe .
