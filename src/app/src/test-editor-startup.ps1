@@ -1,5 +1,6 @@
 ﻿param([Parameter(Mandatory=$true)][string]$TestRoot,[ValidateSet('normal','early','init-failure','mismatch','legacy','missing-source','missing-source-child')][string]$Scenario='early')
 $ErrorActionPreference='Stop'
+function Get-FileHash {throw 'Startup must not depend on the optional Get-FileHash function'}
 $appRoot=Split-Path $PSScriptRoot
 [void][IO.Directory]::CreateDirectory($TestRoot)
 $env:TEMP=$TestRoot;$env:TMP=$TestRoot

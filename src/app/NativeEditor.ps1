@@ -86,10 +86,15 @@ try {
   $interopPath=Join-Path $PSScriptRoot 'ClipRec.Interop.dll'
   if([IO.File]::Exists($interopPath) -and -not ('ClipRecTaskbarIdentity' -as [type])){[void][Reflection.Assembly]::Load([IO.File]::ReadAllBytes($interopPath))}
 } catch {Write-Warning ('ClipRec taskbar assembly: '+$_.Exception.Message)}
+function Get-EditorSourceHash([string]$path) {
+  $algorithm=[Security.Cryptography.SHA256]::Create()
+  try{return [BitConverter]::ToString($algorithm.ComputeHash([IO.File]::ReadAllBytes($path))).Replace('-','')}
+  finally{$algorithm.Dispose()}
+}
 if('ClipRecEditorBuild' -as [type]) {
   if(-not ('ClipRecPlaybackPresenter' -as [type]) -or -not ('ClipRecZoomModel' -as [type])){throw 'Incomplete precompiled editor components. Rebuild with Build-Interop.ps1.'}
-  if((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'EditorPlayback.cs') -Algorithm SHA256).Hash -ne [ClipRecEditorBuild]::PlaybackSha256 -or
-     (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'EditorZoom.cs') -Algorithm SHA256).Hash -ne [ClipRecEditorBuild]::ZoomSha256){throw 'Compiled editor components do not match their source. Rebuild with Build-Interop.ps1.'}
+  if((Get-EditorSourceHash (Join-Path $PSScriptRoot 'EditorPlayback.cs')) -ne [ClipRecEditorBuild]::PlaybackSha256 -or
+     (Get-EditorSourceHash (Join-Path $PSScriptRoot 'EditorZoom.cs')) -ne [ClipRecEditorBuild]::ZoomSha256){throw 'Compiled editor components do not match their source. Rebuild with Build-Interop.ps1.'}
 }
 if(-not ('ClipRecPlaybackPresenter' -as [type])) {
   $references=@('System.dll','System.Core.dll',[Windows.FrameworkElement].Assembly.Location,[Windows.UIElement].Assembly.Location,[Windows.DependencyObject].Assembly.Location,[System.Xaml.XamlReader].Assembly.Location)
