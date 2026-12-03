@@ -3,6 +3,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"image"
 	"image/color"
 	"image/png"
@@ -70,18 +71,34 @@ func TestToolbarNativeOffscreenRendering(t *testing.T) {
 	}
 	previous, previousStarted := toolbarState, startedAt
 	defer func() { toolbarState, startedAt = previous, previousStarted }()
+	previousSession, previousStopping, previousMotion := captureSession, captureStopping, toolbarMotion
+	defer func() {
+		captureSession, captureStopping, toolbarMotion = previousSession, previousStopping, previousMotion
+	}()
+	var firstWaitFrame [32]byte
 	startedAt = time.Now().Add(-12 * time.Second)
 	for _, state := range []struct {
 		name               string
 		recording, placing bool
 		kind               annotationKind
+		waiting            bool
+		phase              recordingSessionPhase
+		age                time.Duration
+		reduced            bool
 	}{
-		{"ready", false, false, annotationArrow},
-		{"recording", true, false, annotationArrow},
-		{"annotation", true, true, annotationArrow},
+		{name: "ready"},
+		{name: "recording", recording: true},
+		{name: "annotation", recording: true, placing: true, kind: annotationArrow},
+		{name: "wait-0", recording: true, waiting: true, phase: recordingSessionStopping},
+		{name: "wait-90", recording: true, waiting: true, phase: recordingSessionStopping, age: 275 * time.Millisecond},
+		{name: "wait-reduced", recording: true, waiting: true, phase: recordingSessionStopping, age: 275 * time.Millisecond, reduced: true},
+		{name: "wait-open", recording: true, waiting: true, phase: recordingSessionComplete},
+		{name: "wait-cancel", recording: true, waiting: true, phase: recordingSessionCanceling},
 	} {
 		t.Run(state.name, func(t *testing.T) {
 			toolbarState = recordingToolState{annotation: state.kind, placing: state.placing}
+			captureStopping, toolbarMotion = state.waiting, !state.reduced
+			captureSession = &recordingSession{phase: state.phase, ops: recordingSessionOps{now: time.Now}}
 			width, _ := toolbarLayout(state.recording)
 			dc := call(gdi32.NewProc("CreateCompatibleDC"), 0)
 			if dc == 0 {
@@ -97,7 +114,18 @@ func TestToolbarNativeOffscreenRendering(t *testing.T) {
 			defer call(pDeleteObject, bitmap)
 			old := call(pSelectObject, dc, bitmap)
 			defer call(pSelectObject, dc, old)
-			paintRecordingToolbar(dc, state.recording)
+			draw := func(buffer uintptr) { paintRecordingToolbarAt(buffer, state.recording, time.Unix(0, int64(state.age))) }
+			paintToolbarBuffered(dc, width, toolbarHeight, draw)
+			resourceCount := func() uintptr {
+				return call(user32.NewProc("GetGuiResources"), call(kernel32.NewProc("GetCurrentProcess")), 0)
+			}
+			before := resourceCount()
+			for frame := 0; frame < 16; frame++ {
+				paintToolbarBuffered(dc, width, toolbarHeight, draw)
+			}
+			if after := resourceCount(); before != 0 && after > before+1 {
+				t.Fatalf("Buffered toolbar leaked GDI objects: %d -> %d", before, after)
+			}
 			call(gdi32.NewProc("GdiFlush"))
 			pixels := unsafe.Slice((*byte)(unsafe.Pointer(bits)), width*toolbarHeight*4)
 			output := image.NewNRGBA(image.Rect(0, 0, width, toolbarHeight))
@@ -114,8 +142,27 @@ func TestToolbarNativeOffscreenRendering(t *testing.T) {
 			if state.recording {
 				buttonX = 424
 			}
-			if got := output.NRGBAAt(buttonX, 20); got != (color.NRGBA{197, 61, 76, 255}) {
+			if got := output.NRGBAAt(buttonX, 20); !state.waiting && got != (color.NRGBA{197, 61, 76, 255}) {
 				t.Fatalf("primary button=%v", got)
+			}
+			if state.waiting {
+				want := color.NRGBA{36, 40, 47, 255}
+				if editorWaitPresentation(state.phase).canCancel {
+					want = color.NRGBA{48, 53, 62, 255}
+				}
+				if got := output.NRGBAAt(editorWaitCancelRect().X+7, 20); got != want {
+					t.Fatalf("Cancel availability rendering=%v want=%v", got, want)
+				}
+				hash := sha256.Sum256(output.Pix)
+				if state.name == "wait-0" {
+					firstWaitFrame = hash
+				}
+				if state.name == "wait-90" && hash == firstWaitFrame {
+					t.Fatal("Spinner did not advance between frames")
+				}
+				if state.reduced && hash != firstWaitFrame {
+					t.Fatal("Reduced-motion indicator still moved")
+				}
 			}
 			if dir := os.Getenv("CLIPREC_G1_RENDER_DIR"); dir != "" {
 				if err := os.MkdirAll(dir, 0755); err != nil {

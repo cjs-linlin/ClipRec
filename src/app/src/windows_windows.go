@@ -642,8 +642,8 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			recording := app.recording
 			app.mu.RUnlock()
 			action := toolbarHit(recording || captureStopping, x, y)
-			if captureStopping && action != toolDiscard {
-				return 0
+			if captureStopping {
+				action = editorWaitHit(editorWaitCurrentView(), x, y)
 			}
 			switch action {
 			case toolStart:
@@ -706,6 +706,10 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			call(pInvalidateRect, hwnd, 0, 0)
 		}
 		return 0
+	case 0x0014: // WM_ERASEBKGND: the toolbar owns its complete buffered frame.
+		if hwnd == barWnd {
+			return 1
+		}
 	case WM_PAINT:
 		if hwnd == overWnd || hwnd == barWnd || isFrame(hwnd) {
 			paint(hwnd)
@@ -947,6 +951,7 @@ func moveBar(recording bool) {
 	}
 }
 func createBar(recording bool) {
+	toolbarMotion = readToolbarMotionPreference()
 	x, y, width, height, ok := barRect(recording)
 	if !ok {
 		return
@@ -956,7 +961,7 @@ func createBar(recording bool) {
 		moveBar(recording)
 		call(pInvalidateRect, barWnd, 0, 0)
 		if recording {
-			call(pSetTimer, barWnd, 1, 500, 0)
+			refreshRecordingBar(false)
 		}
 		return
 	}
@@ -965,7 +970,7 @@ func createBar(recording bool) {
 		shapeToolbar(barWnd, width, height)
 		call(pSetWindowDisplayAffinity, barWnd, WDA_EXCLUDEFROMCAPTURE)
 		if recording {
-			call(pSetTimer, barWnd, 1, 500, 0)
+			refreshRecordingBar(false)
 		}
 	}
 }
@@ -1002,16 +1007,22 @@ func paint(hwnd uintptr) {
 		// Frame is completely outside the captured rectangle.
 		fill(hdc, winRect{0, 0, 10000, 10000}, rgb(51, 192, 242))
 	} else if hwnd == barWnd {
-		app.mu.RLock()
-		recording := app.recording
-		app.mu.RUnlock()
-		if launcherVisible {
-			fill(hdc, winRect{0, 0, 360, 54}, rgb(25, 34, 49))
-			textAt(hdc, 18, 19, "ClipRec · 框选录制", rgb(220, 238, 255))
-			textAt(hdc, 289, 19, "关闭", rgb(220, 230, 240))
-		} else {
-			paintRecordingToolbar(hdc, recording || captureStopping)
-		}
+		var rect winRect
+		call(user32.NewProc("GetClientRect"), hwnd, uintptr(unsafe.Pointer(&rect)))
+		paintToolbarBuffered(hdc, int(rect.Right-rect.Left), int(rect.Bottom-rect.Top), func(buffer uintptr) { paintRecordingBarContent(buffer) })
+	}
+}
+
+func paintRecordingBarContent(hdc uintptr) {
+	app.mu.RLock()
+	recording := app.recording
+	app.mu.RUnlock()
+	if launcherVisible {
+		fill(hdc, winRect{0, 0, 360, 54}, rgb(25, 34, 49))
+		textAt(hdc, 18, 19, "ClipRec · 框选录制", rgb(220, 238, 255))
+		textAt(hdc, 289, 19, "关闭", rgb(220, 230, 240))
+	} else {
+		paintRecordingToolbar(hdc, recording || captureStopping)
 	}
 }
 func fill(hdc uintptr, r winRect, c uintptr) {

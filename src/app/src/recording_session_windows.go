@@ -458,6 +458,8 @@ func stopCapture() {
 		return
 	}
 	captureStopAt = time.Now()
+	captureStopping, captureStopRequested = true, true
+	refreshRecordingBar(true)
 	retireCaptureTools()
 	clearFrames()
 	updateCaptureSessionUI()
@@ -467,6 +469,8 @@ func cancelCapture() {
 	if captureSession == nil || !captureSession.cancel() {
 		return
 	}
+	captureStopping = true
+	refreshRecordingBar(true)
 	retireCaptureTools()
 	clearFrames()
 	updateCaptureSessionUI()
@@ -497,9 +501,7 @@ func updateCaptureSessionUI() {
 	} else if view.phase != recordingSessionStarting {
 		retireCaptureTools()
 	}
-	if barWnd != 0 {
-		call(pInvalidateRect, barWnd, 0, 0)
-	}
+	refreshRecordingBar(false)
 }
 
 func finishCaptureSessionUI() {
@@ -552,9 +554,7 @@ func finishCaptureSessionUI() {
 		msgbox("视频已保留，本次录制有以下提示：\n" + view.warning.Error())
 	}
 	captureStopping = true
-	if barWnd != 0 {
-		call(pInvalidateRect, barWnd, 0, 0)
-	}
+	refreshRecordingBar(true)
 	if !openEditor() {
 		captureStopping = false
 		clearOverlay()

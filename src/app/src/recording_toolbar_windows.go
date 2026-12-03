@@ -4,6 +4,7 @@ package main
 
 import (
 	"fmt"
+	"time"
 	"unsafe"
 )
 
@@ -81,6 +82,10 @@ func toolbarIcon(hdc uintptr, action toolbarAction, x, y int, color uintptr) {
 }
 
 func paintRecordingToolbar(hdc uintptr, recording bool) {
+	paintRecordingToolbarAt(hdc, recording, time.Now())
+}
+
+func paintRecordingToolbarAt(hdc uintptr, recording bool, at time.Time) {
 	width, buttons := toolbarLayout(recording)
 	background := rgb(36, 40, 47)
 	fill(hdc, winRect{0, 0, int32(width), toolbarHeight}, background)
@@ -91,6 +96,10 @@ func paintRecordingToolbar(hdc uintptr, recording bool) {
 		defer func() { call(pSelectObject, hdc, old); call(pDeleteObject, font) }()
 	}
 	foreground := rgb(235, 239, 245)
+	if recording && captureStopping {
+		paintEditorWaitToolbar(hdc, editorWaitCurrentView(), editorWaitAngle(at, toolbarMotion))
+		return
+	}
 	if recording {
 		if captureStopping {
 			textAt(hdc, 12, 18, "处理中…", foreground)

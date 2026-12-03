@@ -11,6 +11,7 @@ trap {
   try {
     $script:editorClosing=$true
     $script:audioWorkerStopped=Stop-EditorAudioPreparation
+    if($null -ne $script:previewLoadingClock){Set-PreviewLoadingMotion $false}
     if($null -ne $script:Media){$script:Media.Close()}
     Remove-EditorAudioFiles
   } catch {}
@@ -156,6 +157,10 @@ foreach ($name in $controlNames) {
 $script:ZoomViewport=$script:window.FindName('ZoomViewport')
 $script:ZoomCanvas=$script:window.FindName('ZoomCanvas')
 $script:VolumeLabel=$script:window.FindName('VolumeLabel')
+$script:PreviewLoadingIcon=$script:window.FindName('PreviewLoadingIcon')
+$script:previewLoadingClock=$null
+$script:previewLoadingBusy=$null
+$script:previewLoadingAnimating=$null
 foreach($prefix in @('Copy','Save')) {
   foreach($suffix in @('DefaultIcon','BusyIcon','DoneIcon','ButtonLabel')) {
     $name=$prefix+$suffix;Set-Variable -Name $name -Scope Script -Value $script:window.FindName($name)
@@ -221,7 +226,25 @@ function Set-Status([string]$message,[bool]$isError=$false) {
   if ($isError) { $script:Status.Foreground = [System.Windows.Media.Brushes]::Salmon }
   else { $script:Status.Foreground = Brush '#ADB3BE' }
 }
+function Set-PreviewLoadingMotion([bool]$busy,[bool]$motionEnabled=[Windows.SystemParameters]::ClientAreaAnimation) {
+  $animate=$busy -and $motionEnabled
+  if($script:previewLoadingBusy -eq $busy -and $script:previewLoadingAnimating -eq $animate){return}
+  if($null -ne $script:previewLoadingClock){$script:previewLoadingClock.Controller.Stop();$script:previewLoadingClock=$null}
+  $transform=$script:PreviewLoadingIcon.RenderTransform
+  $transform.ApplyAnimationClock([Windows.Media.RotateTransform]::AngleProperty,$null)
+  $transform.Angle=0
+  $script:PreviewLoadingIcon.Visibility=if($busy){'Visible'}else{'Collapsed'}
+  if($animate){
+    $rotation=[Windows.Media.Animation.DoubleAnimation]::new(0,360,[Windows.Duration]::new([TimeSpan]::FromSeconds(1.1)))
+    $rotation.RepeatBehavior=[Windows.Media.Animation.RepeatBehavior]::Forever
+    $script:previewLoadingClock=$rotation.CreateClock($true)
+    $transform.ApplyAnimationClock([Windows.Media.RotateTransform]::AngleProperty,$script:previewLoadingClock)
+    $script:previewLoadingClock.Controller.Begin()
+  }
+  $script:previewLoadingBusy=$busy;$script:previewLoadingAnimating=$animate
+}
 function Update-PreviewState {
+  Set-PreviewLoadingMotion (-not $script:mediaReady -and -not $script:mediaOpenFailed -and -not $script:editorClosing -and $script:NoVideo.Visibility -eq 'Visible')
   $showPlay=$script:mediaReady -and $script:NoVideo.Visibility -eq 'Collapsed' -and -not $script:playing -and -not $script:fullScreen -and $script:CropOverlay.Visibility -ne 'Visible'
   $visibility=if($showPlay){'Visible'}else{'Collapsed'}
   if([string]$script:CenterPlayBtn.Visibility -ne $visibility){$script:CenterPlayBtn.Visibility=$visibility}
@@ -295,8 +318,8 @@ function Start-EditorAudioPreparation {
   if($script:editorClosing -or $script:audioPreparationPending -or $script:audioSourceAssigned){return}
   $script:audioPreparationPending=$true
   $script:mediaReady=$false;Set-EditorAudioControls $false
-  $script:NoVideo.Text='正在准备音量…';$script:NoVideo.Visibility='Visible';Update-PreviewState
-  Set-Status '正在准备音量…'
+  $script:NoVideo.Text='正在准备剪辑…';$script:NoVideo.Visibility='Visible';Update-PreviewState
+  Set-Status '正在准备剪辑…'
   if(-not $script:audioPreparationStarted){Start-EditorAudioWorker}
   if($null -ne $script:audioPrepareProcess){$script:audioPrepareTimer.Start()}
   else{Complete-EditorAudioPreparation $null $script:audioPrepareSession}
@@ -1042,11 +1065,13 @@ $script:window.Add_Closing({param($sender,$e)
   if($null -ne $script:exportProcess){$e.Cancel=$true;Set-Status '视频正在导出，请等待完成后再关闭。' $true}
   else {
     $script:editorClosing=$true;$script:audioPrepareSession=''
+    Set-PreviewLoadingMotion $false
     $script:audioWorkerStopped=Stop-EditorAudioPreparation
     if($null -ne $script:taskbarIdentity){try{$script:taskbarIdentity.Dispose()}catch{Write-Warning $_.Exception.Message};$script:taskbarIdentity=$null}
   }
 })
 $script:window.Add_Closed({
+  Set-PreviewLoadingMotion $false
   Stop-PositionRendering
   $script:timer.Stop();$script:exportTimer.Stop();$script:waveTimer.Stop()
   Set-ExportButtonFeedback 'idle' $false
